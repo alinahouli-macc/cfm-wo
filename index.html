@@ -120,6 +120,7 @@
     <button class="go" type="button" id="mLog" style="margin-top:12px">Update Log</button>
     <button class="go" type="button" id="mRes" style="margin-top:12px">Reserve materials</button>
     <button class="go hide" type="button" id="mApp" style="margin-top:12px">Pending approvals <span id="appn"></span></button>
+    <button class="go hide" type="button" id="mNotif" style="margin-top:12px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
   </div>
@@ -284,6 +285,7 @@ function enter(r, id, pin) {
   $('who').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
   only('menu'); $('mwho').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
   $('mApp').classList.toggle('hide', !r.approver);
+  pushInit(!!r.approver);
   if (r.approver) { if (location.hash === '#approvals') apLoad(true); else apLoad(false); }
   $('date').max = today; if (!$('date').value) $('date').value = today;
   // Service drop-down: every service found in the Team tab; hidden if the sheet has none.
@@ -702,6 +704,33 @@ function apDecide(i, yes) {
     .catch(function () { show(m, 'Could not send. Check your connection and try again.', false); bs.forEach(function (b) { b.disabled = false; }); });
 }
 $('mApp').onclick = function () { apLoad(true); };
+
+// ---- App notifications (Web Push, 2026-11-30). Works on the installed app (GitHub Pages), not on the n8n link.
+var VAPID = 'BIGQ8eOhuXH32NsnlTWuySWnojQHWWHDex2TjcPtX0zjQJpDNxVYumqtyo4uGXUueB1RGGDcWo0GkVTOL40bczY';
+function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function b64u8(t) { var r = atob((t + '='.repeat((4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+function pushSave(sub) { return post({ action: 'pushsub', id: S.id, pin: S.pin, sub: JSON.stringify(sub), device: navigator.userAgent.slice(0, 120) }); }
+function pushInit(appr) {
+  var b = $('mNotif'); b.classList.add('hide');
+  if (!appr || !pushOk()) return;
+  if (Notification.permission === 'denied') { b.textContent = 'Notifications are blocked - allow them in the phone settings'; b.disabled = true; b.classList.remove('hide'); return; }
+  navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+    if (sub && Notification.permission === 'granted') pushSave(sub).catch(function () {});
+    else b.classList.remove('hide');
+  }).catch(function () {});
+}
+$('mNotif').onclick = function () {
+  var b = $('mNotif'); b.disabled = true;
+  Notification.requestPermission().then(function (p) {
+    if (p !== 'granted') throw new Error('Notifications were not allowed.');
+    return navigator.serviceWorker.ready;
+  }).then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(VAPID) }); })
+  .then(pushSave).then(function (r) {
+    if (!r.ok) throw new Error(r.message || 'Could not turn on notifications.');
+    b.textContent = 'Notifications are on'; setTimeout(function () { b.classList.add('hide'); b.disabled = false; b.textContent = 'Turn on notifications'; }, 2500);
+  }).catch(function (e) { b.disabled = false; alert(e.message || 'Could not turn on notifications.'); });
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'approvals' && typeof S !== 'undefined' && S && S.id) apLoad(true); });
 
 // ---- Installable web app (2026-11-30) ----
 var INST = null;
