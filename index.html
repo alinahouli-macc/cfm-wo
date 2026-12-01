@@ -285,7 +285,7 @@ function enter(r, id, pin) {
   $('who').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
   only('menu'); $('mwho').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
   $('mApp').classList.toggle('hide', !r.approver);
-  pushInit(!!r.approver);
+  pushInit(true);
   if (r.approver) { if (location.hash === '#approvals') apLoad(true); else apLoad(false); }
   $('date').max = today; if (!$('date').value) $('date').value = today;
   // Service drop-down: every service found in the Team tab; hidden if the sheet has none.
@@ -735,10 +735,10 @@ document.addEventListener('visibilitychange', function () {
   if (document.visibilityState !== 'visible' || typeof S === 'undefined' || !S || !S.id) return;
   post({ action: 'login', id: S.id, pin: S.pin }).then(function (r) {
     if (!r || !r.ok || r.mustChange) return;
-    $('mApp').classList.toggle('hide', !r.approver); pushInit(!!r.approver); if (r.approver) apLoad(false);
+    $('mApp').classList.toggle('hide', !r.approver); pushInit(true); if (r.approver) apLoad(false);
   }).catch(function () {});
 });
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'approvals' && typeof S !== 'undefined' && S && S.id) apLoad(true); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (String(e.data).indexOf('approvals') >= 0 && typeof S !== 'undefined' && S && S.id) apLoad(true); });
 
 // ---- Installable web app (2026-11-30) ----
 var INST = null;

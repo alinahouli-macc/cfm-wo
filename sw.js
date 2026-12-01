@@ -18,7 +18,7 @@ self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = new URL((e.notification.data && e.notification.data.url) || './#approvals', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { list[i].postMessage('approvals'); return list[i].focus(); } }
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { list[i].postMessage(url); return list[i].focus(); } }
     return clients.openWindow(url);
   }));
 });
