@@ -730,6 +730,14 @@ $('mNotif').onclick = function () {
     b.textContent = 'Notifications are on'; setTimeout(function () { b.classList.add('hide'); b.disabled = false; b.textContent = 'Turn on notifications'; }, 2500);
   }).catch(function (e) { b.disabled = false; alert(e.message || 'Could not turn on notifications.'); });
 };
+// Re-check approver status / pending count whenever the app comes back to the front (2026-12-01).
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState !== 'visible' || typeof S === 'undefined' || !S || !S.id) return;
+  post({ action: 'login', id: S.id, pin: S.pin }).then(function (r) {
+    if (!r || !r.ok || r.mustChange) return;
+    $('mApp').classList.toggle('hide', !r.approver); pushInit(!!r.approver); if (r.approver) apLoad(false);
+  }).catch(function () {});
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'approvals' && typeof S !== 'undefined' && S && S.id) apLoad(true); });
 
 // ---- Installable web app (2026-11-30) ----
