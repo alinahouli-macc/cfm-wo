@@ -58,6 +58,7 @@
   .tbl th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:6px 4px; }
   .tbl td { border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; }
   .st { display:inline-block; border-radius:6px; padding:1px 6px; font-size:12px; font-weight:600; white-space:nowrap; }
+    .hl, .hl td { background:#e7f6ee !important; } .apc.hl { outline:2px solid var(--brand); }
   .st-ok { background:#e7f6ee; color:#0b6e4f; } .st-bad { background:#fdecec; color:#b42318; } .st-wait { background:#fff4e5; color:#b54708; }
   .apc { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:0 0 14px; }
   .aph { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
@@ -303,7 +304,8 @@ function enter(r, id, pin) {
   only('menu'); $('mwho').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
   $('mApp').classList.toggle('hide', !r.approver);
   pushInit(true);
-  if (r.approver) { if (location.hash === '#approvals') apLoad(true); else apLoad(false); }
+  if (r.approver) apLoad(false);
+  goHash(location.hash);
   $('date').max = today; if (!$('date').value) $('date').value = today;
   // Service drop-down: every service found in the Team tab; hidden if the sheet has none.
   var svcs = [];
@@ -673,7 +675,7 @@ $('rm').onsubmit = function (e) {
 // ---- Pending approvals (2026-11-30) ----
 var AP = [];
 function apEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
-function apLoad(open) {
+function apLoad(open, rid) {
   if (open) { only('ap'); $('aplist').innerHTML = '<div class="apnone">Loading…</div>'; $('apmsg').className = 'msg'; }
   return post({ action: 'approvals', id: S.id, pin: S.pin })
     .then(function (r) {
@@ -683,6 +685,7 @@ function apLoad(open) {
       $('appn').textContent = AP.length ? '(' + AP.length + ')' : '';
       $('matn').textContent = $('appn').textContent;
       if (open) apDraw(r.recent || []);
+      if (open && rid) focusRid($('aplist'), rid, $('apmsg'), 'This request is no longer waiting for approval - see Your recent decisions below.');
     })
     .catch(function () { if (open) { $('aplist').innerHTML = ''; show($('apmsg'), 'Could not connect. Check your connection and try again.', false); } });
 }
@@ -690,7 +693,7 @@ function apDraw(recent) {
   var h = '';
   if (!AP.length) h += '<div class="apnone">No requests waiting for approval.</div>';
   AP.forEach(function (q, i) {
-    h += '<div class="apc"><div class="aph"><b>WO ' + apEsc(q.wo) + '</b><span class="aptag">' + apEsc(q.contract) + '</span><span class="apt">' + apEsc(q.received) + '</span></div>' +
+    h += '<div class="apc" data-rid="' + apEsc(q.rid) + '"><div class="aph"><b>WO ' + apEsc(q.wo) + '</b><span class="aptag">' + apEsc(q.contract) + '</span><span class="apt">' + apEsc(q.received) + '</span></div>' +
       '<div class="apm">' + apEsc(q.by) + ' · ' + apEsc(q.service) + ' (' + apEsc(q.task) + ')</div><table class="apl">';
     q.lines.forEach(function (l) {
       var short = l.bal !== null && l.bal < l.qty;
@@ -757,11 +760,23 @@ document.addEventListener('visibilitychange', function () {
     $('mApp').classList.toggle('hide', !r.approver); pushInit(true); if (r.approver) apLoad(false);
   }).catch(function () {});
 });
+// ---- Notification tap -> the exact request (2026-12-01): #approvals/<Request ID> or #myreq/<Request ID>
+function goHash(h) {
+  var m = String(h || '').match(/^#(approvals|myreq)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+  if (m[1] === 'approvals') apLoad(true, m[2]); else myLoad(m[2]);
+  return true;
+}
+function focusRid(root, rid, msgEl, missing) {
+  var el = root.querySelector('[data-rid="' + String(rid).replace(/[^A-Za-z0-9-]/g, '') + '"]');
+  if (el) { el.classList.add('hl'); setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
+  else if (msgEl && missing) show(msgEl, missing, true);
+}
 // ---- Materials sub-menu + My material requests (2026-12-01)
 var MYST = { 'PENDING APPROVAL': ['Waiting approval', 'st-wait'], 'APPROVED': ['Approved', 'st-ok'], 'PROCESSING': ['Reserving', 'st-wait'],
   'DONE': ['Reserved', 'st-ok'], 'REJECTED': ['Rejected', 'st-bad'], 'ERROR': ['Error', 'st-bad'] };
 function stTag(x) { var k = String(x || '').toUpperCase(), v = MYST[k] || [x || '-', 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
-function myLoad() {
+function myLoad(rid) {
   only('my'); $('mylist').innerHTML = '<div class="apnone">Loading…</div>'; $('mymsg').className = 'msg';
   post({ action: 'myreq', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
@@ -770,18 +785,19 @@ function myLoad() {
     if (!L.length) { $('mylist').innerHTML = '<div class="apnone">You have no material requests yet.</div>'; return; }
     var h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Items</th><th>Status</th></tr>';
     L.forEach(function (q) {
-      h += '<tr><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' +
+      h += '<tr data-rid="' + apEsc(q.rid) + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' +
         q.lines.map(function (l) { return '<span style="white-space:nowrap">' + apEsc(l.item) + ' <b>x' + apEsc(l.qty) + '</b></span>'; }).join('<br>') + '</td><td>' + stTag(q.status) +
         (q.by ? '<br><span class="apd">' + apEsc(q.by) + (q.at ? ' · ' + apEsc(q.at) : '') + '</span>' : '') +
         (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>';
     });
     $('mylist').innerHTML = h + '</table>';
+    if (rid) focusRid($('mylist'), rid, $('mymsg'), 'That request was not found in your recent requests.');
   }).catch(function () { $('mylist').innerHTML = ''; show($('mymsg'), 'Could not connect. Check your connection and try again.', false); });
 }
 $('mMat').onclick = function () { only('mat'); };
 $('mMy').onclick = function () { myLoad(); };
 document.querySelectorAll('.mback').forEach(function (b) { b.onclick = function () { only('mat'); }; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (String(e.data).indexOf('approvals') >= 0 && typeof S !== 'undefined' && S && S.id) apLoad(true); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (typeof S !== 'undefined' && S && S.id) goHash('#' + (String(e.data).split('#')[1] || '')); });
 
 // ---- Installable web app (2026-11-30) ----
 var INST = null;
