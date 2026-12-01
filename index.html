@@ -58,7 +58,8 @@
   .tbl th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:6px 4px; }
   .tbl td { border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; }
   .st { display:inline-block; border-radius:6px; padding:1px 6px; font-size:12px; font-weight:600; white-space:nowrap; }
-    .hl, .hl td { background:#e7f6ee !important; } .apc.hl { outline:2px solid var(--brand); }
+    .more { display:block; width:100%; margin:8px 0 12px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--brand); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .hl, .hl td { background:#e7f6ee !important; } .apc.hl { outline:2px solid var(--brand); }
   .st-ok { background:#e7f6ee; color:#0b6e4f; } .st-bad { background:#fdecec; color:#b42318; } .st-wait { background:#fff4e5; color:#b54708; }
   .apc { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:0 0 14px; }
   .aph { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
@@ -706,10 +707,11 @@ function apDraw(recent) {
   });
   if (recent.length) {
     h += '<p class="note" style="margin:18px 0 6px"><b>Your recent decisions</b></p><table class="tbl"><tr><th>Date</th><th>WO</th><th>Requested by</th><th>Decision</th></tr>';
-    recent.forEach(function (q) { h += '<tr><td>' + apEsc(q.at) + '</td><td><b>' + apEsc(q.wo) + '</b></td><td>' + apEsc(q.by) + '</td><td>' + stTag(q.status) + (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>'; });
+    recent.forEach(function (q) { h += '<tr class="rd"><td>' + apEsc(q.at) + '</td><td><b>' + apEsc(q.wo) + '</b></td><td>' + apEsc(q.by) + '</td><td>' + stTag(q.status) + (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>'; });
     h += '</table>';
   }
   $('aplist').innerHTML = h;
+  pager($('aplist'), 'tr.rd', 5);
   $('aplist').querySelectorAll('.apy, .apn').forEach(function (b) { b.onclick = function () { apDecide(+b.getAttribute('data-i'), b.classList.contains('apy')); }; });
 }
 function apDecide(i, yes) {
@@ -767,9 +769,19 @@ function goHash(h) {
   if (m[1] === 'approvals') apLoad(true, m[2]); else myLoad(m[2]);
   return true;
 }
+// Long lists: show the first rows, then "Show more" adds the next ones (user, 2026-12-01).
+function pager(root, sel, step) {
+  var rows = root.querySelectorAll(sel), shown = 0; if (rows.length <= step) return;
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'more';
+  function next() {
+    shown += step; rows.forEach(function (r, i) { if (i < shown) r.style.display = ''; else if (!r.classList.contains('hl')) r.style.display = 'none'; });
+    var left = rows.length - Math.min(shown, rows.length); btn.textContent = 'Show more (' + left + ' more)'; btn.style.display = left > 0 ? '' : 'none';
+  }
+  btn.onclick = next; root.appendChild(btn); next();
+}
 function focusRid(root, rid, msgEl, missing) {
   var el = root.querySelector('[data-rid="' + String(rid).replace(/[^A-Za-z0-9-]/g, '') + '"]');
-  if (el) { el.classList.add('hl'); setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
+  if (el) { el.style.display = ''; el.classList.add('hl'); setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); }
   else if (msgEl && missing) show(msgEl, missing, true);
 }
 // ---- Materials sub-menu + My material requests (2026-12-01)
@@ -791,6 +803,7 @@ function myLoad(rid) {
         (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>';
     });
     $('mylist').innerHTML = h + '</table>';
+    pager($('mylist'), 'tr[data-rid]', 10);
     if (rid) focusRid($('mylist'), rid, $('mymsg'), 'That request was not found in your recent requests.');
   }).catch(function () { $('mylist').innerHTML = ''; show($('mymsg'), 'Could not connect. Check your connection and try again.', false); });
 }
