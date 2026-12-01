@@ -771,7 +771,7 @@ function myLoad() {
     var h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Items</th><th>Status</th></tr>';
     L.forEach(function (q) {
       h += '<tr><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' +
-        q.lines.map(function (l) { return apEsc(l.item) + ' <b>x' + apEsc(l.qty) + '</b>'; }).join('<br>') + '</td><td>' + stTag(q.status) +
+        q.lines.map(function (l) { return '<span style="white-space:nowrap">' + apEsc(l.item) + ' <b>x' + apEsc(l.qty) + '</b></span>'; }).join('<br>') + '</td><td>' + stTag(q.status) +
         (q.by ? '<br><span class="apd">' + apEsc(q.by) + (q.at ? ' · ' + apEsc(q.at) : '') + '</span>' : '') +
         (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>';
     });
