@@ -54,6 +54,11 @@
   .msg { border-radius:8px; padding:12px; margin-top:12px; white-space:pre-line; display:none; }
   .msg.ok { display:block; background:var(--okbg); color:var(--ok); } .msg.bad { display:block; background:var(--errbg); color:var(--err); }
   /* Pending approvals (2026-11-30) */
+  .tbl { width:100%; border-collapse:collapse; font-size:13px; margin:0 0 8px; }
+  .tbl th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:6px 4px; }
+  .tbl td { border-bottom:1px solid var(--line); padding:6px 4px; vertical-align:top; }
+  .st { display:inline-block; border-radius:6px; padding:1px 6px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .st-ok { background:#e7f6ee; color:#0b6e4f; } .st-bad { background:#fdecec; color:#b42318; } .st-wait { background:#fff4e5; color:#b54708; }
   .apc { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; margin:0 0 14px; }
   .aph { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
   .aph .apt { margin-left:auto; color:var(--muted); font-size:13px; }
@@ -118,11 +123,23 @@
     <p class="note" style="margin:0 0 12px">What do you want to do?</p>
     <button class="go" type="button" id="mClose">Closing WO</button>
     <button class="go" type="button" id="mLog" style="margin-top:12px">Update Log</button>
-    <button class="go" type="button" id="mRes" style="margin-top:12px">Reserve materials</button>
-    <button class="go hide" type="button" id="mApp" style="margin-top:12px">Pending approvals <span id="appn"></span></button>
+    <button class="go" type="button" id="mMat" style="margin-top:12px">Materials <span id="matn"></span></button>
     <button class="go hide" type="button" id="mNotif" style="margin-top:12px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
+  </div>
+
+  <!-- Materials sub-menu (2026-12-01): reserve, my requests, pending approvals (approvers) -->
+  <div id="mat" class="hide">
+    <p class="sub"><b>Materials</b><button type="button" class="back">Menu</button></p>
+    <button class="go" type="button" id="mRes">Reserve materials</button>
+    <button class="go" type="button" id="mMy" style="margin-top:12px">My material requests</button>
+    <button class="go hide" type="button" id="mApp" style="margin-top:12px">Pending approvals <span id="appn"></span></button>
+  </div>
+  <div id="my" class="hide">
+    <p class="sub"><b>My material requests</b><button type="button" class="back mback">Materials</button></p>
+    <div id="mylist"></div>
+    <div class="msg" id="mymsg"></div>
   </div>
 
   <!-- Update Log: added to Maximo as a CRAFT work log, no status change -->
@@ -139,14 +156,14 @@
 
   <!-- Pending approvals (2026-11-30): approvers approve / reject material reservations -->
   <div id="ap" class="hide">
-    <p class="sub"><b>Pending approvals</b><button type="button" class="back">Menu</button></p>
+    <p class="sub"><b>Pending approvals</b><button type="button" class="back mback">Materials</button></p>
     <div id="aplist"></div>
     <div class="msg" id="apmsg"></div>
   </div>
 
   <!-- Reserve materials (2026-11-29): reserved in Maximo on the WO as planned materials -->
   <form id="rm" class="hide" novalidate>
-    <p class="sub"><b>Reserve materials</b><button type="button" class="back">Menu</button></p>
+    <p class="sub"><b>Reserve materials</b><button type="button" class="back mback">Materials</button></p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="rmcontract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="rmcontract" value="NHC"><span>NHC</span></label></div></div>
     <div class="f" id="f-rmwo"><label class="l" for="rmwo">WO number</label><input type="text" id="rmwo" inputmode="numeric" placeholder="267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
     <div class="f" id="f-rmsvc"><label class="l" for="rmsvc">Service</label><select id="rmsvc"><option value="">Choose...</option><option value="HVAC">HVAC</option><option value="Hydraulics &amp; Plumbing">Hydraulics &amp; Plumbing</option><option value="KLE">KLE</option><option value="Electrical">Electrical</option><option value="Low Current">Low Current</option><option value="Fire Alarm">Fire Alarm</option><option value="Audio Visuals">Audio Visuals</option><option value="Elevators">Elevators</option><option value="Civil">Civil</option><option value="KAUST Paid Services Maintenance">KAUST Paid Services Maintenance</option></select><div class="err">Please choose the service.</div></div>
@@ -238,7 +255,7 @@ function picker(root) {
 }
 var team = null;
 
-function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
+function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
 
 // Set / reset PIN with a WhatsApp code
 function openOtp(title) {
@@ -664,6 +681,7 @@ function apLoad(open) {
       if (!r.ok) { if (open) { $('aplist').innerHTML = ''; show($('apmsg'), r.message || 'No answer from server.', false); } return; }
       AP = r.pending || [];
       $('appn').textContent = AP.length ? '(' + AP.length + ')' : '';
+      $('matn').textContent = $('appn').textContent;
       if (open) apDraw(r.recent || []);
     })
     .catch(function () { if (open) { $('aplist').innerHTML = ''; show($('apmsg'), 'Could not connect. Check your connection and try again.', false); } });
@@ -684,8 +702,9 @@ function apDraw(recent) {
       '<div class="msg" id="apm' + i + '"></div></div>';
   });
   if (recent.length) {
-    h += '<p class="note" style="margin:18px 0 6px"><b>Your recent decisions</b></p>';
-    recent.forEach(function (q) { h += '<div class="apm">WO ' + apEsc(q.wo) + ' · ' + apEsc(q.status) + ' · ' + apEsc(q.at) + (q.reason ? ' · ' + apEsc(q.reason) : '') + '</div>'; });
+    h += '<p class="note" style="margin:18px 0 6px"><b>Your recent decisions</b></p><table class="tbl"><tr><th>Date</th><th>WO</th><th>Requested by</th><th>Decision</th></tr>';
+    recent.forEach(function (q) { h += '<tr><td>' + apEsc(q.at) + '</td><td><b>' + apEsc(q.wo) + '</b></td><td>' + apEsc(q.by) + '</td><td>' + stTag(q.status) + (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>'; });
+    h += '</table>';
   }
   $('aplist').innerHTML = h;
   $('aplist').querySelectorAll('.apy, .apn').forEach(function (b) { b.onclick = function () { apDecide(+b.getAttribute('data-i'), b.classList.contains('apy')); }; });
@@ -738,6 +757,30 @@ document.addEventListener('visibilitychange', function () {
     $('mApp').classList.toggle('hide', !r.approver); pushInit(true); if (r.approver) apLoad(false);
   }).catch(function () {});
 });
+// ---- Materials sub-menu + My material requests (2026-12-01)
+var MYST = { 'PENDING APPROVAL': ['Waiting approval', 'st-wait'], 'APPROVED': ['Approved', 'st-ok'], 'PROCESSING': ['Reserving', 'st-wait'],
+  'DONE': ['Reserved', 'st-ok'], 'REJECTED': ['Rejected', 'st-bad'], 'ERROR': ['Error', 'st-bad'] };
+function stTag(x) { var k = String(x || '').toUpperCase(), v = MYST[k] || [x || '-', 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
+function myLoad() {
+  only('my'); $('mylist').innerHTML = '<div class="apnone">Loading…</div>'; $('mymsg').className = 'msg';
+  post({ action: 'myreq', id: S.id, pin: S.pin }).then(function (r) {
+    if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+    if (!r.ok) { $('mylist').innerHTML = ''; show($('mymsg'), r.message || 'No answer from server.', false); return; }
+    var L = r.mine || [];
+    if (!L.length) { $('mylist').innerHTML = '<div class="apnone">You have no material requests yet.</div>'; return; }
+    var h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Items</th><th>Status</th></tr>';
+    L.forEach(function (q) {
+      h += '<tr><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' +
+        q.lines.map(function (l) { return apEsc(l.item) + ' <b>x' + apEsc(l.qty) + '</b>'; }).join('<br>') + '</td><td>' + stTag(q.status) +
+        (q.by ? '<br><span class="apd">' + apEsc(q.by) + (q.at ? ' · ' + apEsc(q.at) : '') + '</span>' : '') +
+        (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>';
+    });
+    $('mylist').innerHTML = h + '</table>';
+  }).catch(function () { $('mylist').innerHTML = ''; show($('mymsg'), 'Could not connect. Check your connection and try again.', false); });
+}
+$('mMat').onclick = function () { only('mat'); };
+$('mMy').onclick = function () { myLoad(); };
+document.querySelectorAll('.mback').forEach(function (b) { b.onclick = function () { only('mat'); }; });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (String(e.data).indexOf('approvals') >= 0 && typeof S !== 'undefined' && S && S.id) apLoad(true); });
 
 // ---- Installable web app (2026-11-30) ----
