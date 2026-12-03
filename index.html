@@ -94,6 +94,8 @@
   .nav button.on { color:var(--brand); font-weight:700; }
   .sub b { font-size:18px; color:var(--ink); }
   .sub .back::before { content:'\2039\00a0'; font-size:18px; }
+  .ainfo { margin-top:6px; } .ainfo.aok { background:#ecfdf3; color:#067647; } .ainfo.awarn { background:#fffaeb; color:#b54708; }
+  #alist .it b { font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -230,7 +232,15 @@
       <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required.</div></div>
       <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start.</div></div>
     </div>
-    <div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional, RM only)</span></label><input type="text" id="asset" placeholder="Leave empty if none" autocomplete="off"></div>
+    <div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional, RM only)</span></label>
+      <div class="seg hide" id="aseg" style="margin-bottom:8px"><label><input type="radio" name="amode" value="num" checked><span>Enter number</span></label><label><input type="radio" name="amode" value="find"><span>Find by building</span></label></div>
+      <input type="text" id="asset" placeholder="Leave empty if none" autocomplete="off">
+      <div class="note hide" id="ainfo"></div>
+      <div class="hide" id="afind">
+        <div class="row"><div class="f" style="margin-bottom:8px"><select id="azone"><option value="">All zones</option></select></div><div class="f" style="margin-bottom:8px"><select id="aarea"><option value="">All areas</option></select></div></div>
+        <div class="pick"><input type="text" class="q" id="abq" placeholder="Building / unit number, e.g. H4308" autocomplete="off"><div class="list" id="ablist"></div></div>
+        <div class="hide" id="aawrap" style="margin-top:10px"><label class="l" for="asg">Service group</label><select id="asg"></select><div class="pick"><div class="list" id="alist" style="border-top:1px solid var(--line);border-radius:8px;margin-top:8px;max-height:320px"></div></div></div>
+      </div></div>
     <div class="hide" id="f-down"><div class="f"><label class="l" for="adown">Asset Down? <span class="opt">(was the asset out of service?)</span></label><select id="adown"><option value="">Choose...</option><option value="No">No</option><option value="Yes">Yes</option></select><div class="err">Please choose Yes or No.</div></div><div class="hide row" id="f-downt"><div class="f"><label class="l" for="dfrom">Down from</label><input type="datetime-local" id="dfrom"></div><div class="f"><label class="l" for="dto">Down to</label><input type="datetime-local" id="dto"></div></div></div>
     <div class="hide" id="f-ref"><div class="f"><label class="l" for="rtype">Refrigerant Type <span class="opt">(optional, HVAC only)</span></label><select id="rtype"><option value="">None</option><option value="R-134">R-134</option><option value="R-141b">R-141b</option><option value="R-22">R-22</option><option value="R-404A">R-404A</option><option value="R-407C">R-407C</option><option value="R-410A">R-410A</option><option value="R-600">R-600</option></select></div><div class="row"><div class="f"><label class="l" for="rchg">Refrigerant Charged (kg)</label><input type="number" id="rchg" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div><div class="f"><label class="l" for="rrec">Refrigerant Recovered (kg)</label><input type="number" id="rrec" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div></div></div>
     <div class="f hide" id="f-boq"><label class="l">NHC BOQ items</label><div id="boq"></div><button type="button" class="add" id="boqAdd">+ Add BOQ line</button><div class="err" id="boqErr">Add at least one BOQ line, and complete every line (item and QTY above 0).</div></div>
@@ -375,6 +385,93 @@ function downShow() {
 }
 $('asset').addEventListener('input', downShow);
 $('adown').addEventListener('change', downShow);
+// ---- CFM asset search (2026-12-03): Enter number (checked against the CFM asset list) or Find by building.
+// Data: n8n webhook "-assets" (Data Tables CFM Buildings / CFM Assets). NHC keeps the plain box.
+var AURL = API + '-assets';
+var AB = null, ABLD = {}, ACUR = '', ATIMER = null, AQ = 0;
+var SGMAP = { hvac: 'H.V.A.C.', firealarm: 'Fire Detection System', audiovisuals: 'Audio Video', audiovisual: 'Audio Video', elevators: 'Conveyors' };
+function apost(d) { d.id = S.id; d.pin = S.pin; return fetch(AURL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); }); }
+function aEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+function aMode() { var m = document.querySelector('input[name=amode]:checked'); return m ? m.value : 'num'; }
+function aSgFor(svc) { var n = String(svc || '').toLowerCase().replace(/[^a-z]/g, ''); return SGMAP[n] || svc || ''; }
+function aInfo(html, kind) { var e = $('ainfo'); e.innerHTML = html; e.className = 'note ainfo' + (kind ? ' ' + kind : ''); }
+function aShow() {
+  var cfm = contract() === 'CFM', find = cfm && aMode() === 'find';
+  $('aseg').classList.toggle('hide', !cfm);
+  $('afind').classList.toggle('hide', !find);
+  $('asset').classList.toggle('hide', find);
+  if (!cfm || find) $('ainfo').className = 'note hide';
+  if (find) aLoadB();
+}
+function aLoadB() {
+  if (AB) return;
+  try { var k = JSON.parse(localStorage.getItem('cfmBldg') || 'null'); if (k && Date.now() - k.t < 7 * 864e5 && k.b && k.b.length) { AB = k.b; return aFill(); } } catch (e) {}
+  $('ablist').innerHTML = '<div class="none">Loading buildings…</div>';
+  apost({ op: 'bldgs' }).then(function (r) {
+    if (!r.ok) { $('ablist').innerHTML = '<div class="none">' + aEsc(r.message || 'Could not load the list.') + '</div>'; return; }
+    AB = r.b; try { localStorage.setItem('cfmBldg', JSON.stringify({ t: Date.now(), b: AB })); } catch (e) {}
+    aFill();
+  }).catch(function () { $('ablist').innerHTML = '<div class="none">No connection. Try again.</div>'; });
+}
+function aOpts(o, all) { return '<option value="">' + all + '</option>' + Object.keys(o).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (z) { return '<option value="' + aEsc(z) + '">' + aEsc(z) + '</option>'; }).join(''); }
+function aFill() { var zs = {}; AB.forEach(function (b) { zs[b[1]] = 1; }); $('azone').innerHTML = aOpts(zs, 'All zones'); aAreas(); }
+function aAreas() { var z = $('azone').value, as = {}; AB.forEach(function (b) { if (!z || b[1] === z) as[b[2]] = 1; }); $('aarea').innerHTML = aOpts(as, 'All areas'); aDrawB(); }
+function aDrawB() {
+  if (!AB) return;
+  ACUR = ''; $('aawrap').classList.add('hide');
+  var z = $('azone').value, a = $('aarea').value, q = $('abq').value.trim().toUpperCase();
+  var L = AB.filter(function (b) { return (!z || b[1] === z) && (!a || b[2] === a) && (!q || b[0].toUpperCase().indexOf(q) >= 0); });
+  var more = L.length > 60;
+  $('ablist').innerHTML = L.length ? L.slice(0, 60).map(function (b) { return '<div class="it" data-b="' + aEsc(b[0]) + '"><span>' + aEsc(b[0]) + '</span><span class="id">' + b[3] + ' assets</span></div>'; }).join('') + (more ? '<div class="none">' + L.length + ' buildings - type part of the number to narrow the list.</div>' : '') : '<div class="none">No building found.</div>';
+}
+function aPickB(b) {
+  ACUR = b; $('abq').value = b; $('ablist').innerHTML = ''; $('aawrap').classList.remove('hide');
+  if (ABLD[b]) return aDrawA(true);
+  $('asg').innerHTML = ''; $('alist').innerHTML = '<div class="none">Loading assets…</div>';
+  apost({ op: 'bldg', bldg: b }).then(function (r) {
+    if (!r.ok) { $('alist').innerHTML = '<div class="none">' + aEsc(r.message || 'Could not load the assets.') + '</div>'; return; }
+    ABLD[b] = r.a; if (ACUR === b) aDrawA(true);
+  }).catch(function () { $('alist').innerHTML = '<div class="none">No connection. Try again.</div>'; });
+}
+function aDrawA(fresh) {
+  var A = ABLD[ACUR] || [], sgs = {};
+  A.forEach(function (x) { sgs[x[4]] = (sgs[x[4]] || 0) + 1; });
+  if (fresh) {
+    var want = aSgFor($('svc').value); if (!sgs[want]) want = '';
+    $('asg').innerHTML = '<option value="">All service groups (' + A.length + ')</option>' + Object.keys(sgs).sort().map(function (s) { return '<option value="' + aEsc(s) + '"' + (s === want ? ' selected' : '') + '>' + aEsc(s) + ' (' + sgs[s] + ')</option>'; }).join('');
+  }
+  var g = $('asg').value, L = A.filter(function (x) { return !g || x[4] === g; });
+  $('alist').innerHTML = L.length ? L.map(function (x) { return '<div class="it" data-a="' + aEsc(x[0]) + '"><div><b>' + aEsc(x[0]) + '</b> · ' + aEsc(x[2]) + '<div class="apd">' + aEsc(x[3]) + (x[1] ? ' · ' + aEsc(x[1]) : '') + '</div></div></div>'; }).join('') : '<div class="none">No assets in this building.</div>';
+}
+function aCheck(v) {
+  var my = ++AQ; aInfo('Checking the asset list…');
+  apost({ op: 'num', q: v }).then(function (r) {
+    if (my !== AQ) return;
+    if (!r.ok) { aInfo(aEsc(r.message || 'Could not check the number.'), 'awarn'); return; }
+    var V = v.toUpperCase(), x = r.a.filter(function (y) { return y[0].toUpperCase() === V; })[0] || r.a[0];
+    if (!x) { aInfo('Not found in the CFM asset list. Check the number, or use Find by building.', 'awarn'); return; }
+    var d = aEsc(x[2]) + ' · ' + aEsc(x[4]) + ' · ' + aEsc(x[3]);
+    if (x[0].toUpperCase() !== V) { $('asset').value = x[0]; downShow(); aInfo('Customer asset# ' + aEsc(v) + ' = asset <b>' + aEsc(x[0]) + '</b><br>' + d, 'aok'); return; }
+    aInfo('✓ ' + d, 'aok');
+  }).catch(function () { if (my === AQ) $('ainfo').className = 'note hide'; });
+}
+$('asset').addEventListener('input', function () {
+  clearTimeout(ATIMER); AQ++; var v = $('asset').value.trim();
+  if (contract() !== 'CFM' || v.length < 3 || /^na$/i.test(v)) { $('ainfo').className = 'note hide'; return; }
+  ATIMER = setTimeout(function () { aCheck(v); }, 700);
+});
+$('ablist').onclick = function (e) { var it = e.target.closest('.it'); if (it) aPickB(it.getAttribute('data-b')); };
+$('alist').onclick = function (e) {
+  var it = e.target.closest('.it'); if (!it) return;
+  var a = it.getAttribute('data-a'), x = (ABLD[ACUR] || []).filter(function (y) { return y[0] === a; })[0] || [a, '', '', '', ''];
+  $('asset').value = a; document.querySelector('input[name=amode][value=num]').checked = true; aShow(); downShow(); AQ++;
+  aInfo('✓ ' + aEsc(x[2]) + ' · ' + aEsc(x[3]) + ' · ' + aEsc(ACUR), 'aok');
+};
+$('azone').onchange = aAreas; $('aarea').onchange = aDrawB; $('abq').addEventListener('input', aDrawB);
+$('asg').onchange = function () { aDrawA(false); };
+document.querySelectorAll('input[name=amode]').forEach(function (r) { r.addEventListener('change', aShow); });
+document.querySelectorAll('input[name=contract]').forEach(function (r) { r.addEventListener('change', aShow); });
+aShow();
 document.querySelectorAll('input[name=type]').forEach(function (r) { r.addEventListener('change', downShow); });
 function askPin(forced) {
   $('np1').value = ''; $('np2').value = ''; $('spmsg').className = 'msg';
@@ -598,7 +695,7 @@ $('f').onsubmit = function (e) {
       if (r.mustChange) { askPin(true); return; }
       show(msg, r.message || 'No answer from server.', r.ok);
       if (!r.ok) return;
-      $('wo').value = ''; $('unit').value = ''; $('log').value = ''; $('asset').value = ''; $('start').value = ''; $('end').value = ''; team.clear(); $('rtype').value = ''; $('rchg').value = ''; $('rrec').value = ''; refShow(); $('adown').value = ''; $('dfrom').value = ''; $('dto').value = ''; downShow(); if (data.contract === 'NHC') boqClear();
+      $('wo').value = ''; $('unit').value = ''; $('log').value = ''; $('asset').value = ''; $('ainfo').className = 'note hide'; $('start').value = ''; $('end').value = ''; team.clear(); $('rtype').value = ''; $('rchg').value = ''; $('rrec').value = ''; refShow(); $('adown').value = ''; $('dfrom').value = ''; $('dto').value = ''; downShow(); if (data.contract === 'NHC') boqClear();
       if (!files.length) return;
       // Ticket saved: now send the photos/videos one by one.
       return uploadAll(data.wo, data.contract, files).then(function (u) {
