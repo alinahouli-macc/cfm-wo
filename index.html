@@ -409,11 +409,11 @@ function aShow() {
 }
 function aLoadB() {
   if (AB) return;
-  try { var k = JSON.parse(localStorage.getItem('cfmBldg') || 'null'); if (k && Date.now() - k.t < 7 * 864e5 && k.b && k.b.length) { AB = k.b; return aFill(); } } catch (e) {}
+  try { var k = JSON.parse(localStorage.getItem('cfmBldg2') || 'null'); if (k && Date.now() - k.t < 7 * 864e5 && k.b && k.b.length) { AB = k.b; return aFill(); } } catch (e) {}
   $('ablist').innerHTML = '<div class="none">Loading buildings…</div>';
   apost({ op: 'bldgs' }).then(function (r) {
     if (!r.ok) { $('ablist').innerHTML = '<div class="none">' + aEsc(r.message || 'Could not load the list.') + '</div>'; return; }
-    AB = r.b; try { localStorage.setItem('cfmBldg', JSON.stringify({ t: Date.now(), b: AB })); } catch (e) {}
+    AB = r.b; try { localStorage.setItem('cfmBldg2', JSON.stringify({ t: Date.now(), b: AB })); } catch (e) {}
     aFill();
   }).catch(function () { $('ablist').innerHTML = '<div class="none">No connection. Try again.</div>'; });
 }
