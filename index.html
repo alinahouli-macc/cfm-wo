@@ -98,6 +98,25 @@
   .ainfo { margin-top:6px; } .ainfo.aok { background:#ecfdf3; color:#067647; } .ainfo.awarn { background:#fffaeb; color:#b54708; }
   #alist .it b { font-variant-numeric:tabular-nums; }
   #ablist.closed { display:none; } #abwrap:has(#ablist.closed) input.q { border-radius:8px; }
+/* Usability pass (user, 2026-12-03) */
+.tile small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px;line-height:1.3}
+#mNotif:disabled{background:none!important;color:var(--muted);font-size:13px;font-weight:400;padding:6px;box-shadow:none}
+.sec{font-size:12px;font-weight:700;color:#0b6e4f;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;padding-top:14px;border-top:1px solid #eef0f3}
+.sec.first{margin-top:4px;padding-top:0;border-top:0}
+#att{position:absolute;width:1px;height:1px;opacity:0}
+.addph{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #0b6e4f;color:#0b6e4f;background:#f3faf6;border-radius:10px;padding:12px;font-weight:600;cursor:pointer;margin:0}
+.boot #login>*{display:none}
+.boot #login::before{content:"Signing you in…";display:block;text-align:center;padding:48px 0 14px;color:var(--muted);font-weight:600}
+.boot #login::after{content:"";display:block;margin:0 auto 40px;width:22px;height:22px;border:3px solid #b7dcc8;border-top-color:#0b6e4f;border-radius:50%;animation:bspin .8s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
+#mylist .tbl tr:first-child{display:none}
+#mylist .tbl,#mylist .tbl tbody{display:block;border:0;background:none}
+#mylist .tbl tr[data-rid]{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--card);border:1px solid #e4e7ec;border-radius:12px;padding:12px;margin-bottom:10px}
+#mylist .tbl td{display:block;border:0;padding:0}
+#mylist .tbl td:nth-child(1){grid-column:1/3;grid-row:3;color:var(--muted);font-size:12px}
+#mylist .tbl td:nth-child(2){grid-row:1;grid-column:1}
+#mylist .tbl td:nth-child(3){grid-row:2;grid-column:1/3;font-size:14px}
+#mylist .tbl td:nth-child(4){grid-row:1;grid-column:2;text-align:right}
 </style>
 </head>
 <body>
@@ -150,10 +169,10 @@
     <p class="hello" id="mhello">Hello</p>
     <p class="hello2" id="mwho"></p>
     <div class="tiles">
-      <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO</button>
-      <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log</button>
-      <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<span class="bd" id="matn"></span></button>
-      <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form</button>
+      <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO<small>Complete a work order</small></button>
+      <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
+      <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<small>Reserve and approvals</small><span class="bd" id="matn"></span></button>
+      <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form<small>Asset condition check</small></button>
     </div>
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
@@ -189,7 +208,7 @@
   <form id="lu" class="hide" novalidate>
     <p class="sub"><b>Update Log</b><button type="button" class="back">Home</button></p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="lucontract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="lucontract" value="NHC"><span>NHC</span></label></div></div>
-    <div class="f" id="f-luwo"><label class="l" for="luwo">WO number</label><input type="text" id="luwo" inputmode="numeric" placeholder="267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
+    <div class="f" id="f-luwo"><label class="l" for="luwo">WO number</label><input type="text" id="luwo" inputmode="numeric" placeholder="9 digits, e.g. 267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
     <div class="f"><label class="l" for="luloc">Location <span class="opt">(optional)</span></label><input type="text" id="luloc" maxlength="100" placeholder="e.g. Bldg 1 L2 room 2204" autocomplete="off"></div>
     <div class="f" id="f-lutext"><label class="l" for="lutext">Team update</label><textarea id="lutext" maxlength="2000" placeholder="Progress, findings, what is still pending"></textarea><div class="err">Please write the update (at least 5 characters).</div></div>
     <p class="note">Your update is added to the work log of this WO in Maximo. The WO status does not change.</p>
@@ -208,7 +227,7 @@
   <form id="rm" class="hide" novalidate>
     <p class="sub"><b>Reserve materials</b><button type="button" class="back mback">Materials</button></p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="rmcontract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="rmcontract" value="NHC"><span>NHC</span></label></div></div>
-    <div class="f" id="f-rmwo"><label class="l" for="rmwo">WO number</label><input type="text" id="rmwo" inputmode="numeric" placeholder="267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
+    <div class="f" id="f-rmwo"><label class="l" for="rmwo">WO number</label><input type="text" id="rmwo" inputmode="numeric" placeholder="9 digits, e.g. 267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
     <div class="f" id="f-rmsvc"><label class="l" for="rmsvc">Service</label><select id="rmsvc"><option value="">Choose...</option><option value="HVAC">HVAC</option><option value="Hydraulics &amp; Plumbing">Hydraulics &amp; Plumbing</option><option value="KLE">KLE</option><option value="Electrical">Electrical</option><option value="Low Current">Low Current</option><option value="Fire Alarm">Fire Alarm</option><option value="Audio Visuals">Audio Visuals</option><option value="Elevators">Elevators</option><option value="Civil">Civil</option><option value="KAUST Paid Services Maintenance">KAUST Paid Services Maintenance</option></select><div class="err">Please choose the service.</div></div>
     <div class="f"><label class="l" for="rmq">Find item <span class="opt">(item code or words from the description)</span></label>
       <div class="row"><input type="text" id="rmq" placeholder="e.g. capacitor 20uF" autocomplete="off"><button type="button" class="add" id="rmfind" style="flex:0 0 96px;width:auto">Search</button></div>
@@ -223,20 +242,20 @@
 
   <!-- Ticket -->
   <form id="f" class="hide" novalidate>
-    <p class="sub"><b>Closing WO</b><button type="button" class="back" id="fmenu">Home</button><span class="hide"><span id="who"></span><button type="button" id="chg"></button><button type="button" id="out"></button></span></p>
+    <p class="sub"><b>Closing WO</b><button type="button" class="back" id="fmenu">Home</button><span class="hide"><span id="who"></span><button type="button" id="chg"></button><button type="button" id="out"></button></span></p><p class="sec first">Work order</p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="contract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="contract" value="NHC"><span>NHC</span></label></div></div>
-    <div class="f" id="f-wo"><label class="l" for="wo">WO number</label><input type="text" id="wo" inputmode="numeric" placeholder="267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
-    <div class="f"><label class="l" for="unit">Unit / location <span class="opt">(optional)</span></label><input type="text" id="unit" placeholder="SG-1357" autocomplete="off"></div>
+    <div class="f" id="f-wo"><label class="l" for="wo">WO number</label><input type="text" id="wo" inputmode="numeric" placeholder="9 digits, e.g. 267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
+    <div class="f"><label class="l" for="unit">Unit / location <span class="opt">(optional)</span></label><input type="text" id="unit" placeholder="e.g. SG-1357" autocomplete="off"></div>
     <div class="f"><label class="l">Work type</label><div class="seg"><label><input type="radio" name="type" value="RM" checked><span>RM</span></label><label id="pmOpt"><input type="radio" name="type" value="PM"><span>PM</span></label></div></div>
     <div class="f" id="f-log"><label class="l" for="log">Resolved Log Update</label><textarea id="log" placeholder="What was found and what was done"></textarea><div class="err">Please fill in the Resolved Log Update.</div></div>
-    <div class="f" id="f-svc"><label class="l" for="svc">Service <span class="opt">(optional, narrows the team list)</span></label><select id="svc"><option value="">All services</option></select></div>
+    <p class="sec">Team &amp; time</p><div class="f" id="f-svc"><label class="l" for="svc">Service <span class="opt">(optional, narrows the team list)</span></label><select id="svc"><option value="">All services</option></select></div>
     <div class="f" id="f-team"><label class="l">Team members</label><div class="pick" id="team"></div><div class="err">Pick at least one team member.</div></div>
     <div class="f" id="f-date"><label class="l" for="date">Date</label><input type="date" id="date"><div class="err">Date is required and cannot be in the future.</div></div>
     <div class="row">
       <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required.</div></div>
       <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start.</div></div>
     </div>
-    <div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional, RM only)</span></label>
+    <p class="sec">Asset &amp; photos</p><div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional, RM only)</span></label>
       <div class="seg hide" id="aseg" style="margin-bottom:8px"><label><input type="radio" name="amode" value="num" checked><span>Enter number</span></label><label><input type="radio" name="amode" value="find"><span>Find by building</span></label></div>
       <input type="text" id="asset" placeholder="Leave empty if none" autocomplete="off">
       <div class="note hide" id="ainfo"></div>
@@ -249,7 +268,7 @@
     <div class="hide" id="f-ref"><div class="f"><label class="l" for="rtype">Refrigerant Type <span class="opt">(optional, HVAC only)</span></label><select id="rtype"><option value="">None</option><option value="R-134">R-134</option><option value="R-141b">R-141b</option><option value="R-22">R-22</option><option value="R-404A">R-404A</option><option value="R-407C">R-407C</option><option value="R-410A">R-410A</option><option value="R-600">R-600</option></select></div><div class="row"><div class="f"><label class="l" for="rchg">Refrigerant Charged (kg)</label><input type="number" id="rchg" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div><div class="f"><label class="l" for="rrec">Refrigerant Recovered (kg)</label><input type="number" id="rrec" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div></div></div>
     <div class="f hide" id="f-boq"><label class="l">NHC BOQ items</label><div id="boq"></div><button type="button" class="add" id="boqAdd">+ Add BOQ line</button><div class="err" id="boqErr">Add at least one BOQ line, and complete every line (item and QTY above 0).</div></div>
     <div class="f" id="f-att"><label class="l" for="att">Photos / videos <span class="opt">(optional, up to 5 files, 10 MB each)</span></label>
-      <input type="file" id="att" accept="image/*,video/*" multiple>
+      <input type="file" id="att" accept="image/*,video/*" multiple><label for="att" class="addph">+ Add photos / videos</label>
       <div class="chips" id="attList" style="margin-top:6px"></div>
       <div class="err" id="attErr">Up to 5 photos or videos, 10 MB each.</div></div>
     <button class="go" id="go" type="submit">Submit</button>
@@ -529,7 +548,7 @@ function login(id, pin, quiet) {
   return post({ action: 'login', id: id, pin: pin })
     .then(function (r) { if (r.ok) enter(r, id, pin); else leave(quiet ? '' : (r.message || 'Wrong KAUST ID or password.')); })
     .catch(function () { show($('lmsg'), 'Could not connect. Check your connection and try again.', false); })
-    .then(function () { $('lgo').disabled = false; $('lgo').textContent = 'Log in'; });
+    .then(function () { $('lgo').disabled = false; $('lgo').textContent = 'Log in'; document.body.classList.remove('boot'); });
 }
 $('login').onsubmit = function (e) {
   e.preventDefault();
@@ -738,8 +757,9 @@ $('nHome').onclick = function () { only('menu'); };
 var ACAAPI = 'https://mslproject.app.n8n.cloud/webhook/eb674f6d-8047-4216-ba2c-47f2698b2739';
 function acaCan() {
   var me = S.id;
+  try { if (localStorage.getItem('acaTile:' + me) === '1') $('mAca').classList.remove('hide'); } catch (e) {}   // last answer first, no pop-in
   fetch(ACAAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'can', id: S.id, pin: S.pin }) })
-    .then(function (r) { return r.json(); }).then(function (r) { if (S && S.id === me) $('mAca').classList.toggle('hide', !(r && r.aca)); }).catch(function () {});
+    .then(function (r) { return r.json(); }).then(function (r) { if (S && S.id === me) { $('mAca').classList.toggle('hide', !(r && r.aca)); try { localStorage.setItem('acaTile:' + me, r && r.aca ? '1' : '0'); } catch (e) {} } }).catch(function () {});
 }
 function acaClose() { $('acaBox').classList.add('hide'); $('acaFrame').src = 'about:blank'; document.body.style.overflow = ''; }
 $('mAca').onclick = function () { $('acaFrame').src = 'aca.html?t=' + Date.now(); $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
@@ -983,7 +1003,8 @@ var APPMODE = (window.matchMedia && window.matchMedia('(display-mode: standalone
 if (!APPMODE && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('iosHint').classList.remove('hide');
 
 var last = saved();
-if (last && last.id && last.pin) { $('lid').value = last.id; login(last.id, last.pin, true); }
+// While the saved login is checked show "Signing you in…" instead of the login form (2026-12-03).
+if (last && last.id && last.pin) { $('lid').value = last.id; document.body.classList.add('boot'); login(last.id, last.pin, true); }
 </script>
 </body>
 </html>
