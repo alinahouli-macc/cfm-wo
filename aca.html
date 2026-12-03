@@ -441,7 +441,7 @@ function sizePad(id){
 function hookPad(id){
   const c = $(id);
   const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  c.addEventListener('pointerdown', e => { const p = pads[id]; if (!p) return; c.setPointerCapture(e.pointerId); p.last = at(e); p.g.beginPath(); p.g.arc(p.last[0], p.last[1], 1, 0, 7); p.g.fill(); });
+  c.addEventListener('pointerdown', e => { if (!pads[id]) sizePad(id); const p = pads[id]; if (!p) return; c.setPointerCapture(e.pointerId); p.last = at(e); p.g.beginPath(); p.g.arc(p.last[0], p.last[1], 1, 0, 7); p.g.fill(); });
   c.addEventListener('pointermove', e => { const p = pads[id]; if (!p || !p.last) return; const q = at(e);
     p.g.beginPath(); p.g.moveTo(p.last[0], p.last[1]); p.g.lineTo(q[0], q[1]); p.g.stroke();
     p.ink += Math.hypot(q[0]-p.last[0], q[1]-p.last[1]); p.last = q; });
