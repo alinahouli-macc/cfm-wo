@@ -91,6 +91,7 @@
   .tile .bd:empty { display:none; }
   .nav { position:fixed; left:0; right:0; bottom:0; z-index:5; background:#fff; border-top:1px solid #e4e7ec; display:flex; justify-content:space-around; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
   .nav button { border:none; background:none; font:inherit; font-size:12px; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 16px; cursor:pointer; }
+  #acaBox { position:fixed; inset:0; z-index:20; background:#fff; } #acaFrame { border:0; width:100%; height:100%; display:block; }
   .nav button.on { color:var(--brand); font-weight:700; }
   .sub b { font-size:18px; color:var(--ink); }
   .sub .back::before { content:'\2039\00a0'; font-size:18px; }
@@ -102,6 +103,7 @@
 <body>
 <main>
   <header class="bar"><div class="bt">CFM &amp; NHC Work Orders</div><div class="bu" id="bwho"></div></header>
+  <div id="acaBox" class="hide"><iframe id="acaFrame" title="ACA form"></iframe></div>
   <nav id="nav" class="nav hide"><button type="button" id="nHome" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button><button type="button" id="nMy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button><button type="button" id="nAcct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
   <p class="note" style="background:#fff4e5;color:#93370d;margin:0 0 10px">TEST version – entries are saved as TEST and not processed.</p>
 
@@ -151,6 +153,7 @@
       <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO</button>
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log</button>
       <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<span class="bd" id="matn"></span></button>
+      <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form</button>
     </div>
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
@@ -304,7 +307,7 @@ function picker(root) {
 var team = null;
 
 function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'acct'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
-  var out = ['login', 'otp', 'setpin'].indexOf(id) >= 0; $('nav').classList.toggle('hide', out); if (out && id !== 'setpin') $('bwho').textContent = '';
+  var out = ['login', 'otp', 'setpin'].indexOf(id) >= 0; $('nav').classList.toggle('hide', out); if (out && id !== 'setpin') { $('bwho').textContent = ''; $('mAca').classList.add('hide'); acaClose(); }
   var tab = id === 'my' ? 'nMy' : id === 'acct' ? 'nAcct' : 'nHome'; ['nHome', 'nMy', 'nAcct'].forEach(function (x) { $(x).classList.toggle('on', x === tab); });
   window.scrollTo(0, 0); }
 
@@ -351,7 +354,7 @@ function enter(r, id, pin) {
   TEAM = r.team || [];
   store(S);
   $('who').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
-  only('menu'); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')';
+  only('menu'); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')'; acaCan();
   $('mApp').classList.toggle('hide', !r.approver);
   pushInit(true);
   if (r.approver) apLoad(false);
@@ -724,7 +727,17 @@ $('fmenu').onclick = function () { only('menu'); };
 document.querySelectorAll('.back').forEach(function (b) { b.onclick = function () { only('menu'); }; });
 $('mchg').onclick = function () { askPin(false); };
 $('mout').onclick = function () { leave(''); };
-$('nHome').onclick = function () { only('menu'); }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
+$('nHome').onclick = function () { only('menu'); };
+// ---- ACA form inside the app (2026-12-03): one login (CFM password). Tile only for IDs in ACA Forms > Users.
+// The page aca.html (same site) signs in with the app login (parent.S) and its Home button calls acaClose().
+var ACAAPI = 'https://mslproject.app.n8n.cloud/webhook/eb674f6d-8047-4216-ba2c-47f2698b2739';
+function acaCan() {
+  var me = S.id;
+  fetch(ACAAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'can', id: S.id, pin: S.pin }) })
+    .then(function (r) { return r.json(); }).then(function (r) { if (S && S.id === me) $('mAca').classList.toggle('hide', !(r && r.aca)); }).catch(function () {});
+}
+function acaClose() { $('acaBox').classList.add('hide'); $('acaFrame').src = 'about:blank'; document.body.style.overflow = ''; }
+$('mAca').onclick = function () { $('acaFrame').src = 'aca.html'; $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
 ['luwo', 'lutext'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 $('lu').onsubmit = function (e) {
   e.preventDefault();

@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>ACA Form - MACC</title>
+<style>
+:root{--navy:#0b2a5c;--gold:#e3a81b;--bg:#f2f5fa;--line:#d5dbe6;--bad:#b42318;--ok:#067647}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d2939}
+header{background:var(--navy);color:#fff;padding:14px 16px;border-bottom:4px solid var(--gold);text-align:center}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 12px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:70px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}
+.opt input{width:auto;margin-top:3px}.opt b{color:var(--navy);min-width:18px}
+.opt.sel{border-color:var(--navy);background:#eef3fb}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.item .t{font-size:14px}.item .w{font-size:12px;color:#667085;margin:4px 0 8px}
+.scores{display:flex;gap:6px}.scores button{flex:1;padding:10px 0;border:1px solid var(--line);border-radius:8px;background:#fff;font:600 16px system-ui;cursor:pointer}
+.scores button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.sum div{background:#eef3fb;border-radius:8px;padding:8px}.sum span{display:block;font-size:12px;color:#667085}.sum b{font-size:20px;color:var(--navy)}
+.sum .res{background:var(--navy)}.sum .res b,.sum .res span{color:#fff}
+.pad{border:2px dashed var(--line);border-radius:8px;background:#fff;touch-action:none;width:100%;height:160px;display:block}
+.padbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#667085;margin-top:4px}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:700 16px system-ui;cursor:pointer}
+.btn.gold{background:var(--gold);color:#1d2939}.btn:disabled{opacity:.5}
+.link{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+.msg{padding:10px;border-radius:8px;margin:10px 0;font-size:14px;display:none}
+.msg.err{display:block;background:#fef3f2;color:var(--bad);border:1px solid #fecdca}
+.msg.ok{display:block;background:#ecfdf3;color:var(--ok);border:1px solid #abefc6}
+.hide{display:none}.muted{color:#667085;font-size:13px}
+.combo{position:relative}.combo input{padding-right:32px;cursor:pointer}
+.combo::after{content:"\25BE";position:absolute;right:12px;top:10px;color:#667085;pointer-events:none}
+.combo-list{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:2px;max-height:280px;overflow:auto;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.ci{padding:11px 10px;border-bottom:1px solid #eef0f4;cursor:pointer;font-size:14px}.ci:hover,.ci.on{background:#eef3fb}.cm{padding:9px 10px;color:#667085;font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Asset Condition Assessment (ACA)</h1><p id="sub">MACC - KAUST Community Facilities Maintenance</p></header>
+<main>
+
+<!-- 1. login -->
+<section id="login" class="card">
+  <h2>Sign in</h2>
+  <label for="lid">KAUST ID</label><input id="lid" inputmode="numeric" maxlength="6" placeholder="6-digit KAUST ID" autocomplete="username">
+  <label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password">
+  <div id="lmsg" class="msg"></div>
+  <p style="margin-top:14px"><button class="btn" id="lbtn">Sign in</button></p>
+  <p style="text-align:center"><button class="link" id="toReg">Register / reset password</button></p>
+</section>
+
+<!-- 1b. register / reset password with a WhatsApp code -->
+<section id="reg" class="card hide">
+  <h2>Register / reset password</h2>
+  <p class="muted" style="margin-top:0">Your KAUST ID must be activated for the ACA form by your Line Manager. A code is sent by WhatsApp to your registered mobile.</p>
+  <label for="rid">KAUST ID</label><input id="rid" inputmode="numeric" maxlength="6" placeholder="6-digit KAUST ID">
+  <p style="margin-top:12px"><button class="btn" id="rsend">Send code by WhatsApp</button></p>
+  <div id="rstep2" class="hide">
+    <label for="rcode">Code (6 digits)</label><input id="rcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+    <label for="rpw">New password</label><input id="rpw" type="password" autocomplete="new-password">
+    <label for="rpw2">Repeat new password</label><input id="rpw2" type="password" autocomplete="new-password">
+    <p class="muted">At least 8 characters, letters and numbers, not containing your KAUST ID.</p>
+    <p><button class="btn gold" id="rsave">Save password</button></p>
+  </div>
+  <div id="rmsg" class="msg"></div>
+  <p style="text-align:center"><button class="link" id="toLogin">Back to sign in</button></p>
+</section>
+
+<!-- 2. the ACA form -->
+<section id="aca" class="hide">
+  <div class="card">
+    <h2>Form</h2>
+    <p class="muted" style="margin:0">Signed in as <b id="who"></b> &middot; <button class="link" id="logout">Sign out</button></p>
+    <!-- quick start by asset number (user 2026-11-26): picking an asset fills service, category, level, location and WO -->
+    <div id="qaBox">
+    <label for="qa">Asset number <span class="muted">(fills everything below)</span></label><select id="qa"></select>
+    <p class="muted" style="margin:6px 0 0">or choose the service, category and level:</p>
+    </div>
+    <label for="svc">Service</label><select id="svc"></select>
+    <label for="cat">Asset category</label><select id="cat"></select>
+    <label for="lvl">Level</label><select id="lvl"></select>
+    <p class="muted" id="formNo" style="margin:6px 0 0"></p>
+    <!-- Asset > Location > Work order from the master asset sheet; shown once a form is chosen (user 2026-11-25) -->
+    <div id="woArea" class="hide">
+    <div id="pickBox">
+      <label for="asset">Asset</label><select id="asset"></select>
+      <label for="loc">Location / building</label><select id="loc"></select>
+      <label for="woSel">Work order (ACA PM)</label><select id="woSel"></select>
+    </div>
+    <div id="woBox" class="hide"><label for="wonum">Work order (ACA PM)</label><input id="wonum" inputmode="numeric" maxlength="12" placeholder="e.g. 264499575"></div>
+    <div id="woMsg" class="msg"></div>
+    <p class="muted" id="listNote" style="margin:6px 0 0"></p>
+    </div>
+  </div>
+
+  <!-- everything below is hidden while the chosen WO is already closed (user 2026-11-25) -->
+  <div id="restBox" class="hide">
+  <div class="card">
+    <h2>General information</h2>
+    <div class="row">
+      <div><label for="assetNum">Asset Number</label><input id="assetNum" inputmode="numeric" maxlength="20"></div>
+      <div><label for="assetTag">Asset Tag</label><input id="assetTag" maxlength="60"></div>
+    </div>
+    <label for="assetDesc">Asset Description</label><input id="assetDesc" maxlength="120">
+    <div class="row">
+      <div><label for="bldg">Bldg. No.</label><input id="bldg" maxlength="60"></div>
+      <div><label for="date">Date</label><input id="date" type="date"></div>
+    </div>
+    <div class="row">
+      <div id="fManufacturer"><label for="manufacturer">Manufacturer</label><input id="manufacturer" maxlength="60"></div>
+      <div id="fModel"><label for="model">Model No.</label><input id="model" maxlength="60"></div>
+      <div id="fSerial"><label for="serial">Serial No.</label><input id="serial" maxlength="60"></div>
+    </div>
+  </div>
+
+  <div class="card" id="appCard">
+    <h2 id="appTitle">Appearance <span class="muted">(select one)</span></h2>
+    <div id="appOpts"></div>
+  </div>
+
+  <div class="card">
+    <h2>Functionality test results <span class="muted">(score 1 to 5)</span></h2>
+    <div id="items"></div>
+    <div class="sum" style="margin-top:12px">
+      <div><span>Weighted score</span><b id="sTotal">-</b></div>
+      <div><span>Functionality</span><b id="sFunc">-</b></div>
+      <div><span id="sAppL">Appearance</span><b id="sApp">-</b></div>
+      <div class="res"><span>ACA Result</span><b id="sRes">-</b></div>
+    </div>
+    <p class="muted" style="margin:8px 0 0">A = 4 to 5 &middot; B = 3 to 3.99 &middot; C = 2 to 2.99 &middot; D = 1 to 1.99 &middot; X &lt; 1</p>
+  </div>
+
+  <div class="card">
+    <h2>Comments &amp; attachment</h2>
+    <label for="comments">Comments</label><textarea id="comments" maxlength="800"></textarea>
+    <label>Attachment - photos only (optional, up to 5 photos, 10 MB each)</label>
+    <div class="row">
+      <button type="button" class="btn" id="camBtn">Take photo</button>
+      <button type="button" class="btn" id="galBtn">Choose photos</button>
+    </div>
+    <input id="cam" type="file" accept="image/*" capture="environment" class="hide">
+    <input id="files" type="file" accept="image/*" multiple class="hide">
+    <div id="flist" class="muted" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <h2>Signatures</h2>
+    <label>MACC Representative (Inspector)</label>
+    <div class="row">
+      <div><input id="insName" placeholder="Name" maxlength="60"></div>
+      <div><input id="insId" placeholder="KAUST ID" inputmode="numeric" maxlength="6"></div>
+    </div>
+    <canvas class="pad" id="padIns" style="margin-top:8px"></canvas>
+    <div class="padbar"><span>Sign with your finger <span class="muted">(optional)</span></span><button class="link" data-clear="padIns">Clear</button></div>
+
+    <label style="margin-top:16px">KAUST Representative (Auditor) <span class="muted">(optional)</span></label>
+    <div class="row">
+      <div><input id="audName" placeholder="Name" maxlength="60"></div>
+      <div><input id="audId" placeholder="KAUST ID" inputmode="numeric" maxlength="6"></div>
+    </div>
+    <canvas class="pad" id="padAud" style="margin-top:8px"></canvas>
+    <div class="padbar"><span>Sign with your finger</span><button class="link" data-clear="padAud">Clear</button></div>
+  </div>
+
+  <div id="smsg" class="msg"></div>
+  <button class="btn gold" id="sbtn">Submit ACA form</button>
+  <p class="muted" style="text-align:center">The signed PDF is attached to the work order in Maximo and the WO is closed automatically.</p>
+  </div>
+</section>
+
+<section id="done" class="card hide">
+  <h2>Submitted</h2>
+  <div id="dmsg" class="msg ok"></div>
+  <button class="btn" id="again">Fill another ACA form</button>
+</section>
+</main>
+
+<script>
+const CAT = {"matrix":{"AA":"A","BA":"B","CA":"B","DA":"C","XA":"D","AB":"B","BB":"B","CB":"C","DB":"C","XB":"D","AC":"B","BC":"C","CC":"C","DC":"D","XC":"X","AD":"C","BD":"C","CD":"D","DD":"D","XD":"X","AX":"D","BX":"D","CX":"X","DX":"X","XX":"X"},"forms":[{"id":"1325","level":1,"service":"Electrical","category":"ATS","name":"ATS","title":"Asset Condition Assessment Checklist for ATS - Level 1","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Check enclosure condition for rust, deterioration (pitted or scarred surfaces, embedded foreign material, discoloration, sign of damage, bent, or twisted doors) or any missing parts. Rate the shown results out of 5.","weight":0.3},{"no":2,"text":"Enclouser inner safety shields, codition and alignment. Rate the shown results out of 5","weight":0.05},{"no":3,"text":"All unused openings in the top, sides, and bottom are closed or sealed.","weight":0.05},{"no":4,"text":"Verify the condition of bus bars (corrosion, damage)","weight":0.45},{"no":5,"text":"All Electrical Components (Circuit breakers, Contactors, Relays & Terminal connections, Etc.) are free from damage. All are tested and found functional.","weight":0.15}]},{"id":"1327","level":3,"service":"Electrical","category":"ATS","name":"ATS","title":"Asset Condition Assessment Checklist for ATS - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Perform Thermal Imaging (Inferared Camera) Test on all electrical components inside the panel (Busbars/ Breakers' Terminals & all electrical Contacts). Rate the shown results out of 5.","weight":0.3},{"no":2,"text":"Inspect the the fuction of ATS automatically and manually. Rate the shown results out of 5.","weight":0.15},{"no":3,"text":"Perform Earth Continuity Test for the grounding busbar inside the panel (Panel body, Door & Earth Busbar). Is the result within the range ? Rate the shown reslut out of 5.","weight":0.15},{"no":4,"text":"Perform Insulation Resistance Test on all the bus bars inside the panel. Are all values within the range ? Rate the shown results out of 5.","weight":0.4}]},{"id":"1328","level":1,"service":"Electrical","category":"POWER GENERATOR","name":"POWER GENERATOR","title":"Asset Condition Assessment Checklist for Power Generator - Level 1","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Inspect the generator body for cracks, loose or missing bolts, loose covers, or signs of vibration damage. Rate the shown results out of 5.","weight":0.35},{"no":2,"text":"Check generator enclosure for rust, corrosion, bents, or physical damage. Rate the shown results out of 5.","weight":0.15},{"no":3,"text":"Inspect for coolant, oil or fuel leaks: tank, conduits, hoses …..etc. Rate the shown results out of 5.","weight":0.1},{"no":4,"text":"inspect control panel, battery charger and batteries for: abnormal status, over heat connections, indication lamps and memory logs (Diagnose history of errors if available). Rate the shown results out of 5.","weight":0.1},{"no":5,"text":"check the status of coolant tank, cooling fans: rust, corrosion or path blockage. Rate the shown results out of 5.","weight":0.15},{"no":6,"text":"Verify the condition of alternator electrical connections and windings for: corrosion, damage or sign of overheat. Rate the shown results out of 5.","weight":0.15}]},{"id":"1329","level":3,"service":"Electrical","category":"POWER GENERATOR","name":"POWER GENERATOR","title":"Asset Condition Assessment Checklist for Power Generator - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Perform Thermal Imaging (Inferared Camera) Test on all electrical components inside the panel (Busbars/ Breakers' Terminals & all electrical Contacts). Rate the shown results out of 5..","weight":0.2},{"no":2,"text":"Perform test the insulation test of alternator windings. Are all values within the range ?. Rate the shown results out of 5.","weight":0.3},{"no":3,"text":"Perform Insulation Resistance Test on all the bus bars inside the panel. Are all values within the range ? Rate the shown results out of 5.","weight":0.1},{"no":4,"text":"Perform Earth Continuity Test for the grounding busbar inside the generator panel (Panel body, Door & Earth Busbar). Is the result within the range ? Rate the shown reslut out of 5.","weight":0.1},{"no":5,"text":"Perform Vibration Test . Are values within the range ? Rate the shown results out of 5.","weight":0.3}]},{"id":"1330","level":1,"service":"Low Current","category":"TRAFFIC SIGNALS AND CONTROLS","name":"TRAFFIC SIGNALS AND CONTROLS","title":"Asset Condition Assessment Checklist for Traffic Light - Level 1","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Check the enclosure & poles condition for rust, Corrosion, sign of damage or any missing parts.","weight":0.1},{"no":2,"text":"Lenses/LEDs: Fading, cracks, brightness uniformity","weight":0.1},{"no":3,"text":"All unused openings in the top, sides, and bottom are closed or sealed.","weight":0.1},{"no":4,"text":"Wiring/Connectors: Exposure, wear, rodent damage","weight":0.1},{"no":5,"text":"All Electrical Components (Circuit breakers, Terminal connections, Etc.) are free from damage. All are tested and found functional.","weight":0.1},{"no":6,"text":"Check the controller performance and correct input/output, detection of incoming vehicle , queue, signaling phases and correct timers,","weight":0.5}]},{"id":"1340","level":3,"service":"Electrical","category":"UPS","name":"UPS","title":"Asset Condition Assessment Checklist for LEVEL 03","fields":["completedBy","date","assetTag","bldg","assetDesc"],"appearance":null,"items":[{"no":1,"text":"check the Functional test of all UPS assembly such as rectifier, inverter,Static switches, manual bypass and battery mode.","weight":0.2},{"no":2,"text":"Functional test of all UPS assembly such as inverter,Static switches, manual bypass Verify load transfer between inverter outputs and bypass line. Check operability of manual bypass.","weight":0.2},{"no":3,"text":"Check UPS output voltage,current ,P.F,frequency ,% load etc.and load distribution across phases,dc float charge voltage and current (measure).","weight":0.2},{"no":4,"text":"check the UPS performance (output) compared with specification is to be considered","weight":0.4}]},{"id":"1348","level":1,"service":"HVAC","category":"ACCU","name":"ACCU","title":"Asset Condition Assessment Checklist for ACCU - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Condenser Coil & Frame (Corrosion, fin/frame structural damage)","weight":0.25},{"no":2,"text":"Compressor Body (Oil leaks, casing corrosion, cracks)","weight":0.2},{"no":3,"text":"Compressor Motor / Electrical Housing (Insulation aging, casing integrity)","weight":0.2},{"no":4,"text":"Fan & Fan Shaft (Structural wear, shaft alignment)","weight":0.15},{"no":5,"text":"Base Frame / Structural Supports (Rust, deformation)","weight":0.1},{"no":6,"text":"Refrigerant Piping / Connections (Corrosion, metal fatigue)","weight":0.05},{"no":7,"text":"Control Panel / Housing (Structural integrity, moisture ingress)","weight":0.05}]},{"id":"1349","level":3,"service":"HVAC","category":"ACCU","name":"ACCU","title":"Asset Condition Assessment Checklist for ACCU - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.2},{"no":2,"text":"Thermal imaging of the panel","weight":0.2},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.2},{"no":4,"text":"Megger testing for compressor winding","weight":0.2},{"no":5,"text":"Insulation aging testing","weight":0.2}]},{"id":"1350","level":1,"service":"HVAC","category":"AIR HANDLING UNIT","name":"AIR HANDLING UNIT","title":"Asset Condition Assessment Checklist for AHU - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"AHU Casing & Insulation (Corrosion, deformation, insulation integrity)","weight":0.2},{"no":2,"text":"Coil Structure (Tube/frame corrosion, pitting, fouling not removable by cleaning)","weight":0.25},{"no":3,"text":"Fan Shaft & Housing (Cracks, misalignment due to long-term wear)","weight":0.2},{"no":4,"text":"Motor Frame & Aging (Motor casing corrosion, insulation class aging)","weight":0.15},{"no":5,"text":"Dampers & Linkages (Bent linkages, structural wear)","weight":0.1},{"no":6,"text":"Drain Pans / Trays (Corrosion, long-term leakage potential)","weight":0.05},{"no":7,"text":"Control Panel / Sensors (Moisture ingress, structural integrity)","weight":0.05}]},{"id":"1351","level":3,"service":"HVAC","category":"AIR HANDLING UNIT","name":"AIR HANDLING UNIT","title":"Asset Condition Assessment Checklist for AHU - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.3},{"no":2,"text":"Thermal imaging of the panel","weight":0.3},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.2},{"no":4,"text":"Insulation aging testing","weight":0.2}]},{"id":"1353","level":1,"service":"HVAC","category":"EXHAUST FAN","name":"EXHAUST FAN","title":"Asset Condition Assessment Checklist for Exhaust Fan - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Fan Housing / Casing (Corrosion, cracks, dents)","weight":0.25},{"no":2,"text":"Fan Blades / Impeller (Cracks, corrosion, warping)","weight":0.25},{"no":3,"text":"Shaft / Hub (Structural wear, alignment)","weight":0.2},{"no":4,"text":"Motor Body / Housing (Casing corrosion)","weight":0.15},{"no":5,"text":"Base / Mounting Frame (Rust, deformation, loose anchors)","weight":0.1},{"no":6,"text":"Guard / Safety Screen (Damage, corrosion)","weight":0.03},{"no":7,"text":"Control Panel / Starter (Structural integrity, moisture ingress)","weight":0.02}]},{"id":"1356","level":1,"service":"HVAC","category":"FAHU","name":"FAHU","title":"Asset Condition Assessment Checklist for FAHU - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"AHU Casing & Insulation (Corrosion, deformation, insulation integrity)","weight":0.2},{"no":2,"text":"Coil Structure (Tube/frame corrosion, pitting, fouling not removable by cleaning)","weight":0.25},{"no":3,"text":"Fan Shaft & Housing (Cracks, misalignment due to long-term wear)","weight":0.2},{"no":4,"text":"Motor Frame & Aging (Motor casing corrosion)","weight":0.15},{"no":5,"text":"Dampers & Linkages (Bent linkages, structural wear)","weight":0.1},{"no":6,"text":"Drain Pans / Trays (Corrosion, long-term leakage potential)","weight":0.05},{"no":7,"text":"Control Panel / Sensors (Moisture ingress, structural integrity)","weight":0.05}]},{"id":"1358","level":3,"service":"HVAC","category":"EXHAUST FAN","name":"EXHAUST FAN","title":"Asset Condition Assessment Checklist for RTU- Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.3},{"no":2,"text":"Thermal imaging of the panel","weight":0.3},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.2},{"no":4,"text":"Insulation aging testing","weight":0.2}]},{"id":"1359","level":3,"service":"HVAC","category":"FAHU","name":"FAHU","title":"Asset Condition Assessment Checklist for FAHU- Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.2},{"no":2,"text":"Thermal imaging of the panel","weight":0.2},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.2},{"no":4,"text":"Megger testing for compressor winding","weight":0.2},{"no":5,"text":"Insulation aging testing","weight":0.2}]},{"id":"1360","level":1,"service":"HVAC","category":"PACU","name":"PACU","title":"Asset Condition Assessment Checklist for PACU - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Cabinet / Casing & Insulation (Rust, dents, insulation degradation)","weight":0.2},{"no":2,"text":"Compressor Body (Oil leaks, structural cracks, corrosion)","weight":0.25},{"no":3,"text":"Evaporator & Condenser Coil Structure (Corrosion, tube/frame damage)","weight":0.25},{"no":4,"text":"Fans & Fan Shafts (Structural integrity, alignment)","weight":0.1},{"no":5,"text":"Base Frame / Mounting (Rust, deformation, vibration)","weight":0.05},{"no":6,"text":"Refrigerant Piping / Connections (Corrosion, metal fatigue)","weight":0.05},{"no":7,"text":"Control Panel / Electrical Housing (Moisture ingress, casing damage)","weight":0.05},{"no":8,"text":"Drain Pans / Trays (Corrosion, structural damage)","weight":0.05}]},{"id":"1361","level":3,"service":"HVAC","category":"PACU","name":"PACU","title":"Asset Condition Assessment Checklist for PACU- Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.2},{"no":2,"text":"Thermal imaging of the panel","weight":0.2},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.4},{"no":4,"text":"Megger testing for compressor winding","weight":0.2}]},{"id":"1362","level":1,"service":"HVAC","category":"RTU","name":"RTU","title":"Asset Condition Assessment Checklist for RTU - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Cabinet / Casing & Insulation (Rust, dents, insulation integrity) (visual check)","weight":0.2},{"no":2,"text":"Compressor Body (Structural cracks, casing corrosion)","weight":0.25},{"no":3,"text":"Coil Structure (Tube/frame corrosion, fin/frame damage)","weight":0.2},{"no":4,"text":"Fans & Fan Shafts (Structural integrity, alignment)","weight":0.1},{"no":5,"text":"Motors / Drives (Casing corrosion,)","weight":0.1},{"no":6,"text":"Base Frame / Mounting (Rust, deformation, structural stability)","weight":0.05},{"no":7,"text":"Refrigerant Piping / Connections (Corrosion, metal fatigue)","weight":0.05},{"no":8,"text":"Control Panel / Electrical Housing (Structural integrity, moisture ingress)","weight":0.03},{"no":9,"text":"Drain Pans / Trays (Corrosion, structural damage)","weight":0.02}]},{"id":"1363","level":3,"service":"HVAC","category":"RTU","name":"RTU","title":"Asset Condition Assessment Checklist for RTU- Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.2},{"no":2,"text":"Thermal imaging of the panel","weight":0.2},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.2},{"no":4,"text":"Megger testing for compressor winding","weight":0.2},{"no":5,"text":"Insulation aging testing","weight":0.2}]},{"id":"1364","level":1,"service":"Hydraulic & Plumbing","category":"ANSUL SYSTEM","name":"ANSUL SYSTEM","title":"Asset Condition Assessment Checklist for Ozone","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Is the control panel securely mounted and free from physical damage?"},{"letter":"B","text":"Are fusible links clean, undamaged, and within expiry?"},{"letter":"C","text":"Are cylinders free from corrosion and damage?"},{"letter":"D","text":"Is the piping network leak-free and securely supported?"},{"letter":"X","text":"Is the asset has failed not operational and unfit for occupancy or normal use ?"}]},"items":[{"no":1,"text":"Cylinder pressure & agent weight (Ensures system will discharge correctly in an emergency)","weight":0.25},{"no":2,"text":"Nozzle heads (alignment & cleanliness) (Directly affects agent coverage)","weight":0.2},{"no":3,"text":"Control panel / actuation switches (Ensures detection & manual operation works)","weight":0.15},{"no":4,"text":"Hoses / piping condition (Prevents leaks & ensures agent flow)","weight":0.1},{"no":5,"text":"Detection devices (fusible links, heat detectors) (Triggers system automatically)","weight":0.15},{"no":6,"text":"Alarm integration & signaling (Alerts personnel of fire)","weight":0.15}]},{"id":"1365","level":3,"service":"Hydraulic & Plumbing","category":"ANSUL SYSTEM","name":"ANSUL SYSTEM","title":"Asset Condition Assessment Checklist for Chillers - Heat Exchangers - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":null,"items":[{"no":1,"text":"Agent & Cylinders,Weigh and verify pressure,±5–10% tolerance; no contamination; hydrostatic if due","weight":0.1},{"no":2,"text":"Detection & Release Devices,Activate fusible links or detection line,Must trigger system; minor wear acceptable if function intact","weight":0.1},{"no":3,"text":"Piping & Nozzles,Inspect orientation, check flow coverage,Minor misalignment ok if coverage sufficient","weight":0.1},{"no":4,"text":"Manual Pulls / Gas Valves,Operate manually, verify actuation,Slight stiffness acceptable; must operate reliably","weight":0.1},{"no":5,"text":"System Integration / Activation,Simulate activation; verify alarms, ventilation shutdown,Functional confirmation; minor timing deviations ok","weight":0.1},{"no":6,"text":"Operational Reset / Safety,Verify system resets,Must be ready for next operation","weight":0.9}]},{"id":"1405","level":1,"service":"CONVEYORS","category":"Elevators","name":"Elevators","title":"Asset Condition Assessment Checklist for Elevators","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Is the asset free from defects and significantly better condition than would be expected on the basis of the age?"},{"letter":"B","text":"Is the asset exhibit superficial wear and tear, minor defects, minor signs of deterioration to surface finishes but does not require major maintenance ?"},{"letter":"C","text":"Is the asset functional and average in appearance with deteriorated surfaces requiring attention?"},{"letter":"D","text":"Is the asset badly deteriorated with poor appearance, defective elements and with considerable major defects?"},{"letter":"X","text":"Is the asset has failed not operational and unfit for occupancy or normal use ?"}]},"items":[{"no":1,"text":"Enclosure & Shaft (damages)","weight":0.25},{"no":2,"text":"Car / Cabin (damages)","weight":0.1},{"no":3,"text":"Mechanical System (damages or maulfunction)","weight":0.25},{"no":4,"text":"Electrical & Controls (damages or maulfunction)","weight":0.25},{"no":5,"text":"Safety & Compliance (damages or maulfunction)","weight":0.15}]},{"id":"1407","level":3,"service":"CONVEYORS","category":"Elevators","name":"Elevators","title":"Asset Condition Assessment Checklist for Elevators","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":null,"items":[{"no":1,"text":"Record Drive Current from Level 0 to Last Level Should be within the name plate current rating for Service/Passenger Lift, UP direction","weight":0.4},{"no":2,"text":"Record Drive Current from Level 0 to Last Level Should be within the name plate current rating for Service/Passenger Lift, DN direction","weight":0.4},{"no":3,"text":"Testing and measuring Vibration of the Main Motor, is it within acceptable range.","weight":0.2}]},{"id":"1408","level":1,"service":"Electrical","category":"ELECTRICAL PANEL","name":"ELECTRICAL PANEL","title":"Asset Condition Assessment Checklist for Electrical Panel - Level 1","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Check enclosure condition for rust, deterioration (pitted or scarred surfaces, embedded foreign material sign of damage or any missing parts.","weight":0.3},{"no":2,"text":"Enclouser inner safety shields, codition and allignment","weight":0.05},{"no":3,"text":"All unused openings in the top, sides, and bottom are closed or sealed.","weight":0.05},{"no":4,"text":"Verify the condition of bus bars (corrosion, damage)","weight":0.45},{"no":5,"text":"All Electrical Components (Circuit breakers, Contactors, Relays & Terminal connections, Etc.) are free from damage. All are tested and found functional.","weight":0.15}]},{"id":"1409","level":3,"service":"Electrical","category":"ELECTRICAL PANEL","name":"ELECTRICAL PANEL","title":"Asset Condition Assessment Checklist for Electrical Panel - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Perform Thermal Imaging (Inferared Camera) Test on all electrical components inside the panel (Busbars/ Breakers' Terminals & all electrical Contacts). Rate the shown results out of 5","weight":0.3},{"no":2,"text":"Where applicable, perform Earth Leakage Test (RCD Test). Are all RCBO breakers functioning (tripping) perfectly ? Rate the result out of 5","weight":0.15},{"no":3,"text":"Perform Earth Continuity Test for the grounding busbar inside the panel (Panel body, Door & Earth Busbar). Is the result within the range ? Rate the shown reslut out of 5","weight":0.15},{"no":4,"text":"Using Insulation Resistance Tester on all the bus bars inside the panel. Are all values within the range ? Rate the shown results out of 5.","weight":0.4}]},{"id":"1435","level":1,"service":"HVAC","category":"SGP","name":"SGP","title":"Asset Condition Assessment Checklist for Electrical Panel SGP 050 - Level 1","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Check enclosure condition for rust, deterioration (pitted or scarred surfaces, embedded foreign material sign of damage or any missing parts.","weight":0.3},{"no":2,"text":"Enclouser inner safety shields, codition and allignment","weight":0.05},{"no":3,"text":"All unused openings in the top, sides, and bottom are closed or sealed.","weight":0.05},{"no":4,"text":"Verify the condition of bus bars (corrosion, damage)","weight":0.45},{"no":5,"text":"All Electrical Components (Circuit breakers, Contactors, Relays & Terminal connections, Etc.) are free from damage. All are tested and found functional.","weight":0.15}]},{"id":"1436","level":1,"service":"Electrical","category":"UPS","name":"UPS","title":"Asset Condition Assessment Checklist for UPS System - Level 1","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Evaluate the physical status of UPS equipment enclosure and Battery storage: Check for rust, deterioration (pitted or scarred surfaces, embedded foreign material, discoloration, sign of damage, bent, or twisted doors) or any missing parts.","weight":0.15},{"no":2,"text":"Visual check for internal component physical condition: PCBs are securely mounted to their standoffs, broken part, sign of overheating on main power cable and output feeders terminals, ground connections, condensors shap, cooling fan and abnormal noise.","weight":0.2},{"no":3,"text":"Check and verify the operation of displays, meters and signalization.","weight":0.2},{"no":4,"text":"Functional test of all UPS assembly such as inverter,Static switches, manual bypass etc.,Check UPS output voltage,current ,P.F,frequency ,%load etc.and load distribution across phases,dc float charge voltage and current (measure), and number of battery cells,Verify load transfer between inverter outputs and bypass line. Check operability of manual bypass. Only UPS performance (output) compared with specification is to be considered","weight":0.45}]},{"id":"1438","level":1,"service":"Hydraulic & Plumbing","category":"FIRE SUPPRESSION","name":"FIRE SUPPRESSION","title":"Asset Condition Assessment Checklist for Fire Suppression","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Is the asset free from defects and significantly better condition than would be expected on the basis of the age?"},{"letter":"B","text":"Is the asset exhibit superficial wear and tear, minor defects, minor signs of deterioration to surface finishes but does not require major maintenance ?"},{"letter":"C","text":"Is the asset functional and average in appearance with deteriorated surfaces requiring attention?"},{"letter":"D","text":"Is the asset badly deteriorated with poor appearance, defective elements and with considerable major defects?"},{"letter":"X","text":"Is the asset has failed not operational and unfit for occupancy or normal use ?"}]},"items":[{"no":1,"text":"Check Valve Body (Corrosion, cracks, warping)","weight":0.3},{"no":2,"text":"Piping / Risers (Corrosion, wall thinning, structural cracks)","weight":0.35},{"no":3,"text":"Sprinkler Heads (Physical damage, corrosion, misalignment)","weight":0.15},{"no":4,"text":"Hydraulic / Pressure Relief Devices (Structural integrity, corrosion)","weight":0.05},{"no":5,"text":"Junctions / Fittings (Corrosion, cracks, loose joints)","weight":0.05},{"no":6,"text":"Retard Chamber (Corrosion, cracks, warping)","weight":0.1}]},{"id":"1440","level":1,"service":"Low Current","category":"FIRE DETECTION","name":"FIRE DETECTION","title":"Asset Condition Assessment Checklist for FACP","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","model","serial"],"appearance":{"options":[{"letter":"A","text":"meeting all the physical requirments( DAMAGE OR CORROSION, LEAKAGE OR CLOGGED NOZZLE )?"},{"letter":"B","text":"Is the asset exhibit superficial wear and tear, minor defects, minor signs of deterioration to surface finishes but does not require major maintenance ?"},{"letter":"C","text":"Is the asset functional and average in appearance with deteriorated surfaces requiring attention?"},{"letter":"D","text":"Is the asset badly deteriorated with poor appearance, defective elements and with considerable major defects?"},{"letter":"X","text":"Is the asset has failed not operational and unfit for occupancy or normal use ? (Needs a revision)"}]},"items":[{"no":1,"text":"Testing one device from each loop, result in a score of 5 if at least one is successful. If all tested devices failed, the score will be 1","weight":1}]},{"id":"1441","level":1,"service":"Low Current","category":"VFD","name":"VFD","title":"Asset Condition Assessment Checklist for VFD","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","model","serial"],"appearance":{"options":[{"letter":"A","text":"meeting all the physical requirments( DAMAGE OR CORROSION, LEAKAGE OR CLOGGED NOZZLE )?"},{"letter":"B","text":"Is the asset exhibit superficial wear and tear, minor defects, minor signs of deterioration to surface finishes but does not require major maintenance ?"},{"letter":"C","text":"Is the asset functional and average in appearance with deteriorated surfaces requiring attention?"},{"letter":"D","text":"Is the asset badly deteriorated with poor appearance, defective elements and with considerable major defects?"},{"letter":"X","text":"Is the asset has failed not operational and unfit for occupancy or normal use ? (Need to be revised)"}]},"items":[{"no":1,"text":"Inspect the VFD enclosure and associated components for any signs of physical damage, such as cracks, dents, or corrosion, loose connections, or terminals within the enclosure,","weight":0.1},{"no":2,"text":"Is the VFD reading the input signal accurately","weight":0.4},{"no":3,"text":"Is the VFD writing the output signal accurately","weight":0.4},{"no":4,"text":"Is the VFd frequently loose connection with the controller","weight":0.1}]},{"id":"1442","level":1,"service":"HVAC","category":"HEAT EXCHANGE","name":"HEAT EXCHANGE","title":"Asset Condition Assessment Checklist for HEAT EXCHANGER - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Shell condition (Corrosion, leak)","weight":0.15},{"no":2,"text":"Tube/Plate Bundle Condition (errosion,leaking,damage)","weight":0.35},{"no":3,"text":"Connections & Nozzles (gaskets,joints,leak damage)","weight":0.15},{"no":4,"text":"Performance Test (ΔT,heat duty,flow)","weight":0.35},{"no":5,"text":"Efficiency of the heat exchanger =","weight":0}]},{"id":"1443","level":1,"service":"HVAC","category":"CHILLER UNIT","name":"CHILLER UNIT","title":"Asset Condition Assessment Checklist for Air Cooled Chillers - Level 1 (HVAC)","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum","manufacturer","serial"],"appearance":{"options":[{"letter":"A","text":"Asset has no defect; appearance is as new."},{"letter":"B","text":"Asset Exhibits superficial wear and tear, minor defects, minor sins of deterioration to surface finishes; but does not require major maintenance; no major defects exist"},{"letter":"C","text":"Asset is average appearance; deteriorated surface require attention; services are functional, but require attention."},{"letter":"D","text":"Asset has deteriorated badly; serious structural problem; general appearance is poor with eroded protective coatings; elements are defective; and a considerable number of major defect exist."},{"letter":"X","text":"Asset has failed; is not operational and is unfit for occupancy or normal use."}]},"items":[{"no":1,"text":"Are all operating parameters for the refrigeration cycle normal (LP, HP, oil pressure)?","weight":0.25},{"no":2,"text":"Is water ΔT at coil normal (Inlet & Outlet)?","weight":0.15},{"no":3,"text":"Are the compressors free from abnormal mechanical noise and vibration? (has 4 compressors !)","weight":0.3},{"no":4,"text":"Are all related components functioning normally without any active alarms/faults?","weight":0.3}]},{"id":"1454","level":3,"service":"Hydraulic & Plumbing","category":"SGP","name":"SGP","title":"Asset Condition Assessment Checklist for Electrical Panel - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","assetNum"],"appearance":null,"items":[{"no":1,"text":"Perform Thermal Imaging (Inferared Camera) Test on all electrical components inside the panel (Busbars/ Breakers' Terminals & all electrical Contacts). Rate the shown results out of 5","weight":0.3},{"no":2,"text":"Where applicable, perform Earth Leakage Test (RCD Test). Are all RCBO breakers functioning (tripping) perfectly ? Rate the result out of 5","weight":0.15},{"no":3,"text":"Perform Earth Continuity Test for the grounding busbar inside the panel (Panel body, Door & Earth Busbar). Is the result within the range ? Rate the shown reslut out of 5","weight":0.15},{"no":4,"text":"Using Insulation Resistance Tester on all the bus bars inside the panel. Are all values within the range ? Rate the shown results out of 5.","weight":0.4}]},{"id":"1459","level":3,"service":"HVAC","category":"CHILLER UNIT","name":"CHILLER UNIT","title":"Asset Condition Assessment Checklist for Chillers - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.25},{"no":2,"text":"Thermal imaging of the panel","weight":0.25},{"no":3,"text":"Evaluation of Overall Performance and comparing with commissioning data","weight":0.4},{"no":4,"text":"Oil analysis and evaluation of the results","weight":0.1}]},{"id":"1462","level":3,"service":"Hydraulic & Plumbing","category":"DRINKING WATER CHILLER","name":"DRINKING WATER CHILLER","title":"Asset Condition Assessment Checklist for Drinking Water Chillers - Level 3","fields":["completedBy","date","assetTag","bldg","assetDesc","manufacturer","serial"],"appearance":null,"items":[{"no":1,"text":"Evaluation of vibration measurements","weight":0.3},{"no":2,"text":"Megger testing for compressor winding","weight":0.3},{"no":3,"text":"Evaluation of Performance and comparing with commissioning data/data sheet","weight":0.4},{"no":4,"text":"Water analysis and evaluation of the results/ to be deleted","weight":0}]}]};          // { matrix, forms:[{id,level,name,title,appearance:{options},items:[{no,text,weight}]}] }
+const API = "https://mslproject.app.n8n.cloud/webhook/eb674f6d-8047-4216-ba2c-47f2698b2739";
+const $ = id => document.getElementById(id);
+let auth = null, form = null, app = '', scores = [], openedAt = '';
+const nowHM = () => new Date().toLocaleTimeString('en-GB', { timeZone:'Asia/Riyadh', hour:'2-digit', minute:'2-digit', hour12:false });
+const MAX_FILES = 5, MAX_MB = 10;
+
+function show(id){ ['login','reg','aca','done'].forEach(s => $(s).classList.toggle('hide', s !== id)); window.scrollTo(0,0); }
+function msg(el, text, ok){ el.className = 'msg ' + (text ? (ok ? 'ok' : 'err') : ''); el.textContent = text || ''; }
+async function post(body){
+  const r = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const t = await r.text(); try { return JSON.parse(t); } catch(e) { return { ok:false, message:'Server error (' + r.status + ')' }; }
+}
+const letter = v => v >= 4 ? 'A' : v >= 3 ? 'B' : v >= 2 ? 'C' : v >= 1 ? 'D' : 'X';
+
+// ---- login
+$('lbtn').onclick = async () => {
+  const id = $('lid').value.replace(/\D/g,''), pin = $('lpw').value;
+  if (id.length !== 6 || !pin) return msg($('lmsg'), 'Enter your 6-digit KAUST ID and password.');
+  $('lbtn').disabled = true; msg($('lmsg'), '');
+  const r = await post({ action:'login', id, pin }).catch(() => ({ ok:false, message:'No connection. Try again.' }));
+  $('lbtn').disabled = false;
+  if (!r.ok) return msg($('lmsg'), r.message || 'Login failed.');
+  auth = { id, pin, name: r.name || '' };
+  submitted = r.submitted || {};
+  if (r.assets && Array.isArray(r.assets.rows)) AS = r.assets;
+  startForm();
+  fillSvcs();   // only forms with assets; also fills Asset > Location > WO from the live list
+};
+// ---- register / reset password
+$('toReg').onclick = () => { $('rid').value = $('lid').value; msg($('rmsg'), ''); $('rstep2').classList.add('hide'); show('reg'); };
+$('toLogin').onclick = () => { msg($('lmsg'), ''); show('login'); };
+$('rsend').onclick = async () => {
+  const id = $('rid').value.replace(/\D/g,'');
+  if (id.length !== 6) return msg($('rmsg'), 'Enter your 6-digit KAUST ID.');
+  $('rsend').disabled = true;
+  const r = await post({ action:'otp_request', id }).catch(() => ({ ok:false, message:'No connection. Try again.' }));
+  $('rsend').disabled = false;
+  msg($('rmsg'), r.message || (r.ok ? 'Code sent.' : 'Not sent.'), r.ok);
+  if (r.ok) $('rstep2').classList.remove('hide');
+};
+$('rsave').onclick = async () => {
+  const id = $('rid').value.replace(/\D/g,''), code = $('rcode').value.replace(/\D/g,''), p1 = $('rpw').value, p2 = $('rpw2').value;
+  if (code.length !== 6) return msg($('rmsg'), 'Enter the 6-digit code from WhatsApp.');
+  if (p1 !== p2) return msg($('rmsg'), 'The two passwords are not the same.');
+  $('rsave').disabled = true;
+  const r = await post({ action:'setpin', id, code, newPin: p1 }).catch(() => ({ ok:false, message:'No connection. Try again.' }));
+  $('rsave').disabled = false;
+  if (!r.ok) return msg($('rmsg'), r.message || 'Not saved.');
+  ['rcode','rpw','rpw2'].forEach(x => $(x).value = ''); $('lid').value = id; $('lpw').value = '';
+  show('login'); msg($('lmsg'), r.message, true);
+};
+$('logout').onclick = () => { auth = null; $('lpw').value=''; fillSvcs(); show('login'); };
+
+// ---- form
+function startForm(){
+  $('who').textContent = auth.name ? auth.name + ' (' + auth.id + ')' : auth.id;
+  if (!$('insName').value) $('insName').value = auth.name;
+  if (!$('insId').value) $('insId').value = auth.id;
+  if (!$('date').value) $('date').value = new Date().toLocaleDateString('sv-SE', { timeZone:'Asia/Riyadh' });
+  if (!openedAt) openedAt = nowHM();   // labor start = when the form was opened; end = when it is submitted
+  show('aca'); setTimeout(() => { sizePad('padIns'); sizePad('padAud'); }, 50);
+}
+// Service > Asset category > Level -> the matching inspection form (user's list, 2026-11-25)
+const uniq = a => [...new Set(a)];
+// every list starts empty ("- select ... -"), nothing is pre-selected (user 2026-11-25)
+const opts = (el, vals, lab, ph) => { el.innerHTML = '<option value="">' + esc(ph || '- select -') + '</option>' +
+  vals.map(v => '<option value="' + esc(v) + '">' + esc(lab ? lab(v) : v) + '</option>').join(''); };
+// only forms that have assets in the master list are offered (user 2026-11-25); if the list could not be loaded, all forms
+function usable(){
+  if (!AS.rows.length) return CAT.forms;
+  const has = new Set(AS.rows.map(r => AS.cats[r[0]] + '|' + r[1]));
+  return CAT.forms.filter(f => has.has(f.category + '|' + f.level));
+}
+function fillSvcs(){ opts($('svc'), uniq(usable().map(f => f.service)).sort(), null, '- select service -'); fillQuick(); fillCats(); }
+// ---- quick start by asset number (user 2026-11-26)
+const formOf = r => CAT.forms.find(f => f.category === AS.cats[r[0]] && f.level === r[1]);
+function fillQuick(){
+  const rs = AS.rows.filter(r => formOf(r)), as = uniq(rs.map(r => r[2])).sort(byNum);
+  $('qaBox').classList.toggle('hide', !as.length);   // no asset list (sheet not loaded) -> no quick start
+  setOpts($('qa'), 'Tap to search / type asset number (' + as.length + ')', as.map(x => {
+    const mine = rs.filter(r => r[2] === x), lv = uniq(mine.map(r => 'L' + r[1])).sort();
+    return [x, x + ' - ' + D(mine[0][3]) + ' - ' + L(mine[0][4]) + ' (' + AS.cats[mine[0][0]] + ' ' + lv.join('/') + ')']; }), '');
+}
+function clearQuick(){ if ($('qa').value) { $('qa').value = ''; showLabel($('qa')); } }
+$('qa').onchange = () => {
+  const a = $('qa').value;
+  if (!a) { $('svc').value = ''; fillCats(); return; }
+  const fs = uniq(AS.rows.filter(r => r[2] === a).map(formOf).filter(Boolean));
+  const open = fs.filter(f => AS.rows.some(r => r[2] === a && formOf(r) === f && !closedWhy(r[5])));
+  const cand = open.length ? open : fs;   // prefer the forms that still have an open WO for this asset
+  const one = (vals, el) => { const u = uniq(vals); if (u.length === 1) el.value = u[0]; return u.length === 1; };
+  $('svc').value = ''; one(cand.map(f => f.service), $('svc')); fillCats();
+  one(cand.filter(f => f.service === $('svc').value).map(f => f.category), $('cat')); fillLvls();
+  const lv = cand.filter(f => f.service === $('svc').value && f.category === $('cat').value).map(f => String(f.level));
+  if (one(lv, $('lvl'))) choose();
+  else if (lv.length) $('formNo').textContent = 'Asset ' + a + ' has Level ' + uniq(lv).sort().join(' and ') + ' forms - select the level.';
+};
+// after a form is chosen: put the quick-start asset into the Asset list (location and WO then fill themselves)
+function applyQuick(){ const a = $('qa').value; if (a && listRows().some(r => r[2] === a)) { $('asset').value = a; refreshPick(); } }
+function fillCats(){ const sv = $('svc').value;
+  opts($('cat'), sv ? uniq(usable().filter(f => f.service === sv).map(f => f.category)).sort() : [], null, sv ? '- select asset category -' : '- select the service first -'); fillLvls(); }
+function fillLvls(){ const sv = $('svc').value, ca = $('cat').value;
+  opts($('lvl'), ca ? uniq(usable().filter(f => f.service === sv && f.category === ca).map(f => f.level)).sort() : [], v => 'Level ' + v, ca ? '- select level -' : '- select the category first -'); choose(); }
+function choose(){ const f = CAT.forms.find(x => x.service === $('svc').value && x.category === $('cat').value && String(x.level) === $('lvl').value); if (f) pickForm(f.id); else noForm(); }
+// no form chosen: plain header, nothing below the Service / Category / Level lists
+function noForm(){
+  form = null; app = ''; scores = [];
+  $('sub').textContent = 'MACC - KAUST Community Facilities Maintenance'; $('formNo').textContent = '';
+  $('woArea').classList.add('hide'); $('restBox').classList.add('hide');
+}
+$('svc').onchange = () => { clearQuick(); fillCats(); }; $('cat').onchange = () => { clearQuick(); fillLvls(); }; $('lvl').onchange = choose;
+function pickForm(id){
+  form = CAT.forms.find(f => f.id === id); app = ''; scores = form.items.map(() => 0);
+  $('sub').textContent = form.category + ' - Level ' + form.level + ' (Form ' + form.id + ')';
+  // Manufacturer / Model / Serial only when this form's template has them
+  [['manufacturer','fManufacturer'],['model','fModel'],['serial','fSerial']].forEach(p => $(p[1]).classList.toggle('hide', !(form.fields || []).includes(p[0])));
+  $('formNo').textContent = 'Inspection form ' + form.id + ' - ' + form.title;
+  // Level 1: Appearance A-X. Level 3: the previous (Level 2) ACA result A-X - same matrix as the template
+  const l3 = form.level === 3;
+  $('appTitle').innerHTML = l3 ? 'Previous ACA result (Level 2) <span class="muted">(select one)</span>' : 'Appearance <span class="muted">(select one)</span>';
+  $('sAppL').textContent = l3 ? 'Level 2 result' : 'Appearance';
+  const options = l3 ? ['A','B','C','D','X'].map(l => ({ letter: l, text: 'Level 2 - ACA Result ' + l })) : form.appearance.options;
+  $('appOpts').innerHTML = options.map(o =>
+    '<label class="opt"><input type="radio" name="app" value="' + o.letter + '"><b>' + o.letter + '</b><span>' + esc(o.text) + '</span></label>').join('');
+  document.querySelectorAll('input[name=app]').forEach(r => r.onchange = () => {
+    app = r.value; document.querySelectorAll('.opt').forEach(o => o.classList.toggle('sel', o.querySelector('input').checked)); calc(); });
+  $('items').innerHTML = form.items.map((it, i) =>
+    '<div class="item"><div class="t"><b>' + it.no + '.</b> ' + esc(it.text) + '</div><div class="w">Weight ' + Math.round(it.weight*100) + '%</div>' +
+    '<div class="scores">' + [1,2,3,4,5].map(n => '<button type="button" data-i="' + i + '" data-n="' + n + '">' + n + '</button>').join('') + '</div></div>').join('');
+  document.querySelectorAll('.scores button').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; scores[i] = +b.dataset.n;
+    b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); calc(); });
+  calc();
+  $('woArea').classList.remove('hide');
+  setManual(false);
+}
+
+// ---- Location > Asset > Work order dropdowns (master list) + "already closed" check
+// { cats, descs, locs, rows:[[cat, level, asset, desc, loc, wo, status, closed]] } - sent by the server at login, read live
+// from the Google Sheet "ACA inspection forms Master file" (so closed WOs show up at once)
+let AS = { cats: [], descs: [], locs: [], rows: [] };
+let manual = false, submitted = {};   // submitted: WO -> date, WOs already sent with this form (from the login reply)
+const L = i => AS.locs[i], D = i => AS.descs[i];
+function listRows(){ if (!form) return []; const ci = AS.cats.indexOf(form.category); return ci < 0 ? [] : AS.rows.filter(r => r[0] === ci && r[1] === form.level); }
+function setManual(on){
+  const has = listRows().length > 0; manual = on || !has;
+  // typing the WO by hand is only the fallback when the master list could not be loaded (link removed, user 2026-11-25)
+  $('pickBox').classList.toggle('hide', manual); $('woBox').classList.toggle('hide', !manual);
+  $('listNote').textContent = has ? '' : 'The asset list could not be loaded - type the work order and asset details.';
+  ['assetNum','assetDesc','bldg'].forEach(id => $(id).readOnly = !manual);
+  ['wonum','assetNum','assetDesc','bldg'].forEach(id => $(id).value = '');
+  if (manual) woCheck(); else { fillAssets(); applyQuick(); }
+}
+// one-field searchable dropdown (user 2026-11-25): tap the field -> the list opens; typing filters it (every typed word
+// must appear); tap an item to choose. The hidden <select> keeps the value, so the rest of the code reads sel.value.
+const MAX_SHOWN = 300;
+function searchable(sel){
+  sel.classList.add('hide');
+  const box = document.createElement('div'); box.className = 'combo';
+  const inp = document.createElement('input'); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false;
+  const list = document.createElement('div'); list.className = 'combo-list hide';
+  box.append(inp, list); sel.parentNode.insertBefore(box, sel);
+  if (sel.id) { const lab = document.querySelector('label[for="' + sel.id + '"]'); if (lab) lab.htmlFor = ''; }
+  Object.assign(sel, { _inp: inp, _list: list, _all: [], _first: '' });
+  inp.onfocus = () => { if (!sel._all.length) { inp.blur(); return; } inp.value = ''; renderList(sel); list.classList.remove('hide'); };
+  inp.oninput = () => { renderList(sel); list.classList.remove('hide'); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const f = list.querySelector('[data-v]:not(.clr)'); if (f) { pickItem(sel, f.dataset.v); inp.blur(); } } };
+  inp.onblur = () => setTimeout(() => { list.classList.add('hide'); showLabel(sel); }, 150);
+  list.onmousedown = e => e.preventDefault();   // keep the field focused while tapping an item
+  list.onclick = e => { const it = e.target.closest('[data-v]'); if (it) { pickItem(sel, it.dataset.v); inp.blur(); } };
+}
+function renderList(sel){
+  const words = sel._inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = words.length ? sel._all.filter(v => words.every(w => v[1].toLowerCase().includes(w))) : sel._all;
+  sel._list.innerHTML = (sel.value ? '<div class="ci clr" data-v="" style="color:var(--bad)">&#10005; Clear selection' + (sel.id === 'qa' ? '' : ' (asset, location and work order)') + '</div>' : '') +
+    (!hit.length ? '<div class="cm">Nothing found</div>' :
+    hit.slice(0, MAX_SHOWN).map(v => '<div class="ci' + (v[0] === sel.value ? ' on' : '') + '" data-v="' + esc(v[0]) + '">' + esc(v[1]) + '</div>').join('') +
+    (hit.length > MAX_SHOWN ? '<div class="cm">' + (hit.length - MAX_SHOWN) + ' more - type to narrow the list</div>' : ''));
+}
+function showLabel(sel){
+  const v = sel._all.find(x => x[0] === sel.value);
+  sel._inp.value = v ? v[1] : ''; sel._inp.placeholder = sel._first;
+}
+function pickItem(sel, v){ sel._list.classList.add('hide'); const old = sel.value; sel.value = v; showLabel(sel); if (old !== v) sel.onchange(); }
+// tapping anywhere else closes an open list
+document.addEventListener('pointerdown', e => document.querySelectorAll('.combo').forEach(b => {
+  if (!b.contains(e.target)) { b.querySelector('.combo-list').classList.add('hide'); } }));
+function setOpts(sel, first, vals, pick){
+  sel._first = first; sel._all = vals;
+  sel.innerHTML = '<option value=""></option>' + vals.map(v => '<option value="' + esc(v[0]) + '"></option>').join('');
+  sel.value = pick !== undefined ? pick : ''; showLabel(sel);
+}
+searchable($('asset')); searchable($('loc')); searchable($('woSel')); searchable($('qa'));
+const byNum = (a, b) => (+a || 0) - (+b || 0) || (a < b ? -1 : 1);
+// Asset, Location and Work order can be picked in ANY order (user 2026-11-25): each list shows only what fits the other
+// two choices; a field with a single possible value is filled automatically. "Clear selection" empties all three.
+function fillAssets(){ ['asset', 'loc', 'woSel'].forEach(id => $(id).value = ''); refreshPick(); }   // start empty
+function refreshPick(){
+  const rs = listRows();
+  let a = $('asset').value, l = $('loc').value, w = $('woSel').value;
+  const fits = (r, skip) => (skip === 'a' || !a || r[2] === a) && (skip === 'l' || !l || L(r[4]) === l) && (skip === 'w' || !w || r[5] === w);
+  if (a || l || w) {   // fill what is now certain
+    const m = rs.filter(r => fits(r));
+    if (!a && uniq(m.map(r => r[2])).length === 1) a = m[0][2];
+    if (!l && uniq(m.map(r => L(r[4]))).length === 1) l = L(m[0][4]);
+    if (!w && a && l) { const mm = rs.filter(r => fits(r)), open = mm.filter(r => !closedWhy(r[5]));
+      if (mm.length === 1) w = mm[0][5]; else if (open.length === 1) w = open[0][5]; }
+  }
+  const ra = rs.filter(r => fits(r, 'a')), rl = rs.filter(r => fits(r, 'l')), rw = rs.filter(r => fits(r, 'w'));
+  const as = uniq(ra.map(r => r[2])).sort(byNum), ls = uniq(rl.map(r => L(r[4]))).sort();
+  setOpts($('asset'), 'Tap to search / select asset (' + as.length + ')', as.map(x => {
+    const mine = ra.filter(r => r[2] === x), xl = uniq(mine.map(r => L(r[4])));
+    return [x, x + ' - ' + D(mine[0][3]) + ' - ' + xl[0] + (xl.length > 1 ? ' +' + (xl.length - 1) : '')]; }), a);
+  setOpts($('loc'), 'Tap to search / select location (' + ls.length + ')', ls.map(x => [x, x]), l);
+  setOpts($('woSel'), 'Tap to search / select work order (' + rw.length + ')',
+    rw.map(r => [r[5], r[5] + (closedWhy(r[5]) ? ' - ALREADY CLOSED' : ' (' + r[6] + ')') + ' - ' + r[2] + ' ' + D(r[3])]), w);
+  const row = rs.find(r => fits(r)) || null;
+  $('assetNum').value = a; $('assetDesc').value = a && row ? D(row[3]) : ''; $('bldg').value = l;
+  $('wonum').value = w; woCheck();
+}
+['asset', 'loc', 'woSel'].forEach(id => $(id).onchange = () => {
+  if (!$(id).value) ['asset', 'loc', 'woSel'].forEach(x => $(x).value = '');   // "Clear selection"
+  refreshPick(); });
+$('wonum').oninput = () => woCheck();
+function closedWhy(wo){
+  if (!wo) return '';
+  if (submitted[wo]) return 'Work order ' + wo + ' was already submitted with the ACA form (' + submitted[wo] + '). Please choose another work order.';
+  const r = AS.rows.find(x => x[5] === wo && x[7]);
+  return r ? 'Work order ' + wo + ' is already closed (status ' + r[6] + ' in the master list). Please choose another work order.' : '';
+}
+// the questions show only once a form and an open work order are chosen
+function woCheck(){ const wo = $('wonum').value.trim(), t = closedWhy(wo); msg($('woMsg'), t);
+  $('restBox').classList.toggle('hide', !!t || !form || !/^\d{6,12}$/.test(wo)); return t; }
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function calc(){
+  const done = scores.every(v => v > 0);
+  const total = Math.round(form.items.reduce((a, it, i) => a + it.weight * scores[i], 0) * 100) / 100;
+  const f = done ? letter(total) : '';
+  $('sTotal').textContent = done ? total.toFixed(2) : '-';
+  $('sFunc').textContent = f || '-';
+  $('sApp').textContent = app || '-';
+  $('sRes').textContent = done && app ? CAT.matrix[app + f] : '-';
+}
+
+// ---- signature pads
+const pads = {};
+function sizePad(id){
+  const c = $(id), r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (!r.width) return;
+  c.width = r.width * d; c.height = r.height * d;
+  const g = c.getContext('2d'); g.scale(d, d); g.lineWidth = 2.5; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0b2a5c';
+  pads[id] = { c, g, ink: 0, last: null };
+}
+function hookPad(id){
+  const c = $(id);
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const p = pads[id]; if (!p) return; c.setPointerCapture(e.pointerId); p.last = at(e); p.g.beginPath(); p.g.arc(p.last[0], p.last[1], 1, 0, 7); p.g.fill(); });
+  c.addEventListener('pointermove', e => { const p = pads[id]; if (!p || !p.last) return; const q = at(e);
+    p.g.beginPath(); p.g.moveTo(p.last[0], p.last[1]); p.g.lineTo(q[0], q[1]); p.g.stroke();
+    p.ink += Math.hypot(q[0]-p.last[0], q[1]-p.last[1]); p.last = q; });
+  ['pointerup','pointercancel','pointerleave'].forEach(t => c.addEventListener(t, () => { if (pads[id]) pads[id].last = null; }));
+}
+hookPad('padIns'); hookPad('padAud');
+document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => sizePad(b.dataset.clear));
+window.addEventListener('resize', () => { /* resizing clears the pads, so only before signing */
+  ['padIns','padAud'].forEach(id => { if (!pads[id] || !pads[id].ink) sizePad(id); }); });
+// signature as a small PNG (fits one Google Sheets cell)
+function sigData(id){
+  const p = pads[id]; if (!p || p.ink < 40) return '';
+  const out = document.createElement('canvas'); out.width = 360; out.height = Math.round(360 * p.c.height / p.c.width);
+  out.getContext('2d').drawImage(p.c, 0, 0, out.width, out.height);
+  return out.toDataURL('image/png');
+}
+
+// ---- photos only (user, 2026-11-25): "Take photo" opens the camera, "Choose photos" the gallery; both add to one list
+let photos = [];
+const pickedFiles = () => photos;
+function fileProblem(){
+  const fs = pickedFiles();
+  if (fs.length > MAX_FILES) return 'You can attach up to ' + MAX_FILES + ' photos.';
+  const bad = fs.find(f => !/^image\//.test(f.type));
+  if (bad) return bad.name + ': only photos can be attached.';
+  const big = fs.find(f => f.size > MAX_MB * 1048576);
+  if (big) return big.name + ' is larger than ' + MAX_MB + ' MB (Maximo limit). Please take it again at a lower resolution.';
+  return '';
+}
+function showPhotos(){
+  const p = fileProblem();
+  $('flist').innerHTML = (p ? '<span style="color:var(--bad)">' + esc(p) + '</span><br>' : '') +
+    photos.map((f, i) => esc(f.name) + ' (' + (f.size / 1048576).toFixed(1) + ' MB) <button type="button" class="link" data-rm="' + i + '">remove</button>').join('<br>');
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { photos.splice(+b.dataset.rm, 1); showPhotos(); });
+}
+function addPhotos(input){
+  [...input.files].forEach((f, i) => {
+    // camera shots often all arrive as "image.jpg": give each a unique name
+    const name = /^image\.\w+$/i.test(f.name) || photos.some(x => x.name === f.name)
+      ? 'photo_' + new Date().toISOString().replace(/\D/g, '').slice(0, 14) + '_' + (photos.length + i + 1) + '.' + ((f.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'))
+      : f.name;
+    photos.push(name === f.name ? f : new File([f], name, { type: f.type }));
+  });
+  input.value = ''; showPhotos();
+}
+$('camBtn').onclick = () => $('cam').click(); $('galBtn').onclick = () => $('files').click();
+$('cam').onchange = () => addPhotos($('cam')); $('files').onchange = () => addPhotos($('files'));
+async function uploadFile(f, wonum, sid){
+  const fd = new FormData();
+  fd.append('action', 'upload'); fd.append('id', auth.id); fd.append('pin', auth.pin); fd.append('wo', wonum); fd.append('sid', sid || '');
+  fd.append('file', f, f.name);
+  const r = await fetch(API, { method:'POST', body: fd });
+  const t = await r.text(); try { return JSON.parse(t); } catch(e) { return { ok:false, message:'Server error (' + r.status + ')' }; }
+}
+
+// ---- submit
+$('sbtn').onclick = async () => {
+  const v = id => $(id).value.trim();
+  const err = t => { msg($('smsg'), t); $('smsg').scrollIntoView({ block:'center' }); };
+  if (!form) return err('Select the service, asset category and level.');
+  if (!/^\d{6,12}$/.test(v('wonum'))) return err(manual ? 'Enter the work order number.' : 'Select the location, asset and work order.');
+  const cw = woCheck(); if (cw) return err(cw);
+  if (!v('assetNum') && !v('assetTag')) return err('Enter the Asset Number or Asset Tag.');
+  if (!v('date')) return err('Enter the date.');
+  if (!app) return err(form.level === 3 ? 'Select the previous (Level 2) ACA result.' : 'Select the Appearance (A, B, C, D or X).');
+  const miss = scores.map((s, i) => s ? 0 : i + 1).filter(Boolean);
+  if (miss.length) return err('Give a score (1-5) for item ' + miss.join(', ') + '.');
+  const fp = fileProblem(); if (fp) return err(fp);
+  if (!v('insName') || !/^\d{6}$/.test(v('insId'))) return err('Enter the inspector name and 6-digit KAUST ID.');
+  if (v('audId') && !/^\d{6}$/.test(v('audId'))) return err('The KAUST representative ID must be 6 digits (or leave it empty).');
+  const sIns = sigData('padIns'), sAud = sigData('padAud');
+  const files = pickedFiles();
+  $('sbtn').disabled = true; msg($('smsg'), 'Sending...', true);
+  const r = await post({ action:'submit', id: auth.id, pin: auth.pin, formId: form.id, wonum: v('wonum'),
+    info: { completedBy: v('insName'), date: v('date'), assetTag: v('assetTag'), bldg: v('bldg'), assetDesc: v('assetDesc'), assetNum: v('assetNum'), manufacturer: v('manufacturer'), model: v('model'), serial: v('serial') },
+    start: openedAt, files: files.length,
+    appearance: form.level === 3 ? '' : app, previous: form.level === 3 ? app : '', scores, comments: v('comments'),
+    inspector: { name: v('insName'), kaustId: v('insId'), signature: sIns },
+    auditor: { name: v('audName'), kaustId: v('audId'), signature: sAud } }).catch(() => ({ ok:false, message:'No connection. Your answers are still here - try again.' }));
+  if (!r.ok) { $('sbtn').disabled = false; return err(r.message || 'Not saved. Try again.'); }
+  submitted[v('wonum')] = v('date');
+  // the form is saved; now the photos/videos one by one
+  const notes = [];
+  for (const [i, f] of files.entries()) {
+    msg($('smsg'), 'Form saved. Uploading file ' + (i + 1) + ' of ' + files.length + ' (' + f.name + ')...', true);
+    const u = await uploadFile(f, v('wonum'), r.submissionId).catch(() => ({ ok:false, message:'No connection' }));
+    notes.push(u.ok ? f.name + ' uploaded.' : f.name + ': NOT uploaded - ' + (u.message || 'error') + '.');
+  }
+  $('sbtn').disabled = false;
+  msg($('smsg'), '');
+  msg($('dmsg'), r.message + (notes.length ? ' ' + notes.join(' ') : ''), true); show('done');
+};
+$('again').onclick = () => { ['wonum','assetNum','assetTag','assetDesc','bldg','manufacturer','model','serial','comments','audName','audId','files'].forEach(id => $(id).value = '');
+  photos = []; $('flist').textContent = ''; openedAt = ''; fillSvcs(); startForm(); sizePad('padIns'); sizePad('padAud'); };
+
+fillSvcs();
+show('login');   // the password is kept in memory only, never stored in the browser
+</script>
+<style>
+.acahome{position:absolute;left:10px;top:12px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:5px 10px;cursor:pointer}
+.inapp header{position:relative;padding-left:84px;padding-right:16px;text-align:left}
+</style>
+<script>
+(function () {   // CFM WO app: sign in with the app login, Home closes the frame
+  var P = null; try { P = window.parent !== window && window.parent.S && window.parent.S.id ? window.parent : null; } catch (e) {}
+  if (!P) return;
+  document.body.classList.add('inapp');
+  var b =document.createElement('button'); b.type = 'button'; b.className = 'acahome'; b.textContent = '\u2039 Home';
+  b.onclick = function () { try { P.acaClose(); } catch (e) {} };
+  document.querySelector('header').appendChild(b);
+  var reg = document.getElementById('toReg'); if (reg) reg.style.display = 'none';
+  document.getElementById('lid').value = P.S.id; document.getElementById('lpw').value = P.S.pin;
+  var h2 = document.querySelector('#login h2'); if (h2) h2.textContent = 'Opening the ACA form…';
+  document.getElementById('lbtn').click();
+})();
+</script>
+</body>
+</html>
