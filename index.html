@@ -737,7 +737,7 @@ function acaCan() {
     .then(function (r) { return r.json(); }).then(function (r) { if (S && S.id === me) $('mAca').classList.toggle('hide', !(r && r.aca)); }).catch(function () {});
 }
 function acaClose() { $('acaBox').classList.add('hide'); $('acaFrame').src = 'about:blank'; document.body.style.overflow = ''; }
-$('mAca').onclick = function () { $('acaFrame').src = 'aca.html'; $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
+$('mAca').onclick = function () { $('acaFrame').src = 'aca.html?t=' + Date.now(); $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
 ['luwo', 'lutext'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 $('lu').onsubmit = function (e) {
   e.preventDefault();

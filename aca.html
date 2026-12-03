@@ -570,6 +570,9 @@ show('login');   // the password is kept in memory only, never stored in the bro
   var hd = document.querySelector('header'); hd.appendChild(b);
   var t1 = hd.querySelector('h1'), t2 = hd.querySelector('p');
   if (t1 && t2) { var tw = document.createElement('div'); hd.insertBefore(tw, t1); tw.appendChild(t1); tw.appendChild(t2); t1.textContent = 'ACA form'; t2.textContent = 'Asset Condition Assessment'; }
+  var so = document.createElement('style'); so.textContent = '.inapp .acaout{display:none}'; document.head.appendChild(so);
+  new MutationObserver(function () { Array.prototype.forEach.call(document.querySelectorAll('button.link:not(.acaout), a:not(.acaout)'), function (x) { if (/sign out/i.test(x.textContent)) x.classList.add('acaout'); }); })
+    .observe(document.body, { childList: true, subtree: true });
   var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#0b6e4f';
   var reg = document.getElementById('toReg'); if (reg) reg.style.display = 'none';
   document.getElementById('lid').value = P.S.id; document.getElementById('lpw').value = P.S.pin;
