@@ -74,11 +74,32 @@
   .apc textarea { width:100%; min-height:44px; font:inherit; font-size:14px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; }
   .apb { display:flex; gap:10px; margin-top:8px; } .apb .go { margin:0; flex:1; } .apb .apn { background:var(--err); }
   .apnone { color:var(--muted); padding:12px 0; }
+  /* Redesign 2026-12-03: app bar, home tiles, bottom bar, account */
+  body { background:#eef2f0; }
+  main { padding:0 14px 92px; }
+  .bar { position:sticky; top:0; z-index:5; margin:0 -14px 14px; padding:12px 16px; background:var(--brand); color:#fff; display:flex; align-items:center; gap:10px; }
+  .bar .bt { font-weight:700; font-size:17px; } .bar .bu { margin-left:auto; font-size:13px; opacity:.92; text-align:right; }
+  form, .card { border-radius:14px; box-shadow:0 1px 3px rgba(16,24,40,.08); }
+  .card { background:var(--card); padding:16px; }
+  .hello { font-size:21px; font-weight:700; margin:6px 0 2px; } .hello2 { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tile { position:relative; background:var(--card); border:1px solid #e4e7ec; border-radius:16px; padding:16px 14px; text-align:left; font:inherit; font-weight:600; font-size:15px; color:var(--ink); cursor:pointer; min-height:108px; box-shadow:0 1px 3px rgba(16,24,40,.06); }
+  .tile:active { transform:scale(.98); }
+  .tile .ic { display:flex; width:44px; height:44px; border-radius:12px; align-items:center; justify-content:center; margin-bottom:12px; }
+  .tile .ic svg, .nav svg { width:24px; height:24px; }
+  .tile .bd { position:absolute; top:10px; right:10px; background:#d92d20; color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:1px 8px; }
+  .tile .bd:empty { display:none; }
+  .nav { position:fixed; left:0; right:0; bottom:0; z-index:5; background:#fff; border-top:1px solid #e4e7ec; display:flex; justify-content:space-around; padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
+  .nav button { border:none; background:none; font:inherit; font-size:12px; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 16px; cursor:pointer; }
+  .nav button.on { color:var(--brand); font-weight:700; }
+  .sub b { font-size:18px; color:var(--ink); }
+  .sub .back::before { content:'\2039\00a0'; font-size:18px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Work Orders – CFM / NHC</h1>
+  <header class="bar"><div class="bt">CFM &amp; NHC Work Orders</div><div class="bu" id="bwho"></div></header>
+  <nav id="nav" class="nav hide"><button type="button" id="nHome" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button><button type="button" id="nMy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button><button type="button" id="nAcct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
   <p class="note" style="background:#fff4e5;color:#93370d;margin:0 0 10px">TEST version – entries are saved as TEST and not processed.</p>
 
   <!-- Login -->
@@ -121,22 +142,36 @@
 
   <!-- Start menu (2026-11-29) -->
   <div id="menu" class="hide">
-    <p class="sub"><span id="mwho"></span><span><button type="button" id="mchg">Change password</button> · <button type="button" id="mout">Log out</button></span></p>
-    <p class="note" style="margin:0 0 12px">What do you want to do?</p>
-    <button class="go" type="button" id="mClose">Closing WO</button>
-    <button class="go" type="button" id="mLog" style="margin-top:12px">Update Log</button>
-    <button class="go" type="button" id="mMat" style="margin-top:12px">Materials <span id="matn"></span></button>
-    <button class="go hide" type="button" id="mNotif" style="margin-top:12px;background:#344054">Turn on notifications</button>
+    <p class="hello" id="mhello">Hello</p>
+    <p class="hello2" id="mwho"></p>
+    <div class="tiles">
+      <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO</button>
+      <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log</button>
+      <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<span class="bd" id="matn"></span></button>
+    </div>
+    <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
   </div>
 
+  <!-- Account (2026-12-03) -->
+  <div id="acct" class="hide">
+    <p class="sub"><b>Account</b><button type="button" class="back">Home</button></p>
+    <div class="card">
+      <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
+      <button class="go" type="button" id="mchg">Change password</button>
+      <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
+    </div>
+  </div>
+
   <!-- Materials sub-menu (2026-12-01): reserve, my requests, pending approvals (approvers) -->
   <div id="mat" class="hide">
-    <p class="sub"><b>Materials</b><button type="button" class="back">Menu</button></p>
-    <button class="go" type="button" id="mRes">Reserve materials</button>
-    <button class="go" type="button" id="mMy" style="margin-top:12px">My material requests</button>
-    <button class="go hide" type="button" id="mApp" style="margin-top:12px">Pending approvals <span id="appn"></span></button>
+    <p class="sub"><b>Materials</b><button type="button" class="back">Home</button></p>
+    <div class="tiles">
+      <button class="tile" type="button" id="mRes"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Reserve materials</button>
+      <button class="tile" type="button" id="mMy"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span>My material requests</button>
+      <button class="tile hide" type="button" id="mApp"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7H4V5h11"/></svg></span>Pending approvals<span class="bd" id="appn"></span></button>
+    </div>
   </div>
   <div id="my" class="hide">
     <p class="sub"><b>My material requests</b><button type="button" class="back mback">Materials</button></p>
@@ -146,7 +181,7 @@
 
   <!-- Update Log: added to Maximo as a CRAFT work log, no status change -->
   <form id="lu" class="hide" novalidate>
-    <p class="sub"><b>Update Log</b><button type="button" class="back">Menu</button></p>
+    <p class="sub"><b>Update Log</b><button type="button" class="back">Home</button></p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="lucontract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="lucontract" value="NHC"><span>NHC</span></label></div></div>
     <div class="f" id="f-luwo"><label class="l" for="luwo">WO number</label><input type="text" id="luwo" inputmode="numeric" placeholder="267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
     <div class="f"><label class="l" for="luloc">Location <span class="opt">(optional)</span></label><input type="text" id="luloc" maxlength="100" placeholder="e.g. Bldg 1 L2 room 2204" autocomplete="off"></div>
@@ -182,7 +217,7 @@
 
   <!-- Ticket -->
   <form id="f" class="hide" novalidate>
-    <p class="sub"><span id="who"></span><span><button type="button" id="fmenu">Menu</button> · <button type="button" id="chg">Change password</button> · <button type="button" id="out">Log out</button></span></p>
+    <p class="sub"><b>Closing WO</b><button type="button" class="back" id="fmenu">Home</button><span class="hide"><span id="who"></span><button type="button" id="chg"></button><button type="button" id="out"></button></span></p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="contract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="contract" value="NHC"><span>NHC</span></label></div></div>
     <div class="f" id="f-wo"><label class="l" for="wo">WO number</label><input type="text" id="wo" inputmode="numeric" placeholder="267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
     <div class="f"><label class="l" for="unit">Unit / location <span class="opt">(optional)</span></label><input type="text" id="unit" placeholder="SG-1357" autocomplete="off"></div>
@@ -257,7 +292,10 @@ function picker(root) {
 }
 var team = null;
 
-function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); }
+function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'acct'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
+  var out = ['login', 'otp', 'setpin'].indexOf(id) >= 0; $('nav').classList.toggle('hide', out); if (out && id !== 'setpin') $('bwho').textContent = '';
+  var tab = id === 'my' ? 'nMy' : id === 'acct' ? 'nAcct' : 'nHome'; ['nHome', 'nMy', 'nAcct'].forEach(function (x) { $(x).classList.toggle('on', x === tab); });
+  window.scrollTo(0, 0); }
 
 // Set / reset PIN with a WhatsApp code
 function openOtp(title) {
@@ -302,7 +340,7 @@ function enter(r, id, pin) {
   TEAM = r.team || [];
   store(S);
   $('who').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
-  only('menu'); $('mwho').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
+  only('menu'); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')';
   $('mApp').classList.toggle('hide', !r.approver);
   pushInit(true);
   if (r.approver) apLoad(false);
@@ -582,6 +620,7 @@ $('fmenu').onclick = function () { only('menu'); };
 document.querySelectorAll('.back').forEach(function (b) { b.onclick = function () { only('menu'); }; });
 $('mchg').onclick = function () { askPin(false); };
 $('mout').onclick = function () { leave(''); };
+$('nHome').onclick = function () { only('menu'); }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
 ['luwo', 'lutext'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 $('lu').onsubmit = function (e) {
   e.preventDefault();
@@ -683,8 +722,8 @@ function apLoad(open, rid) {
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
       if (!r.ok) { if (open) { $('aplist').innerHTML = ''; show($('apmsg'), r.message || 'No answer from server.', false); } return; }
       AP = r.pending || [];
-      $('appn').textContent = AP.length ? '(' + AP.length + ')' : '';
-      $('matn').textContent = $('appn').textContent;
+      $('appn').textContent = AP.length ? String(AP.length) : '';
+      $('matn').textContent = AP.length ? String(AP.length) : '';
       if (open) apDraw(r.recent || []);
       if (open && rid) focusRid($('aplist'), rid, $('apmsg'), 'This request is no longer waiting for approval - see Your recent decisions below.');
     })
