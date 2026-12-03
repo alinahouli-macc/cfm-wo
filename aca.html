@@ -541,8 +541,24 @@ fillSvcs();
 show('login');   // the password is kept in memory only, never stored in the browser
 </script>
 <style>
-.acahome{position:absolute;left:10px;top:12px;border:1px solid rgba(255,255,255,.5);background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:5px 10px;cursor:pointer}
-.inapp header{position:relative;padding-left:84px;padding-right:16px;text-align:left}
+/* In the app: same look as the CFM WO app (green app bar, light green-grey page, white cards, green buttons) - 2026-12-03 */
+.inapp{--navy:#0b6e4f;--gold:#0b6e4f;--bg:#eef2f0;--line:#d0d5dd;background:var(--bg);font-size:16px;line-height:1.45;color:#1d2433}
+.inapp header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 16px;background:#0b6e4f;border-bottom:0}
+.inapp header h1{font-size:17px;font-weight:700}.inapp header p{font-size:12px;opacity:.9}
+.acahome{order:-1;flex:0 0 auto;border:1px solid rgba(255,255,255,.55);background:none;color:#fff;font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:5px 10px;cursor:pointer}
+.inapp main{max-width:560px;padding:14px 14px 40px}
+.inapp .card{border:1px solid #e4e7ec;border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.inapp .card h2{font-size:18px;color:#1d2433}
+.inapp label{font-size:14px;margin:12px 0 6px}
+.inapp input,.inapp select,.inapp textarea{padding:10px 12px;border-color:var(--line)}
+.inapp .opt.sel,.inapp .ci:hover,.inapp .ci.on,.inapp .sum div{background:#e7f6ee}
+.inapp .opt.sel{border-color:#0b6e4f}.inapp .opt b{color:#0b6e4f}
+.inapp .scores button.on{background:#0b6e4f;border-color:#0b6e4f}
+.inapp .sum b{color:#0b6e4f}.inapp .sum .res{background:#0b6e4f}.inapp .sum .res b{color:#fff}
+.inapp .btn{border-radius:8px;padding:12px;font-weight:700}
+.inapp .btn.gold{background:#fff;color:#0b6e4f;border:1px dashed #0b6e4f}
+.inapp .link{color:#0b6e4f}
+.inapp .item{border-color:#e4e7ec;border-radius:10px}
 </style>
 <script>
 (function () {   // CFM WO app: sign in with the app login, Home closes the frame
@@ -551,7 +567,10 @@ show('login');   // the password is kept in memory only, never stored in the bro
   document.body.classList.add('inapp');
   var b =document.createElement('button'); b.type = 'button'; b.className = 'acahome'; b.textContent = '\u2039 Home';
   b.onclick = function () { try { P.acaClose(); } catch (e) {} };
-  document.querySelector('header').appendChild(b);
+  var hd = document.querySelector('header'); hd.appendChild(b);
+  var t1 = hd.querySelector('h1'), t2 = hd.querySelector('p');
+  if (t1 && t2) { var tw = document.createElement('div'); hd.insertBefore(tw, t1); tw.appendChild(t1); tw.appendChild(t2); t1.textContent = 'ACA form'; t2.textContent = 'Asset Condition Assessment'; }
+  var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#0b6e4f';
   var reg = document.getElementById('toReg'); if (reg) reg.style.display = 'none';
   document.getElementById('lid').value = P.S.id; document.getElementById('lpw').value = P.S.pin;
   var h2 = document.querySelector('#login h2'), lm = document.getElementById('lmsg'); if (h2) h2.textContent = 'Opening the ACA form…';
