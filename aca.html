@@ -554,7 +554,8 @@ show('login');   // the password is kept in memory only, never stored in the bro
   document.querySelector('header').appendChild(b);
   var reg = document.getElementById('toReg'); if (reg) reg.style.display = 'none';
   document.getElementById('lid').value = P.S.id; document.getElementById('lpw').value = P.S.pin;
-  var h2 = document.querySelector('#login h2'); if (h2) h2.textContent = 'Opening the ACA form…';
+  var h2 = document.querySelector('#login h2'), lm = document.getElementById('lmsg'); if (h2) h2.textContent = 'Opening the ACA form…';
+  if (h2 && lm) new MutationObserver(function () { if (lm.textContent) h2.textContent = 'Sign in'; }).observe(lm, { childList: true, characterData: true, subtree: true });
   document.getElementById('lbtn').click();
 })();
 </script>
