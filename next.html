@@ -278,7 +278,7 @@
 </main>
 <script>
 var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
-var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload"];   // TEST: no-n8n server
+var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload"], GAS_ASSETS = true;   // TEST: no-n8n server
 (function () {
   var f = window.fetch.bind(window);
   window.fetch = function (u, o) {
@@ -286,6 +286,11 @@ var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgU
       if (u === API && o && typeof o.body === 'string') {
         var a = JSON.parse(o.body).action || 'login';
         if (GAS_ACTIONS.indexOf(a) >= 0) return f(GAS, { method: 'POST', body: o.body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      }
+      // CFM asset search (stage 3): the n8n "-assets" webhook -> Apps Script action 'assets'
+      if (GAS_ASSETS && u === API + '-assets' && o && typeof o.body === 'string') {
+        var ab = JSON.parse(o.body); ab.action = 'assets';
+        return f(GAS, { method: 'POST', body: JSON.stringify(ab), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
       }
       // photo/video upload (FormData) -> JSON with the file as base64
       if (u === API && o && typeof FormData !== 'undefined' && o.body instanceof FormData && GAS_ACTIONS.indexOf(o.body.get('action')) >= 0) {
