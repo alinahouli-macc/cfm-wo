@@ -473,7 +473,7 @@ $('alist').onclick = function (e) {
 };
 // On a phone the list opened under the bottom bar / keyboard (user, 2026-12-03): scroll the building box to the top of the screen.
 function aTop(id) { setTimeout(function () { var e = $(id); if (!e) return; var y = e.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 80); }
-function aOpen(on) { var was = !$('ablist').classList.contains('closed'); $('ablist').classList.toggle('closed', !on); if (on && !was) aTop('abq'); }
+function aOpen(on) { var was = !$('ablist').classList.contains('closed'); $('ablist').classList.toggle('closed', !on); $('afind').style.paddingBottom = on ? '65vh' : ''; if (on && !was) aTop('abq'); }
 $('azone').onchange = function () { aAreas(); aOpen(true); }; $('aarea').onchange = function () { aDrawB(); aOpen(true); };
 $('abq').addEventListener('input', function () { aDrawB(); aOpen(true); });
 $('abq').addEventListener('focus', function () { if (!ACUR) { aDrawB(); aOpen(true); } });
