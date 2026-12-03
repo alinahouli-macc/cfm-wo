@@ -418,7 +418,7 @@ function aLoadB() {
   }).catch(function () { $('ablist').innerHTML = '<div class="none">No connection. Try again.</div>'; });
 }
 function aOpts(o, all) { return '<option value="">' + all + '</option>' + Object.keys(o).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (z) { return '<option value="' + aEsc(z) + '">' + aEsc(z) + '</option>'; }).join(''); }
-function aFill() { AB.sort(function (a, b) { return a[0].localeCompare(b[0], undefined, { numeric: true }); }); var zs = {}; AB.forEach(function (b) { zs[b[1]] = 1; }); $('azone').innerHTML = aOpts(zs, 'All zones'); aAreas(); }
+function aFill() { AB.sort(function (a, b) { return (a[0] === '(none)') - (b[0] === '(none)') || a[0].localeCompare(b[0], undefined, { numeric: true }); }); var zs = {}; AB.forEach(function (b) { zs[b[1]] = 1; }); $('azone').innerHTML = aOpts(zs, 'All zones'); aAreas(); }
 function aAreas() { var z = $('azone').value, as = {}; AB.forEach(function (b) { if (!z || b[1] === z) as[b[2]] = 1; }); $('aarea').innerHTML = aOpts(as, 'All areas'); aDrawB(); }
 function aDrawB() {
   if (!AB) return;
@@ -426,10 +426,10 @@ function aDrawB() {
   var z = $('azone').value, a = $('aarea').value, q = $('abq').value.trim().toUpperCase();
   var L = AB.filter(function (b) { return (!z || b[1] === z) && (!a || b[2] === a) && (!q || b[0].toUpperCase().indexOf(q) >= 0); });
   var more = L.length > 60;
-  $('ablist').innerHTML = L.length ? L.slice(0, 60).map(function (b) { return '<div class="it" data-b="' + aEsc(b[0]) + '"><span>' + aEsc(b[0]) + '</span><span class="id">' + b[3] + ' assets</span></div>'; }).join('') + (more ? '<div class="none">' + L.length + ' buildings - type part of the number to narrow the list.</div>' : '') : '<div class="none">No building found.</div>';
+  $('ablist').innerHTML = L.length ? L.slice(0, 60).map(function (b) { return '<div class="it" data-b="' + aEsc(b[0]) + '"><span>' + (b[0] === '(none)' ? 'No building number' : aEsc(b[0])) + '</span><span class="id">' + b[3] + ' assets</span></div>'; }).join('') + (more ? '<div class="none">' + L.length + ' buildings - type part of the number to narrow the list.</div>' : '') : '<div class="none">No building found.</div>';
 }
 function aPickB(b) {
-  ACUR = b; $('abq').value = b; $('ablist').innerHTML = ''; aOpen(false); $('abq').blur(); $('aawrap').classList.remove('hide');
+  ACUR = b; $('abq').value = b; $('ablist').innerHTML = ''; aOpen(false); $('abq').blur(); $('aawrap').classList.remove('hide'); aTop('abq');
   if (ABLD[b]) return aDrawA(true);
   $('asg').innerHTML = ''; $('alist').innerHTML = '<div class="none">Loading assets…</div>';
   apost({ op: 'bldg', bldg: b }).then(function (r) {
@@ -471,7 +471,9 @@ $('alist').onclick = function (e) {
   $('asset').value = a; document.querySelector('input[name=amode][value=num]').checked = true; aShow(); downShow(); AQ++;
   aInfo('✓ ' + aEsc(x[2]) + ' · ' + aEsc(x[3]) + ' · ' + aEsc(ACUR), 'aok');
 };
-function aOpen(on) { $('ablist').classList.toggle('closed', !on); }
+// On a phone the list opened under the bottom bar / keyboard (user, 2026-12-03): scroll the building box to the top of the screen.
+function aTop(id) { setTimeout(function () { var e = $(id); if (!e) return; var y = e.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 80); }
+function aOpen(on) { var was = !$('ablist').classList.contains('closed'); $('ablist').classList.toggle('closed', !on); if (on && !was) aTop('abq'); }
 $('azone').onchange = function () { aAreas(); aOpen(true); }; $('aarea').onchange = function () { aDrawB(); aOpen(true); };
 $('abq').addEventListener('input', function () { aDrawB(); aOpen(true); });
 $('abq').addEventListener('focus', function () { if (!ACUR) { aDrawB(); aOpen(true); } });
