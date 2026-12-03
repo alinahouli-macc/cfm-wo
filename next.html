@@ -287,6 +287,11 @@ var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgU
         var a = JSON.parse(o.body).action || 'login';
         if (GAS_ACTIONS.indexOf(a) >= 0) return f(GAS, { method: 'POST', body: o.body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
       }
+      // ACA tile check (stage 5): the ACA webhook 'can' -> Apps Script api 'aca'
+      if (u === ACAAPI && o && typeof o.body === 'string') {
+        var cb = JSON.parse(o.body); cb.api = 'aca';
+        return f(GAS, { method: 'POST', body: JSON.stringify(cb), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      }
       // CFM asset search (stage 3): the n8n "-assets" webhook -> Apps Script action 'assets'
       if (GAS_ASSETS && u === API + '-assets' && o && typeof o.body === 'string') {
         var ab = JSON.parse(o.body); ab.action = 'assets';
@@ -796,7 +801,7 @@ function acaCan() {
     .then(function (r) { return r.json(); }).then(function (r) { if (S && S.id === me) { $('mAca').classList.toggle('hide', !(r && r.aca)); try { localStorage.setItem('acaTile:' + me, r && r.aca ? '1' : '0'); } catch (e) {} } }).catch(function () {});
 }
 function acaClose() { $('acaBox').classList.add('hide'); $('acaFrame').src = 'about:blank'; document.body.style.overflow = ''; }
-$('mAca').onclick = function () { $('acaFrame').src = 'aca.html?t=' + Date.now(); $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
+$('mAca').onclick = function () { $('acaFrame').src = 'next-aca.html?t=' + Date.now(); $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
 ['luwo', 'lutext'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 $('lu').onsubmit = function (e) {
   e.preventDefault();
