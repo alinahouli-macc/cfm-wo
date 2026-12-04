@@ -205,7 +205,7 @@
     <div class="msg" id="mymsg"></div>
   </div>
   <!-- Materials reserved by team (2026-12-04): requests of the people whose Users "Notify ID" is me, per WO, all statuses -->
-  <div id="team" class="hide">
+  <div id="mteam" class="hide">
     <p class="sub"><b>Materials reserved by team</b><button type="button" class="back mback">Materials</button></p>
     <div id="teamwho" class="note" style="margin:0 0 10px"></div>
     <div id="teamlist"></div>
@@ -333,7 +333,7 @@ function picker(root) {
 }
 var team = null;
 
-function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'team', 'acct'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
+function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'mteam', 'acct'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
   var out = ['login', 'otp', 'setpin'].indexOf(id) >= 0; $('nav').classList.toggle('hide', out); if (out && id !== 'setpin') { $('bwho').textContent = ''; $('mAca').classList.add('hide'); acaClose(); }
   var tab = id === 'my' ? 'nMy' : id === 'acct' ? 'nAcct' : 'nHome'; ['nHome', 'nMy', 'nAcct'].forEach(function (x) { $(x).classList.toggle('on', x === tab); });
   window.scrollTo(0, 0); }
@@ -954,7 +954,7 @@ document.addEventListener('visibilitychange', function () {
 // ---- Notification tap -> the exact request (2026-12-01): #approvals/<Request ID> or #myreq/<Request ID>
 // Materials reserved by team (2026-12-04): one card per WO, each request with requester name / ID, status and item description + qty.
 function teamLoad() {
-  only('team'); $('teamlist').innerHTML = '<div class="apnone">Loading…</div>'; $('teammsg').className = 'msg'; $('teamwho').textContent = '';
+  only('mteam'); $('teamlist').innerHTML = '<div class="apnone">Loading…</div>'; $('teammsg').className = 'msg'; $('teamwho').textContent = '';
   post({ action: 'teamres', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
     if (!r.ok) { $('teamlist').innerHTML = ''; show($('teammsg'), r.message || 'No answer from server.', false); return; }
