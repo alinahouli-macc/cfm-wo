@@ -207,6 +207,7 @@
   <!-- Materials reserved by team (2026-12-04): requests of the people whose Users "Notify ID" is me, per WO, all statuses -->
   <div id="mteam" class="hide">
     <p class="sub"><b>Materials reserved by team</b><button type="button" class="back mback">Materials</button></p>
+    <input type="search" id="teamq" placeholder="Search WO, item, requester" autocomplete="off" style="width:100%;margin:0 0 10px">
     <div id="teamwho" class="note" style="margin:0 0 10px"></div>
     <div id="teamlist"></div>
     <div class="msg" id="teammsg"></div>
@@ -990,33 +991,37 @@ document.addEventListener('visibilitychange', function () {
   }).catch(function () {});
 });
 // ---- Notification tap -> the exact request (2026-12-01): #approvals/<Request ID> or #myreq/<Request ID>
-// Materials reserved by team (2026-12-04): one card per WO, each request with requester name / ID, status and item description + qty.
+// Materials reserved by team (2026-12-04, layout approved by user): recent requests, newest first - WO, contract, status,
+// requester name (ID), date, service, then item code | description | qty. Search box filters by WO / item / requester.
+var TMD = null;
+function tmStat(x) { var k = String(x || '').toUpperCase(), v = k === 'DONE' ? ['Reserved', 'st-ok'] : k === 'APPROVED' ? ['Approved', 'st-ok'] : k === 'REJECTED' ? ['Rejected', 'st-bad'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'PENDING APPROVAL' ? ['Pending approval', 'st-wait'] : k === 'PROCESSING' ? ['Reserving…', 'st-wait'] : k === 'TEST' ? ['Test', 'st-wait'] : [x || 'Waiting', 'st-wait']; return '<span class="st ' + v[1] + '" style="margin-left:auto">' + apEsc(v[0]) + '</span>'; }
+function teamDraw() {
+  var T = (TMD && TMD.team) || [], q = String($('teamq').value || '').trim().toLowerCase(), h = '';
+  var L = !q ? T : T.filter(function (r) { return (r.wo + ' ' + r.by + ' ' + r.byId + ' ' + r.contract + ' ' + r.lines.map(function (l) { return l.item + ' ' + l.desc; }).join(' ')).toLowerCase().indexOf(q) >= 0; });
+  if (!L.length) { $('teamlist').innerHTML = '<div class="apnone">' + (q ? 'No request matches your search.' : 'No material requests from your team yet.') + '</div>'; return; }
+  L.forEach(function (r) {
+    h += '<div class="apc tmc" style="padding:10px 12px;margin:0 0 10px"><div class="aph" style="align-items:center"><b>WO ' + apEsc(r.wo) + '</b><span class="aptag">' + apEsc(r.contract) + '</span>' + tmStat(r.status) + '</div>' +
+      '<div class="apd" style="margin:4px 0 6px">' + apEsc(r.by) + ' (' + apEsc(r.byId) + ') · ' + apEsc(r.received) + (r.service ? ' · ' + apEsc(r.service) : '') + '</div>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed"><tr><th style="width:30%;text-align:left;font-weight:400;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 0">Item code</th><th style="text-align:left;font-weight:400;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 0">Description</th><th style="width:20%;text-align:right;font-weight:400;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 0">Qty</th></tr>';
+    r.lines.forEach(function (l) { h += '<tr><td style="padding:4px 6px 4px 0;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all;font-family:monospace;font-size:12px">' + apEsc(l.item) + '</td><td style="padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top">' + apEsc(l.desc) + '</td><td style="padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:right;white-space:nowrap"><b>' + apEsc(l.qty) + '</b> ' + apEsc(l.unit) + '</td></tr>'; });
+    h += '</table>' + (r.reason && String(r.status).toUpperCase() === 'REJECTED' ? '<div class="apd" style="color:var(--err);margin-top:4px">Reason: ' + apEsc(r.reason) + '</div>' : '') +
+      (r.note && String(r.status).toUpperCase() === 'ERROR' ? '<div class="apd" style="margin-top:4px">' + apEsc(r.note) + '</div>' : '') + '</div>';
+  });
+  $('teamlist').innerHTML = h; pager($('teamlist'), '.tmc', 15);
+}
 function teamLoad() {
-  only('mteam'); $('teamlist').innerHTML = '<div class="apnone">Loading…</div>'; $('teammsg').className = 'msg'; $('teamwho').textContent = '';
+  only('mteam'); $('teamlist').innerHTML = '<div class="apnone">Loading…</div>'; $('teammsg').className = 'msg'; $('teamwho').textContent = ''; $('teamq').value = '';
   post({ action: 'teamres', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
     if (!r.ok) { $('teamlist').innerHTML = ''; show($('teammsg'), r.message || 'No answer from server.', false); return; }
-    var M = r.members || [], T = r.team || [];
+    var M = r.members || []; TMD = r;
     $('teamwho').textContent = M.length ? 'Your team (' + M.length + '): ' + M.map(function (x) { return x.name + ' (' + x.id + ')'; }).join(', ') : '';
+    $('teamq').classList.toggle('hide', !M.length);
     if (!M.length) { $('teamlist').innerHTML = '<div class="apnone">Nobody has you as their notification ID yet. Ask the admin to put your KAUST ID in the "Notify ID" column of your team members.</div>'; return; }
-    if (!T.length) { $('teamlist').innerHTML = '<div class="apnone">No material requests from your team yet.</div>'; return; }
-    var order = [], by = {};
-    T.forEach(function (q) { var k = q.contract + ' ' + q.wo; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(q); });
-    var h = '';
-    order.forEach(function (k) {
-      var Q = by[k];
-      h += '<div class="apc tmc"><div class="aph"><b>WO ' + apEsc(Q[0].wo) + '</b><span class="aptag">' + apEsc(Q[0].contract) + '</span><span class="apt">' + Q.length + ' request' + (Q.length > 1 ? 's' : '') + '</span></div>';
-      Q.forEach(function (q) {
-        h += '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="apm"><b>' + apEsc(q.by) + '</b> (' + apEsc(q.byId) + ') · ' + apEsc(q.received) + ' ' + myStat(q.status) + '</div>' +
-          (q.service ? '<div class="apd">' + apEsc(q.service) + '</div>' : '') + '<table class="apl">';
-        q.lines.forEach(function (l) { h += '<tr><td>' + apEsc(l.desc || l.item) + '<br><span class="apd">' + apEsc(l.item) + '</span></td><td class="apq"><b>' + apEsc(l.qty) + '</b> ' + apEsc(l.unit) + '</td></tr>'; });
-        h += '</table>' + (q.reason ? '<div class="apd">Reason: ' + apEsc(q.reason) + '</div>' : '') + (q.note && q.status === 'ERROR' ? '<div class="apd">' + apEsc(q.note) + '</div>' : '') + '</div>';
-      });
-      h += '</div>';
-    });
-    $('teamlist').innerHTML = h; pager($('teamlist'), '.tmc', 15);
+    teamDraw();
   }).catch(function () { $('teamlist').innerHTML = ''; show($('teammsg'), 'Could not connect. Check your connection and try again.', false); });
 }
+$('teamq').addEventListener('input', function () { if (TMD) teamDraw(); });
 function goHash(h) {
   var m = String(h || '').match(/^#(approvals|myreq|team)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
   try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
