@@ -1015,7 +1015,7 @@ function teamLoad() {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
     if (!r.ok) { $('teamlist').innerHTML = ''; show($('teammsg'), r.message || 'No answer from server.', false); return; }
     var M = r.members || []; TMD = r;
-    $('teamwho').textContent = M.length ? 'Your team (' + M.length + '): ' + M.map(function (x) { return x.name + ' (' + x.id + ')'; }).join(', ') : '';
+    $('teamwho').textContent = M.length ? 'Your team: ' + M.length + (M.length > 1 ? ' people' : ' person') + ' · ' + (r.team || []).length + ' recent requests' : '';
     $('teamq').classList.toggle('hide', !M.length);
     if (!M.length) { $('teamlist').innerHTML = '<div class="apnone">Nobody has you as their notification ID yet. Ask the admin to put your KAUST ID in the "Notify ID" column of your team members.</div>'; return; }
     teamDraw();
