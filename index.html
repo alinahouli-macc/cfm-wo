@@ -1025,5 +1025,55 @@ var last = saved();
 // While the saved login is checked show "Signing you in…" instead of the login form (2026-12-03).
 if (last && last.id && last.pin) { $('lid').value = last.id; document.body.classList.add('boot'); login(last.id, last.pin, true); }
 </script>
+<style>
+#bnr{margin:4px 0 14px}#bnr:empty{display:none}
+.bnr .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;aspect-ratio:2/1;background:#dfe5e2;box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.bnr .tr::-webkit-scrollbar{display:none}
+.bnr .sl{flex:0 0 100%;scroll-snap-align:center;display:block}.bnr img{width:100%;height:100%;object-fit:cover;display:block}
+.bnr .dots{display:flex;justify-content:center;gap:6px;margin-top:7px}.bnr .dots i{width:7px;height:7px;border-radius:4px;background:#c4ccc8;transition:width .2s}.bnr .dots i.on{background:#0b6e4f;width:18px}
+</style>
+<script>
+(function () {   // home-screen photo banners from the back office
+  var GASB = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", menu = document.getElementById('menu'), last = 0, box = document.createElement('div'), timer = null, sig = '';
+  if (!menu) return;
+  box.id = 'bnr'; menu.insertBefore(box, menu.firstChild);
+  function mk(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
+  function draw(j) {
+    var list = (j && j.banners) || [], s = JSON.stringify(list) + (j && j.interval);
+    if (s === sig) return; sig = s;
+    clearInterval(timer); box.textContent = '';
+    if (!list.length) return;
+    var w = mk('div', 'bnr'), tr = mk('div', 'tr'), dots = mk('div', 'dots'), cur = 0, hold = 0;
+    list.forEach(function (b) {
+      var sl = String(b.link || '').indexOf('https://') === 0 ? mk('a', 'sl') : mk('div', 'sl');
+      if (sl.tagName === 'A') { sl.href = b.link; sl.target = '_blank'; sl.rel = 'noopener'; }
+      var im = mk('img'); im.src = b.img; im.alt = ''; im.loading = 'eager'; im.referrerPolicy = 'no-referrer'; sl.appendChild(im);
+      tr.appendChild(sl); dots.appendChild(mk('i'));
+    });
+    w.appendChild(tr); if (list.length > 1) w.appendChild(dots); box.appendChild(w);
+    function mark() { Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === cur ? 'on' : ''; }); }
+    tr.addEventListener('scroll', function () { cur = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); mark(); }, { passive: true });
+    tr.addEventListener('touchstart', function () { hold = Date.now(); }, { passive: true });
+    mark();
+    if (list.length > 1) timer = setInterval(function () {
+      if (menu.classList.contains('hide') || document.hidden || Date.now() - hold < 8000) return;
+      cur = (cur + 1) % list.length; tr.scrollTo({ left: cur * tr.clientWidth, behavior: 'smooth' });
+    }, Math.max(3, Math.min(30, +(j.interval) || 5)) * 1000);
+  }
+  try { draw(JSON.parse(localStorage.getItem('bnr_list') || 'null')); } catch (e) {}
+  function load() {
+    if (menu.classList.contains('hide') || Date.now() - last < 60000) return;
+    last = Date.now();
+    fetch(GASB, { method: 'POST', body: JSON.stringify({ action: 'banner' }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) return;
+        try { localStorage.setItem('bnr_list', JSON.stringify({ banners: j.banners || [], interval: j.interval })); } catch (e) {}
+        draw(j);
+      }).catch(function () {});
+  }
+  new MutationObserver(load).observe(menu, { attributes: true, attributeFilter: ['class'] });
+  load();
+})();
+</script>
 </body>
 </html>
