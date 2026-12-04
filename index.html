@@ -386,7 +386,7 @@ function enter(r, id, pin) {
   $('mApp').classList.toggle('hide', !r.approver);
   pushInit(true);
   if (r.approver) apLoad(false);
-  goHash(location.hash);
+  goHash(PENDH || location.hash); PENDH = '';
   $('date').max = today; if (!$('date').value) $('date').value = today;
   // Service drop-down: every service found in the Team tab; hidden if the sheet has none.
   var svcs = [];
@@ -1049,7 +1049,11 @@ $('myback').onclick = function () { only(MYFROM); };
 $('mMat').onclick = function () { only('mat'); };
 $('mTeam').onclick = function () { teamLoad(); };
 document.querySelectorAll('.mback').forEach(function (b) { b.onclick = function () { only('mat'); }; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (typeof S !== 'undefined' && S && S.id) goHash('#' + (String(e.data).split('#')[1] || '')); });
+// Notification tap (2026-12-04): open the screen it points to (#team, #approvals, #myreq). If not signed in yet, keep it for after login.
+var PENDH = '';
+function tapHash(hh) { if (!hh || hh === '#') return; if (typeof S !== 'undefined' && S && S.id) goHash(hh); else PENDH = hh; }
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { tapHash('#' + (String(e.data).split('#')[1] || '')); });
+window.addEventListener('hashchange', function () { tapHash(location.hash); });
 
 // ---- Installable web app (2026-11-30) ----
 var INST = null;
