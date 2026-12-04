@@ -1083,7 +1083,7 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
     if (!list.length) return;
     var w = mk('div', 'bnr'), tr = mk('div', 'tr'), dots = mk('div', 'dots'), cur = 0, hold = 0;
     list.forEach(function (b) {
-      var sl = /^https:///.test(b.link || '') ? mk('a', 'sl') : mk('div', 'sl');
+      var sl = String(b.link || '').indexOf('https://') === 0 ? mk('a', 'sl') : mk('div', 'sl');
       if (sl.tagName === 'A') { sl.href = b.link; sl.target = '_blank'; sl.rel = 'noopener'; }
       var im = mk('img'); im.src = b.img; im.alt = ''; im.loading = 'eager'; im.referrerPolicy = 'no-referrer'; sl.appendChild(im);
       tr.appendChild(sl); dots.appendChild(mk('i'));
