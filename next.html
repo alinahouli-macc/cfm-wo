@@ -1063,5 +1063,42 @@ var last = saved();
 // While the saved login is checked show "Signing you in…" instead of the login form (2026-12-03).
 if (last && last.id && last.pin) { $('lid').value = last.id; document.body.classList.add('boot'); login(last.id, last.pin, true); }
 </script>
+<style>
+#bnr{margin:4px 0 12px}
+.bnr{position:relative;border-radius:12px;padding:12px 36px 12px 14px;border:1px solid;font-size:14px;line-height:1.4}
+.bnr b{display:block;font-size:15px;margin-bottom:2px}.bnr p{margin:0;white-space:pre-wrap}
+.bnr a{display:inline-block;margin-top:6px;font-weight:700;color:inherit}
+.bnr .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px;line-height:1;color:inherit;opacity:.6;cursor:pointer;padding:2px 4px}
+.bnr.info{background:#eff8ff;border-color:#b2ddff;color:#175cd3}.bnr.warn{background:#fffaeb;border-color:#fedf89;color:#b54708}
+.bnr.ok{background:#ecfdf3;border-color:#abefc6;color:#067647}.bnr.alert{background:#fef3f2;border-color:#fecdca;color:#b42318}
+</style>
+<script>
+(function () {   // home-screen banner from the back office
+  var GASB = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", menu = document.getElementById('menu'), last = 0, box = document.createElement('div');
+  if (!menu) return;
+  box.id = 'bnr'; menu.insertBefore(box, menu.firstChild);
+  function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
+  function draw(b) {
+    box.textContent = '';
+    var off = ''; try { off = localStorage.getItem('bnr_off') || ''; } catch (e) {}
+    if (!b || (b.v && off === b.v)) return;
+    var d = mk('div', 'bnr ' + (b.style || 'info'));
+    if (b.title) d.appendChild(mk('b', '', b.title));
+    if (b.text) d.appendChild(mk('p', '', b.text));
+    if (b.link && /^https:\/\//.test(b.link)) { var a = mk('a', '', (b.linkText || 'Open') + ' \u203a'); a.href = b.link; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); }
+    var x = mk('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    x.onclick = function () { try { localStorage.setItem('bnr_off', b.v || '1'); } catch (e) {} box.textContent = ''; };
+    d.appendChild(x); box.appendChild(d);
+  }
+  function load() {
+    if (menu.classList.contains('hide') || Date.now() - last < 60000) return;
+    last = Date.now();
+    fetch(GASB, { method: 'POST', body: JSON.stringify({ action: 'banner' }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) draw(j.banner); }).catch(function () {});
+  }
+  new MutationObserver(load).observe(menu, { attributes: true, attributeFilter: ['class'] });
+  load();
+})();
+</script>
 </body>
 </html>
