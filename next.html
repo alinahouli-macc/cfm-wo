@@ -198,7 +198,7 @@
     </div>
   </div>
   <div id="my" class="hide">
-    <p class="sub"><b>My requests</b><button type="button" class="back" id="myback">Home</button></p><div id="mytabs"><button type="button" data-t="close">Closed WOs</button><button type="button" data-t="log">Log updates</button><button type="button" data-t="mat">Materials</button></div>
+    <p class="sub"><b>My requests</b><button type="button" class="back" id="myback">Home</button></p><div id="mytabs"><button type="button" data-t="close">Closed WOs</button><button type="button" data-t="log">Log updates</button><button type="button" data-t="mat">Materials</button><button type="button" data-t="aca">ACA</button></div>
     <div id="mylist"></div>
     <div class="msg" id="mymsg"></div>
   </div>
@@ -1055,6 +1055,10 @@ function myDraw(rid) {
   if (MYT === 'close') {
     L = MYD.closes || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No closed WOs from you yet.</div>'; return; }
     L.forEach(function (q, n) { h += '<tr data-rid="c' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + (q.type ? ' · ' + apEsc(q.type) : '') + '</span></td><td>' + (q.unit ? apEsc(q.unit) : '') + (q.note ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(q.status) + '</td></tr>'; });
+  } else if (MYT === 'aca') {   // ACA forms I submitted or inspected (user, 2026-12-05)
+    L = MYD.acas || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No ACA forms from you yet.</div>'; return; }
+    h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Asset</th><th>Status</th></tr>';
+    L.forEach(function (q, n) { var k = String(q.status || '').toUpperCase(); h += '<tr data-rid="a' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.form) + '</span></td><td>' + apEsc(q.asset) + (q.bldg ? '<br><span class="apd">' + apEsc(q.bldg) + '</span>' : '') + (q.result ? '<br><span class="apd">Result ' + apEsc(q.result) + (q.total ? ' (' + apEsc(q.total) + ')' : '') + '</span>' : '') + (q.note && k !== 'CLOSED' ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(k === 'NEW' ? '' : q.status) + '</td></tr>'; });
   } else if (MYT === 'log') {
     L = MYD.logs || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No log updates from you yet.</div>'; return; }
     L.forEach(function (q, n) { h += '<tr data-rid="l' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' + apEsc(q.text) + (q.note ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(q.status === 'DONE' ? 'Added' : q.status).replace('st-wait">Added', 'st-ok">Added to Maximo') + '</td></tr>'; });
