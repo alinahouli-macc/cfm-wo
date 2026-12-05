@@ -1048,7 +1048,11 @@ function stTag(x) { var k = String(x || '').toUpperCase(), v = MYST[k] || [x || 
 // My requests (user, 2026-12-03): tabs Closed WOs / Log updates / Materials. rid (from a notification) opens Materials.
 var MYD = null, MYT = 'close', MYFROM = 'menu';
 function myStat(x) { var k = String(x || '').toUpperCase(), v = (k === 'CLOSED' || k === 'DONE') ? ['Closed', 'st-ok'] : k === 'CANCEL' ? ['Cancelled', 'st-bad'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'TEST' ? ['Test', 'st-wait'] : !k ? ['Waiting', 'st-wait'] : [x, 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
-function myTabs() { document.querySelectorAll('#mytabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === MYT); }); }
+function myTabs() {
+  // ACA tab only for users with ACA access - same rule as the Home "ACA form" tile (ACA Forms > Users), user 2026-12-05
+  var acaOk = !$('mAca').classList.contains('hide'), ab = document.querySelector('#mytabs button[data-t="aca"]');
+  if (ab) ab.classList.toggle('hide', !acaOk); if (!acaOk && MYT === 'aca') MYT = 'close';
+  document.querySelectorAll('#mytabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === MYT); }); }
 function myDraw(rid) {
   myTabs(); $('mymsg').className = 'msg'; if (!MYD) return;
   var L, h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Items</th><th>Status</th></tr>';
