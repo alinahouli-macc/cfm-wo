@@ -285,7 +285,45 @@
   </form>
 </main>
 <script>
-var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";   // n8n webhook (CORS)
+var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
+var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres"], GAS_ASSETS = true;   // TEST: no-n8n server
+(function () {
+  var f = window.fetch.bind(window);
+  window.fetch = function (u, o) {
+    try {
+      if (u === API && o && typeof o.body === 'string') {
+        var a = JSON.parse(o.body).action || 'login';
+        if (GAS_ACTIONS.indexOf(a) >= 0) return f(GAS, { method: 'POST', body: o.body, headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      }
+      // ACA tile check (stage 5): the ACA webhook 'can' -> Apps Script api 'aca'
+      if (u === ACAAPI && o && typeof o.body === 'string') {
+        var cb = JSON.parse(o.body); cb.api = 'aca';
+        return f(GAS, { method: 'POST', body: JSON.stringify(cb), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      }
+      // CFM asset search (stage 3): the n8n "-assets" webhook -> Apps Script action 'assets'
+      if (GAS_ASSETS && u === API + '-assets' && o && typeof o.body === 'string') {
+        var ab = JSON.parse(o.body); ab.action = 'assets';
+        return f(GAS, { method: 'POST', body: JSON.stringify(ab), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+      }
+      // photo/video upload (FormData) -> JSON with the file as base64
+      if (u === API && o && typeof FormData !== 'undefined' && o.body instanceof FormData && GAS_ACTIONS.indexOf(o.body.get('action')) >= 0) {
+        var fd = o.body, file = fd.get('file'), j = {};
+        fd.forEach(function (v, k) { if (k !== 'file') j[k] = v; });
+        return new Promise(function (ok, no) {
+          var rd = new FileReader();
+          rd.onload = function () { j.file = { name: file.name, type: file.type, data: String(rd.result).split(',')[1] || '' }; ok(); };
+          rd.onerror = no; rd.readAsDataURL(file);
+        }).then(function () { return f(GAS, { method: 'POST', body: JSON.stringify(j), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); });
+      }
+    } catch (e) {}
+    return f(u, o);
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('div'); b.textContent = 'TEST: new server';
+    b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#b54708;color:#fff;font:600 11px system-ui;padding:3px 8px;border-radius:99px;opacity:.85;pointer-events:none';
+    document.body.appendChild(b);
+  });
+})();   // n8n webhook (CORS)
 var $ = function (id) { return document.getElementById(id); };
 var KEY = 'cfm-wo-login';
 var S = null;          // session: { id, pin, name, team: [{id,name}] }
@@ -771,7 +809,7 @@ function acaCan() {
     .then(function (r) { return r.json(); }).then(function (r) { if (S && S.id === me) { $('mAca').classList.toggle('hide', !(r && r.aca)); try { localStorage.setItem('acaTile:' + me, r && r.aca ? '1' : '0'); } catch (e) {} } }).catch(function () {});
 }
 function acaClose() { $('acaBox').classList.add('hide'); $('acaFrame').src = 'about:blank'; document.body.style.overflow = ''; }
-$('mAca').onclick = function () { $('acaFrame').src = 'aca.html?t=' + Date.now(); $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
+$('mAca').onclick = function () { $('acaFrame').src = 'next-aca.html?t=' + Date.now(); $('acaBox').classList.remove('hide'); document.body.style.overflow = 'hidden'; }; $('nMy').onclick = function () { myLoad(); }; $('nAcct').onclick = function () { only('acct'); };
 ['luwo', 'lutext'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 $('lu').onsubmit = function (e) {
   e.preventDefault();
