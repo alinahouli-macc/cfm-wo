@@ -424,7 +424,8 @@ function refreshPick(){
     return [x, x + ' - ' + D(mine[0][3]) + ' - ' + xl[0] + (xl.length > 1 ? ' +' + (xl.length - 1) : '')]; }), a);
   setOpts($('loc'), 'Tap to search / select location (' + ls.length + ')', ls.map(x => [x, x]), l);
   setOpts($('woSel'), 'Tap to search / select work order (' + rw.length + ')',
-    rw.map(r => [r[5], r[5] + (closedWhy(r[5]) ? ' - ALREADY CLOSED' : ' (' + r[6] + ')') + ' - ' + r[2] + ' ' + D(r[3])]), w);
+    rw.map(r => [r[5], (isTbd(r[5]) ? 'WO TBD (not yet generated)' + (closedWhy(r[5]) ? ' - ALREADY SUBMITTED' : '')
+      : r[5] + (closedWhy(r[5]) ? ' - ALREADY CLOSED' : ' (' + r[6] + ')')) + ' - ' + r[2] + ' ' + D(r[3])]), w);
   const row = rs.find(r => fits(r)) || null;
   $('assetNum').value = a; $('assetDesc').value = a && row ? D(row[3]) : ''; $('bldg').value = l;
   $('wonum').value = w; woCheck();
@@ -433,15 +434,21 @@ function refreshPick(){
   if (!$(id).value) ['asset', 'loc', 'woSel'].forEach(x => $(x).value = '');   // "Clear selection"
   refreshPick(); });
 $('wonum').oninput = () => woCheck();
+// WO not generated yet (2026-12-06): the server lists the asset as 'TBD-<asset>-L<level>'; the form is stored and goes to
+// Maximo once the WO is added to the master list.
+function isTbd(wo){ return /^TBD-/.test(wo || ''); }
+function woOk(wo){ return /^\d{6,12}$/.test(wo) || (isTbd(wo) && AS.rows.some(r => r[5] === wo)); }
 function closedWhy(wo){
   if (!wo) return '';
+  if (isTbd(wo)) return submitted[wo] ? 'An ACA form for this asset was already submitted (' + submitted[wo] + ') and is waiting for its work order.' : '';
   if (submitted[wo]) return 'Work order ' + wo + ' was already submitted with the ACA form (' + submitted[wo] + '). Please choose another work order.';
   const r = AS.rows.find(x => x[5] === wo && x[7]);
   return r ? 'Work order ' + wo + ' is already closed (status ' + r[6] + ' in the master list). Please choose another work order.' : '';
 }
 // the questions show only once a form and an open work order are chosen
-function woCheck(){ const wo = $('wonum').value.trim(), t = closedWhy(wo); msg($('woMsg'), t);
-  $('restBox').classList.toggle('hide', !!t || !form || !/^\d{6,12}$/.test(wo)); return t; }
+function woCheck(){ const wo = $('wonum').value.trim(), t = closedWhy(wo);
+  msg($('woMsg'), t || (isTbd(wo) ? 'Work order not generated yet. The form will be saved and sent to Maximo once the work order is added to the list.' : ''), !t && isTbd(wo));
+  $('restBox').classList.toggle('hide', !!t || !form || !woOk(wo)); return t; }
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function calc(){
   const done = scores.every(v => v > 0);
@@ -526,7 +533,7 @@ $('sbtn').onclick = async () => {
   const v = id => $(id).value.trim();
   const err = t => { msg($('smsg'), t); $('smsg').scrollIntoView({ block:'center' }); };
   if (!form) return err('Select the service, asset category and level.');
-  if (!/^\d{6,12}$/.test(v('wonum'))) return err(manual ? 'Enter the work order number.' : 'Select the location, asset and work order.');
+  if (!woOk(v('wonum'))) return err(manual ? 'Enter the work order number.' : 'Select the location, asset and work order.');
   const cw = woCheck(); if (cw) return err(cw);
   if (!v('assetNum') && !v('assetTag')) return err('Enter the Asset Number or Asset Tag.');
   if (!v('date')) return err('Enter the date.');
