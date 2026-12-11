@@ -118,12 +118,25 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 .ver{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 4px;opacity:.85}
 .logos{display:flex;justify-content:space-between;align-items:center;margin:0 -14px;padding:10px 18px 8px;background:#fff;border-bottom:1px solid #e4e7ec}
 .logos img{display:block;width:auto}.logos .lm{height:38px}.logos .lk{height:44px}
-.topm{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
-.topm .th{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:13px;color:var(--muted)}.topm .th b{color:#101828;font-size:14px}
-.topm .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topm .tc{background:#f3faf6;border-radius:10px;padding:9px 10px;min-width:0}
-.topm .tc.p{background:#fff4e5}.topm .tl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0b6e4f;margin:0 0 4px}.topm .tc.p .tl{color:#b54708}
-.topm .t1{font-weight:700;font-size:15px;line-height:1.25;color:#101828;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.topm .tn{font-size:12px;color:var(--muted);margin:1px 0 5px}
-.topm .t2{font-size:12px;color:#475467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topm{border-radius:18px;overflow:hidden;margin:0 0 14px;background:#fff;box-shadow:0 4px 14px rgba(11,110,79,.12),0 1px 2px rgba(16,24,40,.06)}
+.topm .th{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;background:linear-gradient(120deg,#0b6e4f 0%,#12896a 55%,#1aa37f 100%);overflow:hidden}
+.topm .th:after{content:"";position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08)}
+.topm .th .tro{font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.topm .th b{display:block;font-size:16px;letter-spacing:.01em}.topm .th small{display:block;font-size:12px;opacity:.85}
+.topm .th .tot{margin-left:auto;position:relative;z-index:1;text-align:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px 10px}
+.topm .th .tot b{font-size:18px;line-height:1.1}.topm .th .tot small{font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.topm .tg{display:grid;grid-template-columns:1fr 1fr;gap:0}.topm .tc{padding:12px 12px 12px;min-width:0}.topm .tc+.tc{border-left:1px dashed #e4e7ec}
+.topm .tl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#667085;margin:0 0 8px}
+.topm .hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 10px}
+.topm .av{position:relative;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;margin:2px 0 6px;box-shadow:0 0 0 3px #fff,0 0 0 5px #f5c542}
+.topm .av.s{background:linear-gradient(140deg,#e7f6ee,#bfe8d4)}.topm .av.p{background:linear-gradient(140deg,#f79009,#dc6803);font-size:19px;letter-spacing:.02em}
+.topm .av .md{position:absolute;right:-6px;bottom:-4px;font-size:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.topm .t1{font-weight:800;font-size:14px;line-height:1.2;color:#101828;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.topm .tn{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:#0b6e4f;background:#e7f6ee;border-radius:999px;padding:2px 9px}.topm .tc.p .tn{color:#b54708;background:#fff4e5}
+.topm .rk{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:2px 6px;font-size:12px;color:#344054;margin-top:6px}
+.topm .rk span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topm .rk b{font-size:11.5px;color:#475467}
+.topm .rk i{grid-column:2/4;display:block;height:5px;border-radius:9px;background:#eef0f2;overflow:hidden}.topm .rk i u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#12896a,#4cc79d)}
+.topm .tc.p .rk i u{background:linear-gradient(90deg,#f79009,#fdb022)}
 .phrow{display:flex;gap:8px}.phrow .addph{flex:1;margin:0}
 .wwarn{margin-top:6px;padding:8px 10px;border-radius:8px;font-size:13px}.wwarn.w-bad{background:#fdecec;color:#b42318}.wwarn.w-wait{background:#fffaeb;color:#b54708}.wwarn.w-ok{background:#ecfdf3;color:#067647}
 #dur{margin:-4px 0 12px;font-size:13px}#dur.long{color:#b42318;font-weight:600}
@@ -212,7 +225,7 @@ tr.wor{cursor:pointer}
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:47</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:50</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -222,7 +235,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:47</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:50</p>
     </div>
   </div>
 
@@ -757,15 +770,20 @@ function bad(id, on) { $('f-' + id).classList.toggle('bad', !!on); return !on; }
 
 // ---- Home card: this month's top service and top employee (user 2026-12-11), WOs sent from the app
 function tcase(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/(^|[ \-'])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+var SVCICO = { hvac: '❄️', electrical: '⚡', hydraulicsplumbing: '💧', civil: '🧱', kle: '🍳', lowcurrent: '📡', firealarm: '🔥', audiovisuals: '🎛️', elevators: '🛗', kaustpaidservicesmaintenance: '🛠️' };
+function svcIco(n) { return SVCICO[String(n || '').toLowerCase().replace(/[^a-z]/g, '')] || '🛠️'; }
+function initials(n) { var w = tcase(n).split(' ').filter(Boolean); return ((w[0] || '?')[0] + (w.length > 1 ? w[1][0] : '')).toUpperCase(); }
 function topDraw(r) {
   var b = $('topm'); if (!r || !r.ok || !r.total) { b.classList.add('hide'); return; }
-  var one = function (L, cls, label, short) {
+  var col = function (L, cls, label, isP) {
     var f = L[0]; if (!f) return '';
-    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="t1">' + apEsc(short ? tcase(f.name) : f.name) + '</div><div class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</div>' +
-      L.slice(1).map(function (x, i) { return '<div class="t2">' + (i + 2) + '. ' + apEsc(short ? tcase(x.name) : x.name) + ' · ' + x.n + '</div>'; }).join('') + '</div>';
+    var nm = function (x) { return apEsc(isP ? tcase(x.name) : x.name); };
+    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="hero"><div class="av ' + (isP ? 'p' : 's') + '">' + (isP ? apEsc(initials(f.name)) : svcIco(f.name)) + '<span class="md">🥇</span></div>' +
+      '<div class="t1">' + nm(f) + '</div><span class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</span></div>' +
+      L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
   };
-  b.innerHTML = '<div class="th"><b>This month</b><span>' + apEsc(r.month) + ' · ' + r.total + ' WOs sent</span></div><div class="tg">' +
-    one(r.services || [], '', '🏆 Top service', false) + one(r.people || [], 'p', '⭐ Top employee', true) + '</div>';
+  b.innerHTML = '<div class="th"><span class="tro">🏆</span><span><b>' + apEsc(String(r.month || '').split(' ')[0]) + ' champions</b><small>Most WOs sent from the app</small></span><span class="tot"><b>' + r.total + '</b><small>WOs</small></span></div><div class="tg">' +
+    col(r.services || [], '', 'Top service', false) + col(r.people || [], 'p', 'Top employee', true) + '</div>';
   b.classList.remove('hide');
 }
 var TOPT = 0;
