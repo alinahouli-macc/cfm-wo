@@ -205,6 +205,7 @@ const API = "https://mslproject.app.n8n.cloud/webhook/eb674f6d-8047-4216-ba2c-47
     return f(u, o);
   };
   document.addEventListener('DOMContentLoaded', function () {
+    if (!/beta.html$/.test(location.pathname)) return;   // corner badge only on the test page (user 2026-12-11: remove "New server")
     var b = document.createElement('div'); b.textContent = 'New server';
     b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#0b6e4f;color:#fff;font:600 11px system-ui;padding:3px 8px;border-radius:99px;opacity:.85;pointer-events:none';
     document.body.appendChild(b);

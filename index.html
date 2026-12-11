@@ -226,7 +226,7 @@ tr.wor{cursor:pointer}
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-11 14:58</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-11 15:06</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -236,7 +236,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-11 14:58</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-11 15:06</p>
     </div>
   </div>
 
@@ -372,6 +372,7 @@ var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgU
     return f(u, o);
   };
   document.addEventListener('DOMContentLoaded', function () {
+    if (!/beta.html$/.test(location.pathname)) return;   // corner badge only on the test page (user 2026-12-11: remove "New server")
     var b = document.createElement('div'); b.textContent = 'New server';
     b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#0b6e4f;color:#fff;font:600 11px system-ui;padding:3px 8px;border-radius:99px;opacity:.85;pointer-events:none';
     document.body.appendChild(b);
