@@ -24,7 +24,7 @@
   .f { margin-bottom:14px; }
   label.l { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
   .opt { font-weight:400; color:var(--muted); }
-  input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], textarea, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], input[type=datetime-local], textarea, select { width:100%; min-width:0; max-width:100%; box-sizing:border-box; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
   textarea { min-height:96px; resize:vertical; }
   .row { display:flex; gap:10px; } .row > .f { flex:1; min-width:0; }
   .seg { display:flex; gap:8px; } .seg label { flex:1; text-align:center; padding:10px; border:1px solid var(--line); border-radius:8px; cursor:pointer; font-weight:600; }
@@ -114,6 +114,7 @@
 .calls a.em{background:#d92d20}.calls a.wc{background:#1d5fa8}
 .calls .ci{flex:0 0 36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
 .calls .ci svg{width:20px;height:20px}.calls b{display:block;font-size:15px;line-height:1.15}.calls span.cn{font-size:12px;opacity:.9}
+input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
 .logos{display:flex;justify-content:space-between;align-items:center;margin:0 -14px;padding:10px 18px 8px;background:#fff;border-bottom:1px solid #e4e7ec}
 .logos img{display:block;width:auto}.logos .lm{height:38px}.logos .lk{height:44px}
 .topm{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
@@ -307,7 +308,7 @@ tr.wor{cursor:pointer}
         <div class="pick" id="abwrap"><input type="text" class="q" id="abq" placeholder="Type building / unit number, e.g. H4308" autocomplete="off"><div class="list closed" id="ablist"></div></div>
         <div class="hide" id="aawrap" style="margin-top:10px"><label class="l" for="asg">Service group</label><select id="asg"></select><input type="text" class="q" id="aaq" placeholder="Search asset # or description" autocomplete="off" style="margin-top:8px"><div class="pick"><div class="list" id="alist" style="border-top:1px solid var(--line);border-radius:8px;margin-top:8px;max-height:320px"></div></div></div>
       </div></div>
-    <div class="hide" id="f-down"><div class="f"><label class="l" for="adown">Asset Down? <span class="opt">(was the asset out of service?)</span></label><select id="adown"><option value="">Choose...</option><option value="No">No</option><option value="Yes">Yes</option></select><div class="err">Please choose Yes or No.</div></div><div class="hide row" id="f-downt"><div class="f"><label class="l" for="dfrom">Down from</label><input type="datetime-local" id="dfrom"></div><div class="f"><label class="l" for="dto">Down to</label><input type="datetime-local" id="dto"></div></div></div>
+    <div class="hide" id="f-down"><div class="f"><label class="l" for="adown">Asset Down? <span class="opt">(was the asset out of service?)</span></label><select id="adown"><option value="">Choose...</option><option value="No">No</option><option value="Yes">Yes</option></select><div class="err">Please choose Yes or No.</div></div><div class="hide" id="f-downt"><div class="f"><label class="l" for="dfrom">Down from</label><input type="datetime-local" id="dfrom"></div><div class="f"><label class="l" for="dto">Down to</label><input type="datetime-local" id="dto"></div></div></div>
     <div class="hide" id="f-ref"><div class="f"><label class="l" for="rtype">Refrigerant Type <span class="opt">(optional, HVAC only)</span></label><select id="rtype"><option value="">None</option><option value="R-134">R-134</option><option value="R-141b">R-141b</option><option value="R-22">R-22</option><option value="R-404A">R-404A</option><option value="R-407C">R-407C</option><option value="R-410A">R-410A</option><option value="R-600">R-600</option></select></div><div class="row"><div class="f"><label class="l" for="rchg">Refrigerant Charged (kg)</label><input type="number" id="rchg" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div><div class="f"><label class="l" for="rrec">Refrigerant Recovered (kg)</label><input type="number" id="rrec" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div></div></div>
     <div class="f hide" id="f-boq"><label class="l">NHC BOQ items</label><div id="boq"></div><button type="button" class="add" id="boqAdd">+ Add BOQ line</button><div class="err" id="boqErr">Add at least one BOQ line, and complete every line (item and QTY above 0).</div></div>
     <div class="f" id="f-att"><label class="l" for="att">Photos / videos <span class="opt">(optional, up to 5 files, 10 MB each)</span></label>
