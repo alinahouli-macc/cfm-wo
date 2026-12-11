@@ -116,6 +116,8 @@
 .calls .ci svg{width:20px;height:20px}.calls b{display:block;font-size:15px;line-height:1.15}.calls span.cn{font-size:12px;opacity:.9}
 input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
 .ver{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 4px;opacity:.85}
+/* long item descriptions with no spaces ("240V,50/60Hz,Color:2700K,...") broke out of the cards - user 2026-12-11 */
+#teamlist td,#aplist td,#mylist td,.apc,.boq,.apd,.note{overflow-wrap:anywhere;word-break:break-word}
 .logos{display:flex;justify-content:space-between;align-items:center;margin:0 -14px;padding:10px 18px 8px;background:#fff;border-bottom:1px solid #e4e7ec}
 .logos img{display:block;width:auto}.logos .lm{height:38px}.logos .lk{height:44px}
 .topm{border-radius:18px;overflow:hidden;margin:0 0 14px;background:#fff;box-shadow:0 4px 14px rgba(11,110,79,.12),0 1px 2px rgba(16,24,40,.06)}
@@ -226,7 +228,7 @@ tr.wor{cursor:pointer}
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-11 15:48</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-11 15:51</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -236,7 +238,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-11 15:48</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-11 15:51</p>
     </div>
   </div>
 
