@@ -127,6 +127,7 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 .topm .th .tot b{font-size:18px;line-height:1.1}.topm .th .tot small{font-size:10px;text-transform:uppercase;letter-spacing:.06em}
 .topm .tg{display:grid;grid-template-columns:1fr 1fr;gap:0}.topm .tc{padding:12px 12px 12px;min-width:0}.topm .tc+.tc{border-left:1px dashed #e4e7ec}
 .topm .tl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#667085;margin:0 0 8px}
+.topm .g1{font-size:26px;line-height:1;margin:0 0 4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.15))}
 .topm .hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 10px}
 .topm .av{position:relative;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;margin:2px 0 6px;box-shadow:0 0 0 3px #fff,0 0 0 5px #f5c542}
 .topm .av.s{background:linear-gradient(140deg,#e7f6ee,#bfe8d4)}.topm .av.p{background:linear-gradient(140deg,#f79009,#dc6803);font-size:19px;letter-spacing:.02em}
@@ -225,7 +226,7 @@ tr.wor{cursor:pointer}
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:50</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:52</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -235,7 +236,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:50</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-11 14:52</p>
     </div>
   </div>
 
@@ -778,7 +779,7 @@ function topDraw(r) {
   var col = function (L, cls, label, isP) {
     var f = L[0]; if (!f) return '';
     var nm = function (x) { return apEsc(isP ? tcase(x.name) : x.name); };
-    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="hero"><div class="av ' + (isP ? 'p' : 's') + '">' + (isP ? apEsc(initials(f.name)) : svcIco(f.name)) + '<span class="md">🥇</span></div>' +
+    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">🥇</div>' +
       '<div class="t1">' + nm(f) + '</div><span class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</span></div>' +
       L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
   };
