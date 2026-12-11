@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Work Order Close</title>
+<title>MACC FieldLink</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b6e4f">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CFM WO">
+<meta name="apple-mobile-web-app-title" content="FieldLink">
 <style>
   :root { --bg:#f4f5f7; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#d0d5dd; --brand:#0b6e4f; --brand-ink:#fff; --err:#b42318; --errbg:#fef3f2; --ok:#067647; --okbg:#ecfdf3; --chip:#e7f4ee; }
   * { box-sizing: border-box; }
@@ -24,7 +24,7 @@
   .f { margin-bottom:14px; }
   label.l { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
   .opt { font-weight:400; color:var(--muted); }
-  input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], textarea, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], input[type=datetime-local], textarea, select { width:100%; min-width:0; max-width:100%; box-sizing:border-box; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
   textarea { min-height:96px; resize:vertical; }
   .row { display:flex; gap:10px; } .row > .f { flex:1; min-width:0; }
   .seg { display:flex; gap:8px; } .seg label { flex:1; text-align:center; padding:10px; border:1px solid var(--line); border-radius:8px; cursor:pointer; font-weight:600; }
@@ -103,7 +103,55 @@
 #mNotif:disabled{background:none!important;color:var(--muted);font-size:13px;font-weight:400;padding:6px;box-shadow:none}
 .sec{font-size:12px;font-weight:700;color:#0b6e4f;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;padding-top:14px;border-top:1px solid #eef0f3}
 .sec.first{margin-top:4px;padding-top:0;border-top:0}
-#att{position:absolute;width:1px;height:1px;opacity:0}
+#att,#attCam{position:absolute;width:1px;height:1px;opacity:0}
+.hrow{display:flex;align-items:center;gap:10px}.hrow .hello{flex:1;min-width:0}
+.qcall{display:flex;gap:8px;flex:0 0 auto}
+.qcall a{width:42px;height:42px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-decoration:none;box-shadow:0 1px 3px rgba(16,24,40,.2)}
+.qcall a.wc{background:#0e5e5a}.qcall a.em{background:#e11d1d;box-shadow:0 0 0 3px rgba(225,29,29,.18),0 1px 3px rgba(16,24,40,.25)}
+.qcall svg{width:16px;height:16px;margin-top:1px}.qcall i{font-style:normal;font-weight:800;font-size:10px;line-height:1;margin-top:1px;letter-spacing:.02em}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.calls a{display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:14px;padding:11px 12px;color:#fff;box-shadow:0 1px 3px rgba(16,24,40,.15)}
+.calls a.em{background:#d92d20}.calls a.wc{background:#1d5fa8}
+.calls .ci{flex:0 0 36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.calls .ci svg{width:20px;height:20px}.calls b{display:block;font-size:15px;line-height:1.15}.calls span.cn{font-size:12px;opacity:.9}
+input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+.ver{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 4px;opacity:.85}
+.logos{display:flex;justify-content:space-between;align-items:center;margin:0 -14px;padding:10px 18px 8px;background:#fff;border-bottom:1px solid #e4e7ec}
+.logos img{display:block;width:auto}.logos .lm{height:38px}.logos .lk{height:44px}
+.topm{border-radius:18px;overflow:hidden;margin:0 0 14px;background:#fff;box-shadow:0 4px 14px rgba(11,110,79,.12),0 1px 2px rgba(16,24,40,.06)}
+.topm .th{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;background:linear-gradient(120deg,#0b6e4f 0%,#12896a 55%,#1aa37f 100%);overflow:hidden}
+.topm .th:after{content:"";position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08)}
+.topm .th .tro{font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
+.topm .th b{display:block;font-size:16px;letter-spacing:.01em}.topm .th small{display:block;font-size:12px;opacity:.85}
+.topm .th .tot{margin-left:auto;position:relative;z-index:1;text-align:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px 10px}
+.topm .th .tot b{font-size:18px;line-height:1.1}.topm .th .tot small{font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.topm .tg{display:grid;grid-template-columns:1fr 1fr;gap:0}.topm .tc{padding:12px 12px 12px;min-width:0}.topm .tc+.tc{border-left:1px dashed #e4e7ec}
+.topm .tl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#667085;margin:0 0 8px}
+.topm .g1{font-size:26px;line-height:1;margin:0 0 4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.15))}
+.topm .hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 10px}
+.topm .av{position:relative;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;margin:2px 0 6px;box-shadow:0 0 0 3px #fff,0 0 0 5px #f5c542}
+.topm .av.s{background:linear-gradient(140deg,#e7f6ee,#bfe8d4)}.topm .av.p{background:linear-gradient(140deg,#f79009,#dc6803);font-size:19px;letter-spacing:.02em}
+.topm .av .md{position:absolute;right:-6px;bottom:-4px;font-size:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.topm .t1{font-weight:800;font-size:14px;line-height:1.2;color:#101828;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.topm .tn{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:#0b6e4f;background:#e7f6ee;border-radius:999px;padding:2px 9px}.topm .tc.p .tn{color:#b54708;background:#fff4e5}
+.topm .rk{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:2px 6px;font-size:12px;color:#344054;margin-top:6px}
+.topm .rk span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topm .rk b{font-size:11.5px;color:#475467}
+.topm .rk i{grid-column:2/4;display:block;height:5px;border-radius:9px;background:#eef0f2;overflow:hidden}.topm .rk i u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#12896a,#4cc79d)}
+.topm .tc.p .rk i u{background:linear-gradient(90deg,#f79009,#fdb022)}
+.phrow{display:flex;gap:8px}.phrow .addph{flex:1;margin:0}
+.wwarn{margin-top:6px;padding:8px 10px;border-radius:8px;font-size:13px}.wwarn.w-bad{background:#fdecec;color:#b42318}.wwarn.w-wait{background:#fffaeb;color:#b54708}.wwarn.w-ok{background:#ecfdf3;color:#067647}
+#dur{margin:-4px 0 12px;font-size:13px}#dur.long{color:#b42318;font-weight:600}
+#sumbox{position:fixed;inset:0;z-index:9000;background:rgba(16,24,40,.55);display:flex;align-items:flex-end;justify-content:center}
+#sumbox .sb{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 22px;box-shadow:0 -4px 24px rgba(0,0,0,.2)}
+#sumbox table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px}#sumbox td{padding:6px 4px;border-bottom:1px solid #eef0f2;vertical-align:top}#sumbox td:first-child{color:#667085;width:34%;white-space:nowrap}
+#sumbox .sbb{display:flex;gap:10px}#sumbox .sbb button{flex:1;margin:0}
+.draftn{background:#e8f1fb;color:#1d5fa8;border-radius:8px;padding:8px 10px;font-size:13px;margin:0 0 12px}.draftn button{background:none;border:0;color:#1d5fa8;text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 6px}
+.rtf{display:inline-block;background:#b54708;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.boq.isrtf{border-color:#f79009!important;background:#fffaeb!important}
+.rtfn{color:#b54708;font-size:12px;font-weight:600;margin-top:4px}
+.myf{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.myf button{border:1px solid #d0d5dd;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.myf button.on{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+#mylist .tbl tr.wod{display:block;margin:-14px 0 12px;border:1px solid #e4e7ec;border-top:0;border-radius:0 0 12px 12px;overflow:hidden}#mylist .tbl tr.wod td{display:block;grid-row:auto;grid-column:auto;color:#344054;background:#f2f4f7;border-radius:0 0 12px 12px;padding:10px 12px;font-size:13px;line-height:1.5;text-align:left}.wod b{color:#344054}
+tr.wor{cursor:pointer}
 .addph{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #0b6e4f;color:#0b6e4f;background:#f3faf6;border-radius:10px;padding:12px;font-weight:600;cursor:pointer;margin:0}
 .boot #login>*{display:none}
 .boot #login::before{content:"Signing you in…";display:block;text-align:center;padding:48px 0 14px;color:var(--muted);font-weight:600}
@@ -111,7 +159,7 @@
 @keyframes bspin{to{transform:rotate(360deg)}}
 #mylist .tbl tr:first-child{display:none}
 #mylist .tbl,#mylist .tbl tbody{display:block;border:0;background:none}
-#mylist .tbl tr[data-rid]{display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--card);border:1px solid #e4e7ec;border-radius:12px;padding:12px;margin-bottom:10px}
+#mylist .tbl tr[data-rid]{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 10px;background:var(--card);border:1px solid #e4e7ec;border-radius:12px;padding:12px;margin-bottom:10px}
 #mylist .tbl td{display:block;border:0;padding:0}
 #mylist .tbl td:nth-child(1){grid-column:1/3;grid-row:3;color:var(--muted);font-size:12px}
 #mylist .tbl td:nth-child(2){grid-row:1;grid-column:1}
@@ -122,7 +170,8 @@
 </head>
 <body>
 <main>
-  <header class="bar"><div class="bt">CFM &amp; NHC Work Orders</div><div class="bu" id="bwho"></div></header>
+  <div class="logos"><img src="logo-macc.png" alt="MACC" class="lm"><img src="logo-kaust.png" alt="KAUST" class="lk"></div>
+  <header class="bar"><div class="bt" id="appname">MACC FieldLink</div><div class="bu" id="bwho"></div></header>
   <div id="acaBox" class="hide"><iframe id="acaFrame" title="ACA form"></iframe></div>
   <nav id="nav" class="nav hide"><button type="button" id="nHome" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button><button type="button" id="nMy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button><button type="button" id="nAcct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
   <!-- Login -->
@@ -165,8 +214,9 @@
 
   <!-- Start menu (2026-11-29) -->
   <div id="menu" class="hide">
-    <p class="hello" id="mhello">Hello</p>
+    <div class="hrow"><p class="hello" id="mhello">Hello</p><div class="qcall"><a class="wc" href="tel:0128080925" id="cWcc" aria-label="Call WCC 925 (0128080925)" title="WCC 925"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><i>925</i></a><a class="em" href="tel:0128080911" id="cEm" aria-label="Call Emergency 911 (0128080911)" title="Emergency 911"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><i>911</i></a></div></div>
     <p class="hello2" id="mwho"></p>
+    <div class="topm hide" id="topm"></div>
     <div class="tiles">
       <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO<small>Complete a work order</small></button>
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
@@ -176,6 +226,7 @@
     <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-11 14:58</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -185,6 +236,7 @@
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-11 14:58</p>
     </div>
   </div>
 
@@ -198,7 +250,7 @@
     </div>
   </div>
   <div id="my" class="hide">
-    <p class="sub"><b>My requests</b><button type="button" class="back" id="myback">Home</button></p><div id="mytabs"><button type="button" data-t="close">Closed WOs</button><button type="button" data-t="log">Log updates</button><button type="button" data-t="mat">Materials</button><button type="button" data-t="aca">ACA</button></div>
+    <p class="sub"><b>My requests</b><button type="button" class="back" id="myback">Home</button></p><div id="mytabs"><button type="button" data-t="close">My WOs</button><button type="button" data-t="log">Log updates</button><button type="button" data-t="mat">Materials</button><button type="button" data-t="aca">ACA</button></div>
     <div id="mylist"></div>
     <div class="msg" id="mymsg"></div>
   </div>
@@ -249,20 +301,22 @@
 
   <!-- Ticket -->
   <form id="f" class="hide" novalidate>
-    <p class="sub"><b>Closing WO</b><button type="button" class="back" id="fmenu">Home</button><span class="hide"><span id="who"></span><button type="button" id="chg"></button><button type="button" id="out"></button></span></p><p class="sec first">Work order</p>
+    <p class="sub"><b>Closing WO</b><button type="button" class="back" id="fmenu">Home</button><span class="hide"><span id="who"></span><button type="button" id="chg"></button><button type="button" id="out"></button></span></p><div class="draftn hide" id="draftn"></div><p class="sec first">Work order</p>
     <div class="f"><label class="l">Contract</label><div class="seg"><label><input type="radio" name="contract" value="CFM" checked><span>CFM</span></label><label><input type="radio" name="contract" value="NHC"><span>NHC</span></label></div></div>
-    <div class="f" id="f-wo"><label class="l" for="wo">WO number</label><input type="text" id="wo" inputmode="numeric" placeholder="9 digits, e.g. 267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div></div>
+    <div class="f" id="f-wo"><label class="l" for="wo">WO number</label><input type="text" id="wo" inputmode="numeric" placeholder="9 digits, e.g. 267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div><div class="wwarn hide" id="woinfo"></div></div>
     <div class="f"><label class="l" for="unit">Unit / location <span class="opt">(optional)</span></label><input type="text" id="unit" placeholder="e.g. SG-1357" autocomplete="off"></div>
     <div class="f"><label class="l">Work type</label><div class="seg"><label><input type="radio" name="type" value="RM" checked><span>RM</span></label><label id="pmOpt"><input type="radio" name="type" value="PM"><span>PM</span></label></div></div>
-    <div class="f" id="f-log"><label class="l" for="log">Resolved Log Update</label><textarea id="log" placeholder="What was found and what was done"></textarea><div class="err">Please fill in the Resolved Log Update.</div></div>
-    <p class="sec">Team &amp; time</p><div class="f" id="f-svc"><label class="l" for="svc">Service <span class="opt">(optional, narrows the team list)</span></label><select id="svc"><option value="">All services</option></select></div>
+    <div class="f" id="f-svc"><label class="l" for="svc">Service</label><select id="svc"><option value="">Choose…</option></select><div class="err">Please choose the service.</div></div>
+    <div class="f" id="f-log"><label class="l" for="log">Resolved Log Update</label><textarea id="log" placeholder="1. What you found  2. What you did  3. The result now&#10;e.g. Found the kitchen sink valve leaking. Replaced the valve. No more leak, the sink works normally."></textarea><div class="err">Please write at least 20 characters: what you found, what you did and the result.</div></div>
+    <p class="sec">Team &amp; time</p>
     <div class="f" id="f-team"><label class="l">Team members</label><div class="pick" id="team"></div><div class="err">Pick at least one team member.</div></div>
     <div class="f" id="f-date"><label class="l" for="date">Date</label><input type="date" id="date"><div class="err">Date is required and cannot be in the future.</div></div>
     <div class="row">
       <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required.</div></div>
       <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start.</div></div>
     </div>
-    <p class="sec">Asset &amp; photos</p><div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional, RM only)</span></label>
+    <div class="note hide" id="dur"></div>
+    <p class="sec" id="secAsset">Asset &amp; photos</p><div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional)</span></label>
       <div class="seg hide" id="aseg" style="margin-bottom:8px"><label><input type="radio" name="amode" value="num" checked><span>Enter number</span></label><label><input type="radio" name="amode" value="find"><span>Find by building</span></label></div>
       <input type="text" id="asset" placeholder="Leave empty if none" autocomplete="off">
       <div class="note hide" id="ainfo"></div>
@@ -271,20 +325,21 @@
         <div class="pick" id="abwrap"><input type="text" class="q" id="abq" placeholder="Type building / unit number, e.g. H4308" autocomplete="off"><div class="list closed" id="ablist"></div></div>
         <div class="hide" id="aawrap" style="margin-top:10px"><label class="l" for="asg">Service group</label><select id="asg"></select><input type="text" class="q" id="aaq" placeholder="Search asset # or description" autocomplete="off" style="margin-top:8px"><div class="pick"><div class="list" id="alist" style="border-top:1px solid var(--line);border-radius:8px;margin-top:8px;max-height:320px"></div></div></div>
       </div></div>
-    <div class="hide" id="f-down"><div class="f"><label class="l" for="adown">Asset Down? <span class="opt">(was the asset out of service?)</span></label><select id="adown"><option value="">Choose...</option><option value="No">No</option><option value="Yes">Yes</option></select><div class="err">Please choose Yes or No.</div></div><div class="hide row" id="f-downt"><div class="f"><label class="l" for="dfrom">Down from</label><input type="datetime-local" id="dfrom"></div><div class="f"><label class="l" for="dto">Down to</label><input type="datetime-local" id="dto"></div></div></div>
+    <div class="hide" id="f-down"><div class="f"><label class="l" for="adown">Asset Down? <span class="opt">(was the asset out of service?)</span></label><select id="adown"><option value="">Choose...</option><option value="No">No</option><option value="Yes">Yes</option></select><div class="err">Please choose Yes or No.</div></div><div class="hide" id="f-downt"><div class="f"><label class="l" for="dfrom">Down from</label><input type="datetime-local" id="dfrom"></div><div class="f"><label class="l" for="dto">Down to</label><input type="datetime-local" id="dto"></div></div></div>
     <div class="hide" id="f-ref"><div class="f"><label class="l" for="rtype">Refrigerant Type <span class="opt">(optional, HVAC only)</span></label><select id="rtype"><option value="">None</option><option value="R-134">R-134</option><option value="R-141b">R-141b</option><option value="R-22">R-22</option><option value="R-404A">R-404A</option><option value="R-407C">R-407C</option><option value="R-410A">R-410A</option><option value="R-600">R-600</option></select></div><div class="row"><div class="f"><label class="l" for="rchg">Refrigerant Charged (kg)</label><input type="number" id="rchg" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div><div class="f"><label class="l" for="rrec">Refrigerant Recovered (kg)</label><input type="number" id="rrec" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div></div></div>
     <div class="f hide" id="f-boq"><label class="l">NHC BOQ items</label><div id="boq"></div><button type="button" class="add" id="boqAdd">+ Add BOQ line</button><div class="err" id="boqErr">Add at least one BOQ line, and complete every line (item and QTY above 0).</div></div>
     <div class="f" id="f-att"><label class="l" for="att">Photos / videos <span class="opt">(optional, up to 5 files, 10 MB each)</span></label>
-      <input type="file" id="att" accept="image/*,video/*" multiple><label for="att" class="addph">+ Add photos / videos</label>
+      <input type="file" id="attCam" accept="image/*" capture="environment"><input type="file" id="att" accept="image/*,video/*" multiple><div class="phrow"><label for="attCam" class="addph">📷 Take photo</label><label for="att" class="addph">🖼 From gallery</label></div>
       <div class="chips" id="attList" style="margin-top:6px"></div>
       <div class="err" id="attErr">Up to 5 photos or videos, 10 MB each.</div></div>
-    <button class="go" id="go" type="submit">Submit</button>
+    <button class="go" id="go" type="submit">Check &amp; submit</button>
     <div class="msg" id="msg"></div>
   </form>
+  <div id="sumbox" class="hide"><div class="sb"><p class="sub" style="margin:0"><b>Check before sending</b></p><div id="sumwarn"></div><table id="sumtbl"></table><div class="sbb"><button type="button" class="add" id="sumedit">Edit</button><button type="button" class="go" id="sumsend">Send</button></div></div></div>
 </main>
 <script>
 var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
-var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres"], GAS_ASSETS = true;   // TEST: no-n8n server
+var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats"], GAS_ASSETS = true;   // TEST: no-n8n server
 (function () {
   var f = window.fetch.bind(window);
   window.fetch = function (u, o) {
@@ -366,7 +421,7 @@ function picker(root) {
     });
   }
   q.oninput = draw; draw();
-  return { get: function () { return sel.slice(); }, clear: function () { sel = []; q.value = ''; draw(); }, redraw: draw };
+  return { get: function () { return sel.slice(); }, clear: function () { sel = []; q.value = ''; draw(); }, redraw: draw, set: function (ids) { sel = (ids || []).filter(function (i) { return TEAM.some(function (p) { return p.id === i; }); }); draw(); } };
 }
 var team = null;
 
@@ -418,7 +473,7 @@ function enter(r, id, pin) {
   TEAM = r.team || [];
   store(S);
   $('who').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
-  only('menu'); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')'; acaCan();
+  only('menu'); topLoad(); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')'; acaCan();
   $('mApp').classList.toggle('hide', !r.approver);
   pushInit(true);
   if (r.approver) apLoad(false);
@@ -429,13 +484,21 @@ function enter(r, id, pin) {
   TEAM.forEach(function (p) { (p.svc || []).forEach(function (x) { if (svcs.indexOf(x) < 0) svcs.push(x); }); });
   svcs.sort();
   var keep = $('svc').value;
-  $('svc').innerHTML = '<option value="">All services</option>';
+  $('svc').innerHTML = '<option value="">Choose…</option>';
   svcs.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; $('svc').appendChild(o); });
-  $('svc').value = svcs.indexOf(keep) >= 0 ? keep : '';
+  var lastS = ''; try { lastS = localStorage.getItem('wo-svc-' + S.id) || ''; } catch (e) {}
+  $('svc').value = svcs.indexOf(keep) >= 0 ? keep : svcs.indexOf(lastS) >= 0 ? lastS : '';
   $('f-svc').classList.toggle('hide', !svcs.length);
   team = picker($('team'));
 }
-$('svc').onchange = function () { if (team) team.redraw(); refShow(); };
+$('svc').onchange = function () {
+  if (team) team.redraw(); refShow(); $('f-svc').classList.remove('bad');
+  try { if ($('svc').value) localStorage.setItem('wo-svc-' + S.id, $('svc').value); } catch (e) {}
+  // service <-> asset (user 2026-12-11): a new service clears an asset of another service group
+  if (AMIS && $('asset').value.trim()) { var g = aSgFor($('svc').value); if (g && AMIS.g && AMIS.g !== g) { $('asset').value = ''; AMIS = null; $('ainfo').className = 'note hide'; downShow(); } }
+  if (ACUR && ABLD[ACUR]) aDrawA(true);
+  draftSave();
+};
 // HVAC refrigerant block: shown when Service is HVAC or a picked team member is HVAC.
 function refShow() {
   var on = $('svc').value === 'HVAC';
@@ -461,7 +524,12 @@ var SGMAP = { hvac: 'H.V.A.C.', firealarm: 'Fire Detection System', audiovisuals
 function apost(d) { d.id = S.id; d.pin = S.pin; return fetch(AURL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) { return r.json(); }); }
 function aEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
 function aMode() { var m = document.querySelector('input[name=amode]:checked'); return m ? m.value : 'num'; }
-function aSgFor(svc) { var n = String(svc || '').toLowerCase().replace(/[^a-z]/g, ''); return SGMAP[n] || svc || ''; }
+var AGROUPS = ['H.V.A.C.', 'Hydraulics & Plumbing', 'KLE', 'Electrical', 'Low Current', 'Fire Detection System', 'Audio Video', 'Conveyors', 'Civil', 'Workshops'];
+function aSgFor(svc) { var n = String(svc || '').toLowerCase().replace(/[^a-z]/g, ''), g = SGMAP[n] || svc || ''; return AGROUPS.indexOf(g) >= 0 ? g : ''; }
+var AMIS = null;   // last checked asset: { a: asset, g: its service group }
+// warning when the asset's service group is not the chosen service (confirm on the check screen, not a block)
+function aGroupNote(g) { var w = aSgFor($('svc').value); return (w && g && g !== w) ? '<br><b>⚠ This asset is ' + aEsc(g) + ', but the service is ' + aEsc($('svc').value) + '.</b> Check the asset, or change the service.' : ''; }
+function aFillUnit(loc) { if (loc && !$('unit').value.trim()) $('unit').value = loc; }
 function aInfo(html, kind) { var e = $('ainfo'); e.innerHTML = html; e.className = 'note ainfo' + (kind ? ' ' + kind : ''); }
 function aShow() {
   var cfm = contract() === 'CFM', find = cfm && aMode() === 'find';
@@ -505,12 +573,12 @@ function aDrawA(fresh) {
   var A = ABLD[ACUR] || [], sgs = {};
   A.forEach(function (x) { sgs[x[4]] = (sgs[x[4]] || 0) + 1; });
   if (fresh) {
-    var want = aSgFor($('svc').value); if (!sgs[want]) want = '';
+    var want = aSgFor($('svc').value); if (want && !sgs[want]) sgs[want] = 0;
     $('asg').innerHTML = '<option value="">All service groups (' + A.length + ')</option>' + Object.keys(sgs).sort().map(function (s) { return '<option value="' + aEsc(s) + '"' + (s === want ? ' selected' : '') + '>' + aEsc(s) + ' (' + sgs[s] + ')</option>'; }).join('');
   }
   // search in the list by asset #, customer asset # or description (user, 2026-12-03)
   var g = $('asg').value, q = $('aaq').value.trim().toUpperCase(), L = A.filter(function (x) { return (!g || x[4] === g) && (!q || (x[0] + ' ' + x[1] + ' ' + x[2]).toUpperCase().indexOf(q) >= 0); });
-  $('alist').innerHTML = L.length ? L.map(function (x) { return '<div class="it" data-a="' + aEsc(x[0]) + '"><div><b>' + aEsc(x[0]) + '</b> · ' + aEsc(x[2]) + '<div class="apd">' + aEsc(x[3]) + (x[1] ? ' · ' + aEsc(x[1]) : '') + '</div></div></div>'; }).join('') : '<div class="none">' + (q ? 'No asset matches "' + aEsc($('aaq').value.trim()) + '".' : 'No assets in this building.') + '</div>';
+  $('alist').innerHTML = L.length ? L.map(function (x) { return '<div class="it" data-a="' + aEsc(x[0]) + '"><div><b>' + aEsc(x[0]) + '</b> · ' + aEsc(x[2]) + '<div class="apd">' + aEsc(x[3]) + (x[1] ? ' · ' + aEsc(x[1]) : '') + '</div></div></div>'; }).join('') : '<div class="none">' + (q ? 'No asset matches "' + aEsc($('aaq').value.trim()) + '".' : g ? 'No ' + aEsc(g) + ' assets in this building. Choose "All service groups" above to see the others.' : 'No assets in this building.') + '</div>';
 }
 function aCheck(v) {
   var my = ++AQ; aInfo('Checking the asset list…');
@@ -519,13 +587,13 @@ function aCheck(v) {
     if (!r.ok) { aInfo(aEsc(r.message || 'Could not check the number.'), 'awarn'); return; }
     var V = v.toUpperCase(), x = r.a.filter(function (y) { return y[0].toUpperCase() === V; })[0] || r.a[0];
     if (!x) { aInfo('Not found in the CFM asset list. Check the number, or use Find by building.', 'awarn'); return; }
-    var d = aEsc(x[2]) + ' · ' + aEsc(x[4]) + ' · ' + aEsc(x[3]);
-    if (x[0].toUpperCase() !== V) { $('asset').value = x[0]; downShow(); aInfo('Customer asset# ' + aEsc(v) + ' = asset <b>' + aEsc(x[0]) + '</b><br>' + d, 'aok'); return; }
-    aInfo('✓ ' + d, 'aok');
+    var d = aEsc(x[2]) + ' · ' + aEsc(x[4]) + ' · ' + aEsc(x[3]), gn = aGroupNote(x[4]); AMIS = { a: x[0], g: x[4] }; aFillUnit(x[3]);
+    if (x[0].toUpperCase() !== V) { $('asset').value = x[0]; downShow(); aInfo('Customer asset# ' + aEsc(v) + ' = asset <b>' + aEsc(x[0]) + '</b><br>' + d + gn, gn ? 'awarn' : 'aok'); return; }
+    aInfo('✓ ' + d + gn, gn ? 'awarn' : 'aok');
   }).catch(function () { if (my === AQ) $('ainfo').className = 'note hide'; });
 }
 $('asset').addEventListener('input', function () {
-  clearTimeout(ATIMER); AQ++; var v = $('asset').value.trim();
+  clearTimeout(ATIMER); AQ++; AMIS = null; var v = $('asset').value.trim();
   if (contract() !== 'CFM' || v.length < 3 || /^na$/i.test(v)) { $('ainfo').className = 'note hide'; return; }
   ATIMER = setTimeout(function () { aCheck(v); }, 700);
 });
@@ -534,7 +602,8 @@ $('alist').onclick = function (e) {
   var it = e.target.closest('.it'); if (!it) return;
   var a = it.getAttribute('data-a'), x = (ABLD[ACUR] || []).filter(function (y) { return y[0] === a; })[0] || [a, '', '', '', ''];
   $('asset').value = a; document.querySelector('input[name=amode][value=num]').checked = true; aShow(); downShow(); AQ++;
-  aInfo('✓ ' + aEsc(x[2]) + ' · ' + aEsc(x[3]) + ' · ' + aEsc(ACUR), 'aok');
+  var gn = aGroupNote(x[4]); AMIS = { a: a, g: x[4] }; aFillUnit(x[3] || ACUR); draftSave();
+  aInfo('✓ ' + aEsc(x[2]) + ' · ' + aEsc(x[3]) + ' · ' + aEsc(ACUR) + gn, gn ? 'awarn' : 'aok');
 };
 // On a phone the list opened under the bottom bar / keyboard (user, 2026-12-03): scroll the building box to the top of the screen.
 function aTop(id) { setTimeout(function () { var e = $(id); if (!e) return; var y = e.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 80); }
@@ -551,7 +620,14 @@ $('aaq').addEventListener('focus', function () { aTop('asg'); });
 document.querySelectorAll('input[name=amode]').forEach(function (r) { r.addEventListener('change', aShow); });
 document.querySelectorAll('input[name=contract]').forEach(function (r) { r.addEventListener('change', aShow); });
 aShow();
-document.querySelectorAll('input[name=type]').forEach(function (r) { r.addEventListener('change', downShow); });
+// Asset only for CFM RM (user 2026-12-11): hidden for PM and NHC; hiding clears it (no Asset Down either)
+function aVis() {
+  var t = document.querySelector('input[name=type]:checked'), off = contract() === 'NHC' || (t && t.value === 'PM');
+  $('f-asset').classList.toggle('hide', off); $('secAsset').textContent = off ? 'Photos' : 'Asset & photos';
+  if (off && $('asset').value) { $('asset').value = ''; AMIS = null; $('ainfo').className = 'note hide'; }
+  downShow();
+}
+document.querySelectorAll('input[name=type]').forEach(function (r) { r.addEventListener('change', function () { aVis(); draftSave(); }); });
 function askPin(forced) {
   $('np1').value = ''; $('np2').value = ''; $('spmsg').className = 'msg';
   $('spwhy').textContent = forced ? 'Welcome ' + S.name + '. Please choose your own password.' : 'Choose a new password.';
@@ -684,6 +760,7 @@ function onContract() {
   if (nhc) document.querySelector('input[name=type][value=RM]').checked = true;
   if (nhc && !boqLines.length) boqLine();
   try { localStorage.setItem(CKEY, contract()); } catch (e) {}
+  if (typeof aVis === 'function' && $('secAsset')) aVis();
 }
 document.querySelectorAll('input[name=contract]').forEach(function (r) { r.onchange = onContract; });
 try { var lastC = localStorage.getItem(CKEY); if (lastC === 'NHC') document.querySelector('input[name=contract][value=NHC]').checked = true; } catch (e) {}
@@ -692,6 +769,96 @@ onContract();
 function bad(id, on) { $('f-' + id).classList.toggle('bad', !!on); return !on; }
 ['wo', 'log', 'date', 'start', 'end'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 
+// ---- Home card: this month's top service and top employee (user 2026-12-11), WOs sent from the app
+function tcase(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/(^|[ \-'])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+var SVCICO = { hvac: '❄️', electrical: '⚡', hydraulicsplumbing: '💧', civil: '🧱', kle: '🍳', lowcurrent: '📡', firealarm: '🔥', audiovisuals: '🎛️', elevators: '🛗', kaustpaidservicesmaintenance: '🛠️' };
+function svcIco(n) { return SVCICO[String(n || '').toLowerCase().replace(/[^a-z]/g, '')] || '🛠️'; }
+function initials(n) { var w = tcase(n).split(' ').filter(Boolean); return ((w[0] || '?')[0] + (w.length > 1 ? w[1][0] : '')).toUpperCase(); }
+function topDraw(r) {
+  var b = $('topm'); if (!r || !r.ok || !r.total) { b.classList.add('hide'); return; }
+  var col = function (L, cls, label, isP) {
+    var f = L[0]; if (!f) return '';
+    var nm = function (x) { return apEsc(isP ? tcase(x.name) : x.name); };
+    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">🥇</div>' +
+      '<div class="t1">' + nm(f) + '</div><span class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</span></div>' +
+      L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
+  };
+  b.innerHTML = '<div class="th"><span class="tro">🏆</span><span><b>' + apEsc(String(r.month || '').split(' ')[0]) + ' champions</b><small>Most WOs sent from the app</small></span><span class="tot"><b>' + r.total + '</b><small>WOs</small></span></div><div class="tg">' +
+    col(r.services || [], '', 'Top service', false) + col(r.people || [], 'p', 'Top employee', true) + '</div>';
+  b.classList.remove('hide');
+}
+var TOPT = 0;
+function topLoad() {
+  try { topDraw(JSON.parse(localStorage.getItem('wo-top') || 'null')); } catch (e) {}
+  if (!S || Date.now() - TOPT < 120000) return; TOPT = Date.now();
+  post({ action: 'stats', id: S.id, pin: S.pin }).then(function (r) { if (r && r.ok) { try { localStorage.setItem('wo-top', JSON.stringify(r)); } catch (e) {} topDraw(r); } }).catch(function () {});
+}
+new MutationObserver(function () { if (!$('menu').classList.contains('hide')) topLoad(); }).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
+// ---- Duration under start/end (user 2026-12-11): warn above 8 h
+function durShow() {
+  var s = $('start').value, e = $('end').value, d = $('dur');
+  if (!s || !e) { d.className = 'note hide'; return; }
+  var m = (+e.slice(0, 2) * 60 + +e.slice(3, 5)) - (+s.slice(0, 2) * 60 + +s.slice(3, 5));
+  if (m <= 0) { d.className = 'note hide'; return; }
+  d.textContent = 'Duration ' + (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60 ? m % 60 + ' min' : '') + (m > 480 ? ' - over 8 hours, please check the times.' : '');
+  d.className = 'note' + (m > 480 ? ' long' : '');
+}
+['start', 'end'].forEach(function (id) { $(id).addEventListener('input', durShow); $(id).addEventListener('change', durShow); });
+// ---- Was this WO sent before? (user 2026-12-11) - checked while typing
+var WOCHK = { wo: '', rows: [] }, WOT = null;
+function woShow() {
+  var b = $('woinfo'), L = WOCHK.rows || [], r = L[0];
+  if (!r || WOCHK.wo !== $('wo').value.replace(/\D/g, '')) { b.className = 'wwarn hide'; return; }
+  var k = String(r.status || '').toUpperCase(), when = apEsc(r.received) + (r.by ? ' by ' + apEsc(r.by) : '');
+  if (k === 'CLOSED' || k === 'DONE') { b.innerHTML = '⚠ This WO was already closed (sent ' + when + '). It cannot be sent again.'; b.className = 'wwarn w-bad'; }
+  else if (k === 'ERROR') { b.innerHTML = 'Sent before (' + when + ') but it was <b>not closed</b>: ' + apEsc(r.note || 'problem') + '<br>Fix the problem and send it again.'; b.className = 'wwarn w-wait'; }
+  else if (!k || k === 'NEW' || k === 'PROCESSING') { b.innerHTML = 'Already sent ' + when + ' and waiting to be closed. Sending again replaces that request.'; b.className = 'wwarn w-wait'; }
+  else { b.className = 'wwarn hide'; }
+}
+$('wo').addEventListener('input', function () {
+  clearTimeout(WOT); var w = $('wo').value.replace(/\D/g, ''); woShow();
+  if (!/^\d{9}$/.test(w) || !S) return;
+  WOT = setTimeout(function () {
+    post({ action: 'wocheck', id: S.id, pin: S.pin, wo: w }).then(function (r) { if (r && r.ok) { WOCHK = { wo: r.wo, rows: r.rows || [] }; woShow(); } }).catch(function () {});
+  }, 600);
+});
+// ---- Draft (user 2026-12-11): the form is kept on this phone until it is sent
+var DRAFT_F = ['wo', 'unit', 'log', 'svc', 'date', 'start', 'end', 'asset', 'adown', 'dfrom', 'dto', 'rtype', 'rchg', 'rrec'], DRT = null, DRAFT_ON = false;
+function draftKey() { return 'wo-draft-' + (S && S.id); }
+function draftSave() {
+  if (!DRAFT_ON || !S) return; clearTimeout(DRT);
+  DRT = setTimeout(function () {
+    var d = { t: Date.now(), type: document.querySelector('input[name=type]:checked').value, contract: contract(), team: team ? team.get() : [] }, any = false;
+    DRAFT_F.forEach(function (k) { d[k] = $(k).value; if (k !== 'date' && k !== 'svc' && d[k]) any = true; });
+    try { if (any || d.team.length) localStorage.setItem(draftKey(), JSON.stringify(d)); else localStorage.removeItem(draftKey()); } catch (e) {}
+  }, 400);
+}
+function draftClear() { clearTimeout(DRT); try { localStorage.removeItem(draftKey()); } catch (e) {} $('draftn').classList.add('hide'); }
+function draftLoad() {
+  DRAFT_ON = true; var d = null; try { d = JSON.parse(localStorage.getItem(draftKey()) || 'null'); } catch (e) {}
+  if (!d || Date.now() - d.t > 3 * 864e5 || $('wo').value || $('log').value) return;
+  var c = document.querySelector('input[name=contract][value=' + (d.contract === 'NHC' ? 'NHC' : 'CFM') + ']'); c.checked = true; onContract();
+  var ty = document.querySelector('input[name=type][value=' + (d.type === 'PM' ? 'PM' : 'RM') + ']'); if (ty) ty.checked = true;
+  DRAFT_F.forEach(function (k) { if (d[k] != null && d[k] !== '' && (k !== 'svc' || [].some.call($('svc').options, function (o) { return o.value === d[k]; }))) $(k).value = d[k]; });
+  if (team) team.set(d.team); aVis(); refShow(); durShow(); downShow();
+  $('draftn').innerHTML = 'Your unsent form was restored (' + new Date(d.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ').<button type="button" id="draftx">Start empty</button>';
+  $('draftn').classList.remove('hide');
+  $('draftx').onclick = function () { formReset(); draftClear(); };
+  if (/^\d{9}$/.test($('wo').value)) $('wo').dispatchEvent(new Event('input'));
+}
+$('f').addEventListener('input', draftSave); $('f').addEventListener('change', draftSave); $('team').addEventListener('click', draftSave);
+// ---- Photos are made smaller on the phone before upload (user 2026-12-11): max 1600 px, JPEG
+function shrink(f) {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 600 * 1024 || !window.createImageBitmap) return Promise.resolve(f);
+  return createImageBitmap(f).then(function (bm) {
+    var k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    return new Promise(function (ok) { c.toBlob(function (b) {
+      if (!b || b.size >= f.size) return ok(f);
+      try { ok(new File([b], f.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })); } catch (e) { b.name = f.name.replace(/\.[^.]+$/, '') + '.jpg'; ok(b); }
+    }, 'image/jpeg', 0.82); });
+  }).catch(function () { return f; });
+}
 // ---- Attachments: kept in FILES, picked with the file input (can add in several goes), sent one by one after the ticket ----
 var MAX_FILES = 5, MAX_MB = 10, FILES = [];
 function mb(n) { return Math.round(n / 104857.6) / 10; }
@@ -705,19 +872,21 @@ function drawFiles() {
     box.appendChild(c);
   });
 }
-$('att').onchange = function () {
-  var bad1 = '';
-  [].slice.call($('att').files).forEach(function (f) {
+function attPick(inp) {
+  var bad1 = '', L = [].slice.call(inp.files); inp.value = '';
+  L.reduce(function (p, f0) { return p.then(function () { return shrink(f0).then(function (f) {
     if (!/^(image|video)\//.test(f.type)) bad1 = f.name + ' is not a photo or video.';
     else if (f.size > MAX_MB * 1048576) bad1 = f.name + ' is larger than ' + MAX_MB + ' MB (Maximo limit). Please compress it or send a shorter video.';
     else if (FILES.length >= MAX_FILES) bad1 = 'Up to ' + MAX_FILES + ' files.';
     else FILES.push(f);
+  }); }); }, Promise.resolve()).then(function () {
+    $('attErr').textContent = bad1 || 'Up to 5 photos or videos, 10 MB each.';
+    $('f-att').classList.toggle('bad', !!bad1);
+    drawFiles();
   });
-  $('att').value = '';
-  $('attErr').textContent = bad1 || 'Up to 5 photos or videos, 10 MB each.';
-  $('f-att').classList.toggle('bad', !!bad1);
-  drawFiles();
-};
+}
+$('att').onchange = function () { attPick($('att')); };
+$('attCam').onchange = function () { attPick($('attCam')); };
 function uploadAll(wo, contract, files) {
   var done = 0, failed = [];
   return files.reduce(function (p, f, i) {
@@ -738,8 +907,8 @@ $('f').onsubmit = function (e) {
   var data = {
     action: 'submit', id: S.id, pin: S.pin,
     wo: $('wo').value.replace(/\D/g, ''), unit: $('unit').value.trim(),
-    type: document.querySelector('input[name=type]:checked').value, service: $('svc').value, log: $('log').value.trim(),
-    team: team.get(), date: $('date').value, start: $('start').value, end: $('end').value, asset: $('asset').value.trim(),
+    type: document.querySelector('input[name=type]:checked').value, service: $('svc').value, log: $('log').value.trim(), app: 2,
+    team: team.get(), date: $('date').value, start: $('start').value, end: $('end').value, asset: $('f-asset').classList.contains('hide') ? '' : $('asset').value.trim(),
     contract: contract(), boq: [],
     refType: $('f-ref').classList.contains('hide') ? '' : $('rtype').value,
     refCharged: $('f-ref').classList.contains('hide') ? '' : $('rchg').value.trim(),
@@ -760,12 +929,46 @@ $('f').onsubmit = function (e) {
   }
   $('f-boq').classList.toggle('bad', !boqOk);
   var ok = boqOk && [
-    bad('wo', !/^\d{9}$/.test(data.wo)), bad('log', data.log.length < 5),
+    bad('wo', !/^\d{9}$/.test(data.wo)), bad('log', data.log.length < 20), bad('svc', !$('f-svc').classList.contains('hide') && !data.service),
     bad('team', !data.team.length), bad('date', !data.date || data.date > today),
     bad('start', !data.start), bad('end', !data.end || (data.start && data.end <= data.start))
   ].every(Boolean);
   var msg = $('msg'); msg.className = 'msg';
   if (!ok) { var b = document.querySelector('.f.bad'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  var k0 = String((WOCHK.wo === data.wo && WOCHK.rows[0] || {}).status || '').toUpperCase();
+  if (k0 === 'CLOSED' || k0 === 'DONE') { $('f-wo').classList.add('bad'); $('woinfo').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  sumOpen(data);
+};
+// ---- Check screen before sending (user 2026-12-11)
+var SUMD = null;
+function sumOpen(data) {
+  SUMD = data; var w = [], nm = function (id) { var p = TEAM.find(function (x) { return x.id === id; }); return p ? p.name : id; };
+  var R = [['Contract', data.contract], ['WO', data.wo], ['Unit', data.unit || '-'], ['Work type', data.type], ['Service', data.service || '-'],
+    ['Team', data.team.map(function (i) { return nm(i) + ' (' + i + ')'; }).join('<br>')], ['Date', data.date], ['Time', data.start + ' - ' + data.end + ($('dur').textContent ? '<br><span class="apd">' + apEsc($('dur').textContent) + '</span>' : '')]];
+  if (!$('f-asset').classList.contains('hide')) R.push(['Asset', data.asset || 'NA (none)']);
+  if (data.assetDown) R.push(['Asset down', data.assetDown + (data.assetDown === 'Yes' ? '<br>' + apEsc(data.downFrom.replace('T', ' ')) + ' to ' + apEsc(data.downTo.replace('T', ' ')) : '')]);
+  if (data.refType) R.push(['Refrigerant', data.refType + (data.refCharged ? ', charged ' + data.refCharged + ' kg' : '') + (data.refRecovered ? ', recovered ' + data.refRecovered + ' kg' : '')]);
+  if (data.contract === 'NHC') R.push(['BOQ', data.boq.length + ' line' + (data.boq.length > 1 ? 's' : '')]);
+  R.push(['Photos', FILES.length ? FILES.length + ' file' + (FILES.length > 1 ? 's' : '') : 'none']);
+  R.push(['Log', apEsc(data.log).replace(/\n/g, '<br>')]);
+  if (AMIS && data.asset && AMIS.a === data.asset && aGroupNote(AMIS.g)) w.push('The asset ' + apEsc(data.asset) + ' is ' + apEsc(AMIS.g) + ', but the service is ' + apEsc(data.service) + '. Send only if the asset is right.');
+  var m = 0; if (data.start && data.end) m = (+data.end.slice(0, 2) * 60 + +data.end.slice(3, 5)) - (+data.start.slice(0, 2) * 60 + +data.start.slice(3, 5));
+  if (m > 480) w.push('The job is longer than 8 hours. Check the start and end time.');
+  var k = String((WOCHK.wo === data.wo && WOCHK.rows[0] || {}).status || '').toUpperCase();
+  if (WOCHK.wo === data.wo && WOCHK.rows[0] && k !== 'ERROR') w.push('This WO was already sent and is waiting. Sending again replaces that request.');
+  $('sumwarn').innerHTML = w.map(function (x) { return '<div class="wwarn w-wait">⚠ ' + x + '</div>'; }).join('');
+  $('sumtbl').innerHTML = R.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + (r[0] === 'Log' || r[0] === 'Team' || r[0] === 'Time' || r[0] === 'Asset down' ? r[1] : apEsc(r[1])) + '</td></tr>'; }).join('');
+  $('sumbox').classList.remove('hide'); document.body.style.overflow = 'hidden';
+}
+function sumClose() { $('sumbox').classList.add('hide'); document.body.style.overflow = ''; }
+$('sumedit').onclick = sumClose;
+$('sumbox').onclick = function (e) { if (e.target === $('sumbox')) sumClose(); };
+$('sumsend').onclick = function () { sumClose(); if (SUMD) doSend(SUMD); };
+function formReset() {
+  $('wo').value = ''; $('unit').value = ''; $('log').value = ''; $('asset').value = ''; AMIS = null; $('ainfo').className = 'note hide'; $('start').value = ''; $('end').value = ''; if (team) team.clear(); $('rtype').value = ''; $('rchg').value = ''; $('rrec').value = ''; refShow(); $('adown').value = ''; $('dfrom').value = ''; $('dto').value = ''; downShow(); durShow(); WOCHK = { wo: '', rows: [] }; woShow(); if (contract() === 'NHC') boqClear();
+}
+function doSend(data) {
+  var msg = $('msg'); msg.className = 'msg';
   $('go').disabled = true; $('go').textContent = 'Sending…';
   var files = FILES.slice();
   post(data)
@@ -774,7 +977,7 @@ $('f').onsubmit = function (e) {
       if (r.mustChange) { askPin(true); return; }
       show(msg, r.message || 'No answer from server.', r.ok);
       if (!r.ok) return;
-      $('wo').value = ''; $('unit').value = ''; $('log').value = ''; $('asset').value = ''; $('ainfo').className = 'note hide'; $('start').value = ''; $('end').value = ''; team.clear(); $('rtype').value = ''; $('rchg').value = ''; $('rrec').value = ''; refShow(); $('adown').value = ''; $('dfrom').value = ''; $('dto').value = ''; downShow(); if (data.contract === 'NHC') boqClear();
+      formReset(); draftClear();
       if (!files.length) return;
       // Ticket saved: now send the photos/videos one by one.
       return uploadAll(data.wo, data.contract, files).then(function (u) {
@@ -785,11 +988,11 @@ $('f').onsubmit = function (e) {
       });
     })
     .catch(function () { show(msg, 'Could not send. Check your connection and try again.', false); })
-    .then(function () { $('go').disabled = false; $('go').textContent = 'Submit'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-};
+    .then(function () { $('go').disabled = false; $('go').textContent = 'Check & submit'; msg.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+}
 
 // ---- Start menu + Update Log (2026-11-29) ----
-$('mClose').onclick = function () { only('f'); };
+$('mClose').onclick = function () { only('f'); draftLoad(); };
 $('mLog').onclick = function () { only('lu'); $('lumsg').className = 'msg'; };
 $('mRes').onclick = function () { only('rm'); $('rmmsg').className = 'msg'; rmDraw(); };
 $('fmenu').onclick = function () { only('menu'); };
@@ -839,6 +1042,7 @@ function rmDraw() {
     hd.appendChild(el('b', '', l.item + '  (' + l.store + ')'));
     var x = el('button', '', '×'); x.type = 'button'; x.onclick = function () { RML.splice(i, 1); rmDraw(); }; hd.appendChild(x);
     d.appendChild(hd);
+    if (l.rtf) { d.classList.add('isrtf'); hd.firstChild.appendChild(el('span', 'rtf', 'RTF')); d.appendChild(el('div', 'rtfn', '⚠ RTF material (bin ' + l.bin + ')')); }
     var p = el('div', 'note', l.desc + ' · Balance ' + l.bal + ' ' + l.unit); p.style.margin = '0 0 8px'; d.appendChild(p);
     var q = el('input'); q.type = 'number'; q.min = '0'; q.step = 'any'; q.inputMode = 'decimal'; q.placeholder = 'Quantity (' + l.unit + ')'; q.value = l.qty || '';
     q.oninput = function () { l.qty = q.value; $('f-rmlines').classList.remove('bad'); }; d.appendChild(q);
@@ -859,15 +1063,16 @@ function rmFind() {
       if (!r.items.length) { res.appendChild(el('p', 'note', 'No items found.' + ($('rmstock').checked ? ' Untick "In stock only" to include items with no stock.' : ''))); return; }
       r.items.forEach(function (it) {
         var c = el('div', 'boq'), hd = el('div', 'hd');
-        hd.appendChild(el('b', '', it.item));
+        hd.appendChild(el('b', '', it.item)); if (it.rtf) { hd.firstChild.appendChild(el('span', 'rtf', 'RTF')); c.classList.add('isrtf'); }
         var a = el('button', 'add', 'Add'); a.type = 'button'; a.style.width = 'auto'; a.style.padding = '4px 14px';
         a.onclick = function () {
-          if (!RML.some(function (l) { return l.item === it.item && l.store === it.store; })) RML.push({ item: it.item, store: it.store, desc: it.desc, unit: it.unit, bal: it.bal, qty: '' });
+          if (!RML.some(function (l) { return l.item === it.item && l.store === it.store; })) RML.push({ item: it.item, store: it.store, desc: it.desc, unit: it.unit, bal: it.bal, qty: '', rtf: !!it.rtf, bin: it.bin || '' });
           rmDraw(); a.textContent = 'Added'; a.disabled = true;
         };
         hd.appendChild(a); c.appendChild(hd);
         c.appendChild(el('div', '', it.desc));
         var m = el('div', 'note', 'Store ' + it.store + (it.bin ? ' · Bin ' + it.bin : '') + ' · Balance ' + it.bal + ' ' + it.unit); m.style.margin = '6px 0 0'; c.appendChild(m);
+        if (it.rtf) c.appendChild(el('div', 'rtfn', '⚠ RTF material (bin ' + it.bin + ')'));
         res.appendChild(c);
       });
       if (r.more) res.appendChild(el('p', 'note', 'Showing the first ' + r.items.length + '. Type more words to narrow the list.'));
@@ -924,7 +1129,7 @@ function apDraw(recent) {
       '<div class="apm">' + apEsc(q.by) + ' · ' + apEsc(q.service) + ' (' + apEsc(q.task) + ')</div><table class="apl">';
     q.lines.forEach(function (l) {
       var short = l.bal !== null && l.bal < l.qty;
-      h += '<tr><td><b>' + apEsc(l.item) + '</b><br><span class="apd">' + apEsc(l.desc) + '</span></td><td class="apq">' + apEsc(l.qty) + ' ' + apEsc(l.unit) +
+      h += '<tr><td><b>' + apEsc(l.item) + '</b>' + (l.rtf ? '<span class="rtf">RTF</span>' : '') + '<br><span class="apd">' + apEsc(l.desc) + '</span></td><td class="apq">' + apEsc(l.qty) + ' ' + apEsc(l.unit) +
         '<br><span class="' + (short ? 'apbad' : 'apok') + '">' + (l.bal === null ? 'stock ?' : 'stock ' + apEsc(l.bal)) + ' · ' + apEsc(l.store) + '</span></td></tr>';
     });
     h += '</table><textarea id="apr' + i + '" maxlength="300" placeholder="Comment (required to reject)"></textarea>' +
@@ -1021,9 +1226,9 @@ function teamLoad() {
 }
 $('teamq').addEventListener('input', function () { if (TMD) teamDraw(); });
 function goHash(h) {
-  var m = String(h || '').match(/^#(approvals|myreq|team)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
+  var m = String(h || '').match(/^#(approvals|myreq|team|mywo)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
   try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
-  if (m[1] === 'approvals') apLoad(true, m[2]); else if (m[1] === 'team') teamLoad(); else myLoad(m[2]);
+  if (m[1] === 'approvals') apLoad(true, m[2]); else if (m[1] === 'team') teamLoad(); else if (m[1] === 'mywo') myLoad(null, 'close', m[2]); else myLoad(m[2]);
   return true;
 }
 // Long lists: show the first rows, then "Show more" adds the next ones (user, 2026-12-01).
@@ -1046,7 +1251,7 @@ var MYST = { 'PENDING APPROVAL': ['Waiting approval', 'st-wait'], 'APPROVED': ['
   'DONE': ['Reserved', 'st-ok'], 'REJECTED': ['Rejected', 'st-bad'], 'ERROR': ['Error', 'st-bad'] };
 function stTag(x) { var k = String(x || '').toUpperCase(), v = MYST[k] || [x || '-', 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
 // My requests (user, 2026-12-03): tabs Closed WOs / Log updates / Materials. rid (from a notification) opens Materials.
-var MYD = null, MYT = 'close', MYFROM = 'menu';
+var MYD = null, MYT = 'close', MYFROM = 'menu', MYWF = 'all', MYFOCUS = '';
 function myStat(x) { var k = String(x || '').toUpperCase(), v = (k === 'CLOSED' || k === 'DONE') ? ['Closed', 'st-ok'] : k === 'CANCEL' ? ['Cancelled', 'st-bad'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'TEST' ? ['Test', 'st-wait'] : !k ? ['Waiting', 'st-wait'] : [x, 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
 function myTabs() {
   // ACA tab only for users with ACA access - same rule as the Home "ACA form" tile (ACA Forms > Users), user 2026-12-05
@@ -1057,8 +1262,31 @@ function myDraw(rid) {
   myTabs(); $('mymsg').className = 'msg'; if (!MYD) return;
   var L, h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Items</th><th>Status</th></tr>';
   if (MYT === 'close') {
-    L = MYD.closes || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No closed WOs from you yet.</div>'; return; }
-    L.forEach(function (q, n) { h += '<tr data-rid="c' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + (q.type ? ' · ' + apEsc(q.type) : '') + '</span></td><td>' + (q.unit ? apEsc(q.unit) : '') + (q.note ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(q.status) + '</td></tr>'; });
+    // My WOs (user 2026-12-11): status filter, tap a row for the work done, team, time, asset and the problem
+    L = MYD.closes || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">You have not sent any WO yet.</div>'; return; }
+    var grp = function (q) { var k = String(q.status || '').toUpperCase(); return k === 'CLOSED' || k === 'DONE' ? 'ok' : k === 'ERROR' || k === 'CANCEL' ? 'bad' : 'wait'; };
+    var cnt = { all: L.length, wait: 0, ok: 0, bad: 0 }; L.forEach(function (q) { cnt[grp(q)]++; });
+    if (MYFOCUS) MYWF = 'all';
+    var fb = '<div class="myf">' + [['all', 'All'], ['wait', 'Waiting'], ['ok', 'Closed'], ['bad', 'Problem']].map(function (x) { return '<button type="button" data-f="' + x[0] + '"' + (MYWF === x[0] ? ' class="on"' : '') + '>' + x[1] + ' (' + cnt[x[0]] + ')</button>'; }).join('') + '</div>';
+    var tn = function (ids) { return String(ids || '').split(/[,;\s]+/).filter(Boolean).map(function (i) { var p = TEAM.find(function (x) { return x.id === i; }); return p ? p.name : i; }).join(', '); };
+    h = fb + '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Work done</th><th>Status</th></tr>';
+    L.forEach(function (q, n) {
+      if (MYWF !== 'all' && grp(q) !== MYWF) return;
+      var k = String(q.status || '').toUpperCase();
+      h += '<tr class="wor" data-rid="' + apEsc(q.wo) + '" data-n="' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + (q.type ? ' · ' + apEsc(q.type) : '') + '</span></td><td>' + apEsc((q.log || '').slice(0, 70)) + ((q.log || '').length > 70 ? '…' : '') + (q.unit ? '<br><span class="apd">' + apEsc(q.unit) + '</span>' : '') + '</td><td>' + myStat(q.status) + (k === 'ERROR' && q.note ? '<br><span class="apd" style="color:#b42318">' + apEsc(q.note.slice(0, 90)) + '</span>' : '') + '</td></tr>' +
+        '<tr class="wod" data-d="' + n + '" style="display:none"><td colspan="4">' +
+        (q.service ? '<b>Service:</b> ' + apEsc(q.service) + '<br>' : '') + (q.team ? '<b>Team:</b> ' + apEsc(tn(q.team)) + '<br>' : '') +
+        (q.date ? '<b>Time:</b> ' + apEsc(q.date) + (q.start ? ' ' + apEsc(q.start) + ' - ' + apEsc(q.end) : '') + '<br>' : '') +
+        (q.asset ? '<b>Asset:</b> ' + apEsc(q.asset) + (q.down ? ' · down: ' + apEsc(q.down) : '') + '<br>' : '') +
+        '<b>Work done:</b> ' + apEsc(q.log || '-') + (q.note ? '<br><b>' + (k === 'ERROR' ? 'Why not closed' : 'Note') + ':</b> ' + apEsc(q.note) : '') +
+        (k === 'ERROR' ? '<br><span class="apd">Fix it and send the WO again, or contact the planner.</span>' : '') + '</td></tr>';
+    });
+    $('mylist').innerHTML = h + '</table>';
+    $('mylist').querySelectorAll('.myf button').forEach(function (b) { b.onclick = function () { MYWF = b.getAttribute('data-f'); myDraw(); }; });
+    $('mylist').querySelectorAll('tr.wor').forEach(function (r) { r.onclick = function () { var d = $('mylist').querySelector('tr[data-d="' + r.getAttribute('data-n') + '"]'); if (d) d.style.display = d.style.display === 'none' ? '' : 'none'; }; });
+    pager($('mylist'), 'tr.wor', 15);
+    if (MYFOCUS) { var fw = MYFOCUS; MYFOCUS = ''; focusRid($('mylist'), fw, $('mymsg'), 'WO ' + fw + ' was not found in your recent WOs.'); var fr = $('mylist').querySelector('tr.wor.hl'); if (fr) fr.onclick(); }
+    return;
   } else if (MYT === 'aca') {   // ACA forms I submitted or inspected (user, 2026-12-05)
     L = MYD.acas || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No ACA forms from you yet.</div>'; return; }
     h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Asset</th><th>Status</th></tr>';
@@ -1079,8 +1307,8 @@ function myDraw(rid) {
   pager($('mylist'), 'tr[data-rid]', 10);
   if (rid && MYT === 'mat') focusRid($('mylist'), rid, $('mymsg'), 'That request was not found in your recent requests.');
 }
-function myLoad(rid, tab) {
-  MYT = rid ? 'mat' : (tab || 'close'); MYFROM = tab === 'mat' ? 'mat' : 'menu'; $('myback').textContent = MYFROM === 'mat' ? 'Materials' : 'Home';
+function myLoad(rid, tab, wo) {
+  MYFOCUS = wo || ''; MYT = rid ? 'mat' : (tab || 'close'); MYFROM = tab === 'mat' ? 'mat' : 'menu'; $('myback').textContent = MYFROM === 'mat' ? 'Materials' : 'Home';
   only('my'); myTabs(); $('mylist').innerHTML = '<div class="apnone">Loading…</div>'; $('mymsg').className = 'msg';
   post({ action: 'myreq', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }

@@ -1,6 +1,6 @@
 {
-  "name": "CFM & NHC Work Orders",
-  "short_name": "CFM WO",
+  "name": "MACC FieldLink",
+  "short_name": "FieldLink",
   "id": "./",
   "start_url": "./",
   "scope": "./",
