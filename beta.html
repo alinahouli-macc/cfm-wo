@@ -104,6 +104,11 @@
 .sec{font-size:12px;font-weight:700;color:#0b6e4f;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;padding-top:14px;border-top:1px solid #eef0f3}
 .sec.first{margin-top:4px;padding-top:0;border-top:0}
 #att,#attCam{position:absolute;width:1px;height:1px;opacity:0}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.calls a{display:flex;align-items:center;gap:10px;text-decoration:none;border-radius:14px;padding:11px 12px;color:#fff;box-shadow:0 1px 3px rgba(16,24,40,.15)}
+.calls a.em{background:#d92d20}.calls a.wc{background:#1d5fa8}
+.calls .ci{flex:0 0 36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}
+.calls .ci svg{width:20px;height:20px}.calls b{display:block;font-size:15px;line-height:1.15}.calls span.cn{font-size:12px;opacity:.9}
 .logos{display:flex;justify-content:space-between;align-items:center;margin:0 -14px;padding:10px 18px 8px;background:#fff;border-bottom:1px solid #e4e7ec}
 .logos img{display:block;width:auto}.logos .lm{height:38px}.logos .lk{height:44px}
 .topm{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
@@ -190,6 +195,7 @@ tr.wor{cursor:pointer}
   <div id="menu" class="hide">
     <p class="hello" id="mhello">Hello</p>
     <p class="hello2" id="mwho"></p>
+    <div class="calls"><a class="em" href="tel:0128080911" id="cEm"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><b>Emergency</b><span class="cn">911 · 0128080911</span></span></a><a class="wc" href="tel:0128080925" id="cWcc"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><span><b>WCC</b><span class="cn">925 · 0128080925</span></span></a></div>
     <div class="topm hide" id="topm"></div>
     <div class="tiles">
       <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO<small>Complete a work order</small></button>
