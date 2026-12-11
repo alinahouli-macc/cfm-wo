@@ -104,6 +104,14 @@
 .sec{font-size:12px;font-weight:700;color:#0b6e4f;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;padding-top:14px;border-top:1px solid #eef0f3}
 .sec.first{margin-top:4px;padding-top:0;border-top:0}
 #att,#attCam{position:absolute;width:1px;height:1px;opacity:0}
+.logos{display:flex;justify-content:space-between;align-items:center;margin:0 -14px;padding:10px 18px 8px;background:#fff;border-bottom:1px solid #e4e7ec}
+.logos img{display:block;width:auto}.logos .lm{height:38px}.logos .lk{height:44px}
+.topm{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.topm .th{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px;font-size:13px;color:var(--muted)}.topm .th b{color:#101828;font-size:14px}
+.topm .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.topm .tc{background:#f3faf6;border-radius:10px;padding:9px 10px;min-width:0}
+.topm .tc.p{background:#fff4e5}.topm .tl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0b6e4f;margin:0 0 4px}.topm .tc.p .tl{color:#b54708}
+.topm .t1{font-weight:700;font-size:15px;line-height:1.25;color:#101828;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.topm .tn{font-size:12px;color:var(--muted);margin:1px 0 5px}
+.topm .t2{font-size:12px;color:#475467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phrow{display:flex;gap:8px}.phrow .addph{flex:1;margin:0}
 .wwarn{margin-top:6px;padding:8px 10px;border-radius:8px;font-size:13px}.wwarn.w-bad{background:#fdecec;color:#b42318}.wwarn.w-wait{background:#fffaeb;color:#b54708}.wwarn.w-ok{background:#ecfdf3;color:#067647}
 #dur{margin:-4px 0 12px;font-size:13px}#dur.long{color:#b42318;font-weight:600}
@@ -136,7 +144,8 @@ tr.wor{cursor:pointer}
 </head>
 <body>
 <main>
-  <header class="bar"><div class="bt">CFM &amp; NHC Work Orders</div><div class="bu" id="bwho"></div></header>
+  <div class="logos"><img src="logo-macc.png" alt="MACC" class="lm"><img src="logo-kaust.png" alt="KAUST" class="lk"></div>
+  <header class="bar"><div class="bt" id="appname">CFM &amp; NHC Work Orders</div><div class="bu" id="bwho"></div></header>
   <div id="acaBox" class="hide"><iframe id="acaFrame" title="ACA form"></iframe></div>
   <nav id="nav" class="nav hide"><button type="button" id="nHome" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button><button type="button" id="nMy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button><button type="button" id="nAcct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
   <!-- Login -->
@@ -181,6 +190,7 @@ tr.wor{cursor:pointer}
   <div id="menu" class="hide">
     <p class="hello" id="mhello">Hello</p>
     <p class="hello2" id="mwho"></p>
+    <div class="topm hide" id="topm"></div>
     <div class="tiles">
       <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO<small>Complete a work order</small></button>
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
@@ -301,7 +311,7 @@ tr.wor{cursor:pointer}
 </main>
 <script>
 var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
-var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck"], GAS_ASSETS = true;   // TEST: no-n8n server
+var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats"], GAS_ASSETS = true;   // TEST: no-n8n server
 (function () {
   var f = window.fetch.bind(window);
   window.fetch = function (u, o) {
@@ -435,7 +445,7 @@ function enter(r, id, pin) {
   TEAM = r.team || [];
   store(S);
   $('who').textContent = 'Logged in as ' + S.name + ' (' + S.id + ')';
-  only('menu'); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')'; acaCan();
+  only('menu'); topLoad(); $('mwho').textContent = 'KAUST ID ' + S.id + ' - what do you want to do?'; $('mhello').textContent = 'Hello, ' + S.name; $('bwho').textContent = S.name; $('awho').textContent = S.name + ' (' + S.id + ')'; acaCan();
   $('mApp').classList.toggle('hide', !r.approver);
   pushInit(true);
   if (r.approver) apLoad(false);
@@ -731,6 +741,26 @@ onContract();
 function bad(id, on) { $('f-' + id).classList.toggle('bad', !!on); return !on; }
 ['wo', 'log', 'date', 'start', 'end'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 
+// ---- Home card: this month's top service and top employee (user 2026-12-11), WOs sent from the app
+function tcase(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/(^|[ \-'])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+function topDraw(r) {
+  var b = $('topm'); if (!r || !r.ok || !r.total) { b.classList.add('hide'); return; }
+  var one = function (L, cls, label, short) {
+    var f = L[0]; if (!f) return '';
+    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="t1">' + apEsc(short ? tcase(f.name) : f.name) + '</div><div class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</div>' +
+      L.slice(1).map(function (x, i) { return '<div class="t2">' + (i + 2) + '. ' + apEsc(short ? tcase(x.name) : x.name) + ' · ' + x.n + '</div>'; }).join('') + '</div>';
+  };
+  b.innerHTML = '<div class="th"><b>This month</b><span>' + apEsc(r.month) + ' · ' + r.total + ' WOs sent</span></div><div class="tg">' +
+    one(r.services || [], '', '🏆 Top service', false) + one(r.people || [], 'p', '⭐ Top employee', true) + '</div>';
+  b.classList.remove('hide');
+}
+var TOPT = 0;
+function topLoad() {
+  try { topDraw(JSON.parse(localStorage.getItem('wo-top') || 'null')); } catch (e) {}
+  if (!S || Date.now() - TOPT < 120000) return; TOPT = Date.now();
+  post({ action: 'stats', id: S.id, pin: S.pin }).then(function (r) { if (r && r.ok) { try { localStorage.setItem('wo-top', JSON.stringify(r)); } catch (e) {} topDraw(r); } }).catch(function () {});
+}
+new MutationObserver(function () { if (!$('menu').classList.contains('hide')) topLoad(); }).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
 // ---- Duration under start/end (user 2026-12-11): warn above 8 h
 function durShow() {
   var s = $('start').value, e = $('end').value, d = $('dur');
