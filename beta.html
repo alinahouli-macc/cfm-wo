@@ -183,6 +183,11 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 .msum .vs button:active{transform:scale(.95)}.msum .vs b{display:block;font-size:19px}.msum .vs small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .msum .vs .w{background:#fff7e6;border-color:#ffe2a8;color:#a15c07}.msum .vs .o{background:#e9f9f0;border-color:#bfead2;color:#08704a}.msum .vs .x{background:#fff0ee;border-color:#ffd0ca;color:#b42318}.msum .vs .z{background:#f7f9fb;border-color:#edf1f5;color:#9fb3c8}
 .msum .none{padding:18px 12px;text-align:center;color:#829ab1;font-size:14px}
+.voice{display:flex;gap:8px;align-items:center;margin:8px 0 0;flex-wrap:wrap}
+.voice button{border:1px solid #0b6e4f;background:#fff;color:#0b6e4f;border-radius:999px;font:inherit;font-size:14px;font-weight:700;padding:8px 14px;cursor:pointer}
+.voice button.on{background:#d92d20;border-color:#d92d20;color:#fff}
+.voice select{width:auto;font:inherit;font-size:13px;padding:7px 8px;border:1px solid #d0d5dd;border-radius:999px;background:#fff}
+.voice small{flex:1 1 100%;font-size:12px;color:var(--muted)}
 .topm .tc.p .rk i u{background:linear-gradient(90deg,#f79009,#fdb022)}
 .phrow{display:flex;gap:8px}.phrow .addph{flex:1;margin:0}
 .wwarn{margin-top:6px;padding:8px 10px;border-radius:8px;font-size:13px}.wwarn.w-bad{background:#fdecec;color:#b42318}.wwarn.w-wait{background:#fffaeb;color:#b54708}.wwarn.w-ok{background:#ecfdf3;color:#067647}
@@ -277,7 +282,7 @@ tr.wor{cursor:pointer}
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-16 12:12</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-16 13:17</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -287,7 +292,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-16 12:12</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-16 13:17</p>
     </div>
   </div>
 
@@ -1539,6 +1544,44 @@ new MutationObserver(function () {
   if (!inApp) { if ($('ntall')) $('ntall').className = 'tall hide'; } else setTimeout(ntLoad, 1500);
 }).observe($('bwho'), { childList: true });
 new MutationObserver(function () { if (!$('menu').classList.contains('hide')) ntLoad(); }).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
+
+// ---- Voice to text for the log fields (user 2026-12-16), uses the phone's own speech recognition
+(function () {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, stopNow = null;
+  ['log', 'lutext'].forEach(function (id) {
+    var t = $(id); if (!t) return;
+    var box = document.createElement('div'); box.className = 'voice';
+    t.parentNode.insertBefore(box, t.nextSibling);
+    if (!SR) { box.innerHTML = '<small>To dictate, tap the microphone on your phone keyboard.</small>'; return; }
+    box.innerHTML = '<button type="button">🎤 Speak</button><select aria-label="Speaking language"><option value="en-US">English</option><option value="ar-SA">العربية</option></select><small></small>';
+    var b = box.children[0], sel = box.children[1], msg = box.children[2], rec = null, on = false;
+    try { sel.value = localStorage.getItem('voice-lang') || 'en-US'; } catch (e) {}
+    sel.onchange = function () { try { localStorage.setItem('voice-lang', sel.value); } catch (e) {} stop(); };
+    function stop(note) { on = false; b.classList.remove('on'); b.textContent = '🎤 Speak'; msg.textContent = note || ''; if (rec) { try { rec.stop(); } catch (e) {} } }
+    function listen() {
+      rec = new SR(); rec.lang = sel.value; rec.interimResults = false; rec.continuous = false;
+      rec.onresult = function (e) {
+        var said = ''; for (var i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) said += e.results[i][0].transcript;
+        said = said.trim(); if (!said) return;
+        var v = (t.value.replace(/\s+$/, '') + ' ' + said.charAt(0).toUpperCase() + said.slice(1)).trim();
+        t.value = t.maxLength > 0 ? v.slice(0, t.maxLength) : v;
+        t.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      rec.onerror = function (e) {
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        stop(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Allow the microphone for this app in the phone settings.' : 'Voice typing did not work here. Use the microphone on your keyboard.');
+      };
+      // phones end after each sentence: start again until Stop is pressed
+      rec.onend = function () { if (on && t.offsetParent && !document.hidden) listen(); else if (on) stop(); };
+      try { rec.start(); } catch (e) { stop('Voice typing did not work here. Use the microphone on your keyboard.'); }
+    }
+    b.onclick = function () {
+      if (on) return stop();
+      if (stopNow) stopNow();
+      on = true; stopNow = stop; b.classList.add('on'); b.textContent = '■ Stop'; msg.textContent = 'Listening… speak, then press Stop and check the text.'; listen();
+    };
+  });
+})();
 
 // ---- Installable web app (2026-11-30) ----
 var INST = null;
