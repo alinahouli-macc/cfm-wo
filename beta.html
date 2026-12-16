@@ -167,6 +167,8 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 .msum .ring div{width:60px;height:60px;border-radius:50%;background:#143852;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .msum .ring b{font-size:19px}.msum .ring small{font-size:9px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
 .msum .ttl b{display:block;font-size:17px}.msum .ttl small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+.msum .hd{cursor:pointer}.msum .ttl{flex:1;min-width:0}.msum .arw{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:12px}
+.msum .err{display:inline-block;margin-top:5px;background:#d92d20;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
 .msum .per{display:flex;gap:4px;margin:12px 12px 0;padding:4px;background:#eef2f6;border-radius:12px}
 .msum .per button{flex:1;border:none;background:none;font:inherit;font-size:13px;font-weight:700;color:#52606d;padding:7px 0;border-radius:9px;cursor:pointer}
 .msum .per button.on{background:#fff;color:#102a43;box-shadow:0 1px 4px rgba(16,42,67,.18)}
@@ -275,7 +277,7 @@ tr.wor{cursor:pointer}
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-16 11:19</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · beta 2026-12-16 12:12</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -285,7 +287,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-16 11:19</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · beta 2026-12-16 12:12</p>
     </div>
   </div>
 
@@ -831,7 +833,7 @@ function topDraw(r) {
     var nm = function (x) { return apEsc(isP ? tcase(x.name) : x.name); };
     return '<div class="tc ' + cls + '" data-k="' + (isP ? 'p' : 's') + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">🥇</div>' +
       '<div class="t1">' + nm(f) + '</div><span class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</span></div>' +
-      L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '<button type="button" class="more">See all ›</button></div>';
+      L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
   };
   b.innerHTML = '<div class="th"><span class="tro">🏆</span><span><b>' + apEsc(String(r.month || '').split(' ')[0]) + ' champions</b><small>Most WOs sent from the app</small></span><span class="tot"><b>' + r.total + '</b><small>WOs</small></span></div><div class="tg">' +
     col(r.services || [], '', 'Top service', false) + col(r.people || [], 'p', 'Top employee', true) + '</div>';
@@ -1491,7 +1493,8 @@ function sumDraw(r) {
   SUMR = r;
   var b = $('msum'), KINDS = [['Work orders', 'close', r.closes, ['ERROR', 'CANCEL'], '🧰', '#e7f6ee'], ['Materials', 'mat', r.mine, ['ERROR', 'REJECTED'], '📦', '#fff4e5'], ['Log updates', 'log', r.logs, ['ERROR'], '📝', '#e8f1fb'], ['ACA forms', 'aca', r.acas, ['ERROR', 'CANCEL'], '📋', '#f1ecfd']];
   if (!KINDS.some(function (k) { return (k[2] || []).length; })) { b.classList.add('hide'); return; }
-  var p = perGet(), info = perInfo(p), tot = [0, 0, 0];
+  var p = perGet(), info = perInfo(p), tot = [0, 0, 0], open = false;
+  try { open = localStorage.getItem('msum-open-' + S.id) === '1'; } catch (e) {}
   var rows = KINDS.map(function (k) {
     var c = [0, 0, 0];
     (k[2] || []).filter(info.test).forEach(function (q) { var s = String(q.status || '').toUpperCase(); if (s === 'TEST') return; c[s === 'CLOSED' || s === 'DONE' ? 1 : k[3].indexOf(s) >= 0 ? 2 : 0]++; });
@@ -1506,14 +1509,16 @@ function sumDraw(r) {
   if (p.m === 'day') pick = '<input type="date" value="' + info.v + '" max="' + today_() + '">';
   if (p.m === 'month') pick = '<input type="month" value="' + info.v + '" max="' + today_().slice(0, 7) + '">';
   if (p.m === 'year') { var ys = [today_().slice(0, 4)]; KINDS.forEach(function (k) { (k[2] || []).forEach(function (q) { var y = dayOf(q).slice(0, 4); if (y && ys.indexOf(y) < 0) ys.push(y); }); }); pick = '<select>' + ys.sort().reverse().map(function (y) { return '<option' + (y === info.v ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>'; }
-  b.innerHTML = '<div class="hd"><div class="ring" style="background:' + ring + '"><div><b>' + all + '</b><small>requests</small></div></div><div class="ttl"><b>My summary</b><small>' + apEsc(info.label) + '</small><small>' + (all ? Math.round(pc(1)) + '% done' + (tot[2] ? ' · ' + tot[2] + ' need attention' : '') : 'Nothing sent yet') + '</small></div></div>' +
+  b.innerHTML = '<div class="hd" role="button" tabindex="0" aria-expanded="' + open + '"><div class="ring" style="background:' + ring + '"><div><b>' + all + '</b><small>requests</small></div></div><div class="ttl"><b>My summary</b><small>' + apEsc(info.label) + '</small><small>' + (all ? Math.round(pc(1)) + '% done' : 'Nothing sent yet') + '</small>' + (tot[2] ? '<span class="err">' + tot[2] + ' error' + (tot[2] > 1 ? 's' : '') + '</span>' : '') + '</div><span class="arw">' + (open ? '▲' : '▼') + '</span></div>' + (!open ? '' :
     '<div class="per">' + [['today', 'Today'], ['day', 'Day'], ['month', 'Month'], ['year', 'Year']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (p.m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
     (pick ? '<div class="pick">' + pick + '</div>' : '') +
-    (rows.length ? rows.map(function (x) { return '<div class="it"><button type="button" class="nm" data-t="' + x.t + '" data-f="all"><span class="ic" style="background:' + x.bg + '">' + x.ic + '</span><b>' + x.name + '</b><em>' + x.n + ' ›</em></button><div class="bar2">' + seg(x.c[1], '#2fc487', x.n) + seg(x.c[0], '#ffb020', x.n) + seg(x.c[2], '#f04438', x.n) + '</div><div class="vs">' + val(x, 0, 'w', 'wait', 'Waiting') + val(x, 1, 'o', 'ok', 'Done') + val(x, 2, 'x', 'bad', 'Problem') + '</div></div>'; }).join('') : '<div class="none">No requests in this period.</div>');
+    (rows.length ? rows.map(function (x) { return '<div class="it"><button type="button" class="nm" data-t="' + x.t + '" data-f="all"><span class="ic" style="background:' + x.bg + '">' + x.ic + '</span><b>' + x.name + '</b><em>' + x.n + ' ›</em></button><div class="bar2">' + seg(x.c[1], '#2fc487', x.n) + seg(x.c[0], '#ffb020', x.n) + seg(x.c[2], '#f04438', x.n) + '</div><div class="vs">' + val(x, 0, 'w', 'wait', 'Waiting') + val(x, 1, 'o', 'ok', 'Done') + val(x, 2, 'x', 'bad', 'Problem') + '</div></div>'; }).join('') : '<div class="none">No requests in this period.</div>'));
   b.classList.remove('hide');
+  var hd = b.querySelector('.hd'); hd.onclick = function () { try { localStorage.setItem('msum-open-' + S.id, open ? '0' : '1'); } catch (e) {} sumDraw(SUMR); };
+  hd.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hd.onclick(); } };
   Array.prototype.forEach.call(b.querySelectorAll('.per button'), function (e) { e.onclick = function () { perSet({ m: e.getAttribute('data-m'), v: '' }); sumDraw(SUMR); }; });
   var inp = b.querySelector('.pick input, .pick select');
-  if (inp) inp.onchange = function () { if (!inp.value) return; perSet({ m: p.m, v: inp.value }); sumDraw(SUMR); };
+  if (inp) inp.onchange = function () { if (!inp.value) return; perSet({ m: p.m, v: inp.value === today_().slice(0, inp.value.length) ? '' : inp.value }); sumDraw(SUMR); };
   Array.prototype.forEach.call(b.querySelectorAll('.it button'), function (e) { e.onclick = function () {
     var t = e.getAttribute('data-t'); myLoad(null, t); MYWF = e.getAttribute('data-f'); MYPER = info;   // the list shows the same period and value
     if (t === 'mat') { MYFROM = 'menu'; $('myback').textContent = 'Home'; } }; });
