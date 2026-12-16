@@ -1,0 +1,505 @@
+<!doctype html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="icon" href="../icon-192.png">
+<title>CFM WO Back office</title>
+<style>
+:root{--g:#0b6e4f;--g2:#e7f6ee;--bg:#eef2f0;--line:#e4e7ec;--tx:#1d2433;--mut:#667085;--red:#b42318;--red2:#fef3f2;--amb:#b54708;--amb2:#fffaeb}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--g);color:#fff}
+header h1{font-size:16px;margin:0;font-weight:700}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:#fff;opacity:.8;font:inherit;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer}
+nav button.on{opacity:1;background:rgba(255,255,255,.18)}
+header .me{margin-left:auto;font-size:13px;opacity:.9}
+header .me button{margin-left:10px;background:none;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
+main{max-width:1400px;margin:0 auto;padding:18px 20px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.06);margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 12px}
+.per{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.per button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:inherit}
+.per button.on{background:var(--g);border-color:var(--g);color:#fff}
+.per span{margin-left:6px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.kpi:hover{border-color:var(--g)}
+.kpi small{display:block;color:var(--mut);font-size:12px}
+.kpi b{font-size:26px;font-weight:700}
+.kpi.bad b{color:var(--red)}.kpi.wait b{color:var(--amb)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.bars div{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.bars span:first-child{width:120px;color:var(--mut)}
+.bars i{display:block;height:14px;background:var(--g);border-radius:3px;min-width:2px}
+.bars em{font-style:normal;color:var(--mut)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:12px}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select{font:inherit;padding:7px 9px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:var(--tx)}
+#q{width:260px}
+.btn{font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:#fff;cursor:pointer}
+.btn.lt{background:#fff;color:var(--g)}
+.btn.red{background:#fff;color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.tw{overflow:auto;max-height:calc(100vh - 250px);border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:#f9fafb;text-align:left;font-weight:600;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid #f2f4f7;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6fbf8}
+td.nw{white-space:nowrap}
+td.tx{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:#f2f4f7;color:#344054;white-space:nowrap}
+.p-Problem{background:var(--red2);color:var(--red)}.p-Waiting{background:var(--amb2);color:var(--amb)}
+.p-Closed,.p-Added{background:var(--g2);color:var(--g)}
+.muted{color:var(--mut)}
+#login{max-width:360px;margin:12vh auto}
+#login label{display:block;margin:12px 0 4px;font-weight:600}
+#login input{width:100%;padding:10px 12px}
+#login .btn{width:100%;margin-top:16px;padding:11px}
+.err{color:var(--red);min-height:20px;margin-top:10px}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;box-shadow:-8px 0 24px rgba(16,24,40,.15);z-index:40;transform:translateX(105%);transition:transform .2s;overflow:auto;padding:20px}
+#drawer.on{transform:none}
+#drawer dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:14px 0}
+#drawer dt{color:var(--mut)}#drawer dd{margin:0;white-space:pre-wrap;word-break:break-word}
+#drawer .acts{display:flex;gap:8px;margin-top:16px}
+#shade{position:fixed;inset:0;background:rgba(16,24,40,.25);z-index:35;display:none}#shade.on{display:block}
+.hide{display:none!important}
+.run{padding:12px 16px}.run .rh{display:flex;justify-content:space-between;gap:8px}
+.run .rb{height:8px;background:var(--g2);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.run .rb i{display:block;height:100%;width:0;background:var(--g);border-radius:99px;transition:width 1s linear}
+.run.work .rb i{width:35%!important;animation:runmove 1.4s ease-in-out infinite;transition:none}
+@keyframes runmove{from{margin-left:-35%}to{margin-left:100%}}
+.run .muted{font-size:12px}
+.bform{display:grid;grid-template-columns:140px 1fr;gap:10px 14px;align-items:center;max-width:720px}
+.bform label{font-weight:600}.bform textarea{font:inherit;padding:7px 9px;border:1px solid #d0d5dd;border-radius:8px;min-height:80px;resize:vertical}
+.bform input[type=text],.bform input[type=url],.bform textarea{width:100%}
+.bform .hint{grid-column:2;color:var(--mut);font-size:12px;margin-top:-6px}
+.phone{width:360px;max-width:100%;background:#eef2f0;border:1px solid var(--line);border-radius:18px;padding:14px}
+.phone .hl{font-size:19px;font-weight:700;margin:10px 0 2px}.phone .h2{color:var(--mut);font-size:13px}
+/* same look as the app (build.js BANNER block) */
+.bnr{position:relative;margin:4px 0 12px}
+.bnr .tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;aspect-ratio:2/1;background:#dfe5e2}
+.bnr .tr::-webkit-scrollbar{display:none}
+.bnr .sl{flex:0 0 100%;scroll-snap-align:center}.bnr img{width:100%;height:100%;object-fit:cover;display:block}
+.bnr .dots{display:flex;justify-content:center;gap:6px;margin-top:6px}.bnr .dots i{width:7px;height:7px;border-radius:50%;background:#c4ccc8}.bnr .dots i.on{background:var(--g);width:18px;border-radius:4px}
+.blist{list-style:none;margin:12px 0;padding:0}
+.blist li{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+.blist li.off{opacity:.55}
+.blist img{width:120px;aspect-ratio:2/1;object-fit:cover;border-radius:6px;background:#eee}
+.blist .f{display:grid;grid-template-columns:70px 1fr;gap:6px 8px;align-items:center;font-size:13px}
+.blist .f input[type=url]{width:100%}
+.blist .mv{display:flex;flex-direction:column;gap:4px}.blist .mv button{font:inherit;padding:3px 8px;border:1px solid #d0d5dd;background:#fff;border-radius:6px;cursor:pointer}
+.blist .mv .del{color:var(--red);border-color:#fecdca}
+#busy{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:6px 14px;border-radius:99px;font-size:13px;z-index:50}
+/* phone screens (user 2026-12-16): nothing runs off the side, table rows become cards */
+@media (max-width:700px){
+header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}
+header h1{order:1}
+header .me{order:2;font-size:12px;text-align:right}
+header .me button{margin-left:6px}
+nav{order:3;width:100%}
+nav button{flex:1;padding:7px 4px}
+main{padding:12px 10px 30px}
+.card{padding:12px}
+.cols{grid-template-columns:minmax(0,1fr);gap:0}
+.cols>.card{min-width:0}
+.per{gap:6px}.per button{padding:7px 12px}.per span{width:100%;margin:0}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{padding:10px 12px}
+.bars span:first-child{width:105px;flex:none}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.filters label{min-width:0}.filters label:first-child,.filters>span{grid-column:1/-1}
+input,select{font-size:16px;min-width:0;max-width:100%}
+input:not([type=checkbox]),select,#q{width:100%}
+.tw{max-height:none;overflow:visible;border:0;background:none}
+.tw table,.tw tbody{display:block}.tw thead{display:none}
+.tw tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.tw td{display:block;border:0;padding:0;min-width:0}
+.tw td:empty{display:none}
+.tw td.tx{width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;color:var(--mut)}
+#drawer{padding:14px}#drawer dl{grid-template-columns:100px minmax(0,1fr)}
+.bform{grid-template-columns:minmax(0,1fr)}.bform .hint{grid-column:1}
+.blist li{grid-template-columns:minmax(0,1fr)}.blist img{width:100%}.blist .mv{flex-direction:row}
+}
+</style>
+</head>
+<body>
+<header class="hide" id="top">
+  <h1>CFM WO Back office</h1>
+  <nav><button data-p="dash" class="on">Dashboard</button><button data-p="wo">Work orders</button><button data-p="bn">App banner</button></nav>
+  <div class="me"><span id="who"></span><button id="out" type="button">Sign out</button></div>
+</header>
+<div id="busy" class="hide">Loading…</div>
+
+<div id="login" class="card hide">
+  <h2>Sign in</h2>
+  <p class="muted">Admins only. Use your CFM WO app KAUST ID and password.</p>
+  <label for="lid">KAUST ID</label><input id="lid" inputmode="numeric" autocomplete="username">
+  <label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password">
+  <button class="btn" id="lbtn" type="button">Sign in</button>
+  <div class="err" id="lmsg"></div>
+</div>
+
+<main id="dash" class="hide">
+  <div class="card run" id="run"><div class="rh"><b id="runTxt"></b><span id="runLeft"></span></div><div class="rb"><i id="runFill"></i></div><div class="muted" id="runSub"></div></div>
+  <div class="per" id="per"><button type="button" data-p="all">Summary</button><button type="button" data-p="month">Month</button><button type="button" data-p="yesterday">Yesterday</button><button type="button" data-p="today" class="on">Today</button><span class="muted" id="perTxt"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="cols">
+    <div class="card"><h2>Close WO by status</h2><div class="bars" id="bStat_close"></div></div>
+    <div class="card"><h2>Material reservations by status</h2><div class="bars" id="bStat_mat"></div></div>
+    <div class="card"><h2>Log updates by status</h2><div class="bars" id="bStat_log"></div></div>
+    <div class="card"><h2>ACA forms by status</h2><div class="bars" id="bStat_aca"></div></div>
+    <div class="card"><h2>Requests by contract</h2><div class="bars" id="bCon"></div></div>
+    <div class="card"><h2 id="hDays">Last 7 days (all requests)</h2><div class="bars" id="bDays"></div></div>
+  </div>
+  <div class="card"><h2>Needs attention (problem rows)</h2><div class="tw" style="max-height:none"><table><thead><tr><th>Received</th><th>Type</th><th>WO</th><th>Contract</th><th>Submitted by</th><th>Note</th></tr></thead><tbody id="att"></tbody></table></div></div>
+  <p class="muted" id="dAt"></p>
+</main>
+
+<main id="wo" class="hide">
+  <div class="filters">
+    <label>Search<input id="q" placeholder="WO, name, ID, text…"></label>
+    <label>Type<select id="fKind"><option value="">All</option><option value="close">Close WO</option><option value="mat">Material reservation</option><option value="log">Log update</option><option value="aca">ACA form</option></select></label>
+    <label>Status<select id="fStat"><option value="">All</option><option>Waiting</option><option>Pending approval</option><option>Approved</option><option>Rejected</option><option>New</option><option>In progress</option><option>Problem</option><option>Closed</option><option>Added to Maximo</option><option>Cancelled</option><option>Test</option></select></label>
+    <label>Contract<select id="fCon"><option value="">All</option><option>CFM</option><option>NHC</option><option>ACA</option></select></label>
+    <label>From<input id="fFrom" type="date"></label>
+    <label>To<input id="fTo" type="date"></label>
+    <button class="btn" id="go" type="button">Search</button>
+    <button class="btn lt" id="csv" type="button">Export CSV</button>
+    <span class="muted" id="cnt"></span>
+  </div>
+  <div class="tw"><table><thead><tr><th>Received</th><th>Type</th><th>WO</th><th>Contract</th><th>Status</th><th>Submitted by</th><th>Unit / Location / Bldg</th><th>Text</th><th>Note</th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+
+<main id="bn" class="hide">
+  <div class="cols">
+    <div class="card"><h2>App home-screen banners (photos)</h2>
+      <p class="muted">Best size: wide photos, 2 : 1 (e.g. 1600 × 800). Photos are made smaller before upload. Up to 10. Everyone who opens the app can see them, so no private information in the photos.</p>
+      <div class="filters">
+        <label>Add photos<input id="bFile" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label>Change every<select id="bIv"><option value="3">3 s</option><option value="5">5 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label>
+      </div>
+      <ul class="blist" id="bList"></ul>
+      <button class="btn" id="bSave" type="button">Save changes</button> <span class="muted" id="bMsg"></span>
+      <p class="muted" id="bLast"></p>
+    </div>
+    <div class="card"><h2>Preview (app home screen)</h2>
+      <div class="phone"><div id="bPrev"></div><p class="hl">Hello, Technician</p><p class="h2">KAUST ID 123456 - what do you want to do?</p></div>
+      <p class="muted">Only photos switched on (and not past their date) are shown. Technicians see changes the next time they open the app or go back to its home screen. They can swipe; the photos also change by themselves.</p>
+    </div>
+  </div>
+</main>
+
+<div id="shade"></div>
+<aside id="drawer"><button class="btn lt" id="dx" type="button">Close</button><h2 id="dTitle" style="margin:14px 0 0"></h2><dl id="dl"></dl><div class="acts" id="acts"></div><div class="err" id="dmsg"></div></aside>
+
+<script>
+window.google = { script: { run: (function mk(ok, bad) {
+  return new Proxy({}, { get: function (t, k) {
+    if (k === 'withSuccessHandler') return function (f) { return mk(f, bad); };
+    if (k === 'withFailureHandler') return function (f) { return mk(ok, f); };
+    return function () {
+      var body = JSON.stringify({ api: 'bo', fn: k, args: Array.prototype.slice.call(arguments) });
+      fetch('https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { if (ok) ok(r); }, function () { if (bad) bad(new Error('Connection problem')); });
+    };
+  } });
+})() } };
+</script>
+<script>
+var T = null, ROWS = [], CUR = null;
+try { T = localStorage.getItem('bo_t'); } catch (e) {}
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+function busy(on) { $('busy').classList.toggle('hide', !on); }
+function call(fn, args, done, quiet) {   // quiet: background refresh, no "Loading" box
+  if (!quiet) busy(true);
+  var r = google.script.run.withSuccessHandler(function (res) {
+    if (!quiet) busy(false);
+    if (res && res.signin) { signedOut(res.message); return; }
+    done(res || { ok: false, message: 'No answer' });
+  }).withFailureHandler(function (e) { if (!quiet) busy(false); done({ ok: false, message: (e && e.message) || 'Connection problem' }); });
+  r[fn].apply(r, [T].concat(args || []));
+}
+function show(p) {
+  ['login', 'dash', 'wo', 'bn'].forEach(function (x) { $(x).classList.toggle('hide', x !== p); });
+  $('top').classList.toggle('hide', p === 'login');
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.dataset.p === p); });
+}
+function signedOut(msg) { T = null; try { localStorage.removeItem('bo_t'); } catch (e) {} show('login'); $('lmsg').textContent = msg || ''; $('lid').focus(); }
+
+// ----- sign-in -----
+$('lbtn').onclick = function () {
+  $('lmsg').textContent = ''; $('lbtn').disabled = true;
+  busy(true);
+  google.script.run.withSuccessHandler(function (r) {
+    busy(false); $('lbtn').disabled = false;
+    if (!r.ok) { $('lmsg').textContent = r.message; return; }
+    T = r.token; try { localStorage.setItem('bo_t', T); } catch (e) {}
+    $('lpw').value = ''; start(r.name + ' (' + r.id + ')');
+  }).withFailureHandler(function (e) { busy(false); $('lbtn').disabled = false; $('lmsg').textContent = e.message; }).login($('lid').value, $('lpw').value);
+};
+$('lpw').onkeydown = function (e) { if (e.key === 'Enter') $('lbtn').click(); };
+$('out').onclick = function () { google.script.run.logout(T); signedOut(''); };
+function start(name) { $('who').textContent = name; show('dash'); loadDash(); }
+Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
+  b.onclick = function () { show(b.dataset.p); if (b.dataset.p === 'dash') loadDash(); else if (b.dataset.p === 'bn') loadBanner(); else if (!ROWS.length) loadRows(); };
+});
+
+// ----- app banners (photos) -----
+var BL = [], BTIMER = null, BDIRTY = false;
+function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function bannerFill(b) {
+  BL = (b.list || []).map(function (x) { return { id: x.id, name: x.name, on: !!x.on, link: x.link || '', until: x.until || '', img: x.img }; });
+  $('bIv').value = String([3, 5, 8, 12].indexOf(b.interval) >= 0 ? b.interval : 5);
+  $('bLast').textContent = b.at ? 'Last saved ' + b.at + ' by ' + b.by : 'No banners yet.';
+  BDIRTY = false; drawList();
+}
+function dirty() { BDIRTY = true; $('bMsg').textContent = 'Not saved yet.'; drawPrev(); }
+function drawList() {
+  var ul = $('bList'); ul.textContent = '';
+  if (!BL.length) ul.appendChild(el('li', 'muted', 'No photos yet - add one above.'));
+  BL.forEach(function (x, i) {
+    var li = el('li', x.on ? '' : 'off'), im = el('img'); im.src = x.img; im.alt = x.name; li.appendChild(im);
+    var f = el('div', 'f');
+    f.appendChild(el('span', 'muted', 'Photo')); f.appendChild(el('span', '', (i + 1) + '. ' + x.name));
+    var on = el('input'); on.type = 'checkbox'; on.checked = x.on; on.onchange = function () { x.on = on.checked; li.className = x.on ? '' : 'off'; dirty(); };
+    var ol = el('label'); ol.appendChild(on); ol.appendChild(document.createTextNode(' Show in the app'));
+    f.appendChild(el('span', 'muted', 'Show')); f.appendChild(ol);
+    var ln = el('input'); ln.type = 'url'; ln.placeholder = 'https://... (optional, opens when tapped)'; ln.value = x.link; ln.oninput = function () { x.link = ln.value.trim(); dirty(); };
+    f.appendChild(el('span', 'muted', 'Link')); f.appendChild(ln);
+    var un = el('input'); un.type = 'date'; un.value = x.until; un.onchange = function () { x.until = un.value; dirty(); };
+    var uw = el('span'); uw.appendChild(un); uw.appendChild(el('span', 'muted', '  empty = always'));
+    f.appendChild(el('span', 'muted', 'Until')); f.appendChild(uw);
+    li.appendChild(f);
+    var mv = el('div', 'mv');
+    var up = el('button', '', '↑'); up.type = 'button'; up.title = 'Move up'; up.disabled = !i; up.onclick = function () { BL.splice(i - 1, 0, BL.splice(i, 1)[0]); drawList(); dirty(); };
+    var dn = el('button', '', '↓'); dn.type = 'button'; dn.title = 'Move down'; dn.disabled = i === BL.length - 1; dn.onclick = function () { BL.splice(i + 1, 0, BL.splice(i, 1)[0]); drawList(); dirty(); };
+    var del = el('button', 'del', 'Delete'); del.type = 'button';
+    del.onclick = function () { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Sure?'; return; } BL.splice(i, 1); drawList(); dirty(); };
+    mv.appendChild(up); mv.appendChild(dn); mv.appendChild(del); li.appendChild(mv);
+    ul.appendChild(li);
+  });
+  drawPrev();
+}
+function drawPrev() {   // same markup + behaviour as the app (build.js BANNER block)
+  var p = $('bPrev'); p.textContent = ''; clearInterval(BTIMER);
+  var t = today(), show = BL.filter(function (x) { return x.on && (!x.until || x.until >= t); });
+  if (!show.length) { p.appendChild(el('p', 'muted', '(no photo switched on - the app shows no banner)')); return; }
+  var w = el('div', 'bnr'), tr = el('div', 'tr'), dots = el('div', 'dots');
+  show.forEach(function (x) { var s = el('div', 'sl'), im = el('img'); im.src = x.img; s.appendChild(im); tr.appendChild(s); dots.appendChild(el('i')); });
+  w.appendChild(tr); if (show.length > 1) w.appendChild(dots); p.appendChild(w);
+  var cur = 0, mark = function () { Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === cur ? 'on' : ''; }); };
+  tr.onscroll = function () { cur = Math.round(tr.scrollLeft / tr.clientWidth); mark(); }; mark();
+  if (show.length > 1) BTIMER = setInterval(function () { cur = (cur + 1) % show.length; tr.scrollTo({ left: cur * tr.clientWidth, behavior: 'smooth' }); }, (+$('bIv').value || 5) * 1000);
+}
+$('bIv').onchange = dirty;
+function loadBanner() { $('bMsg').textContent = ''; call('getBanners', [], function (r) { if (!r.ok) { $('bMsg').textContent = r.message; return; } bannerFill(r.banners); }); }
+$('bSave').onclick = function () {
+  $('bMsg').textContent = ''; $('bSave').disabled = true;
+  call('saveBanners', [{ interval: +$('bIv').value, list: BL.map(function (x) { return { id: x.id, on: x.on, link: x.link, until: x.until }; }) }], function (r) {
+    $('bSave').disabled = false;
+    if (!r.ok) { $('bMsg').textContent = r.message; return; }
+    bannerFill(r.banners); $('bMsg').textContent = 'Saved.';
+  });
+};
+// resize in the browser: longest side max 1600 px, JPEG (keeps uploads small and fast in the app)
+function shrink(file, done) {
+  var rd = new FileReader();
+  rd.onload = function () {
+    var im = new Image();
+    im.onload = function () {
+      var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      done(null, { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+    };
+    im.onerror = function () { done('Could not read ' + file.name); };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+$('bFile').onchange = function () {
+  var files = Array.prototype.slice.call($('bFile').files); $('bFile').value = '';
+  if (!files.length) return;
+  if (BDIRTY) { $('bMsg').textContent = 'Save or reload your changes first, then add photos.'; return; }
+  var next = function () {
+    var f = files.shift(); if (!f) return;
+    $('bMsg').textContent = 'Uploading ' + f.name + '…';
+    shrink(f, function (err, ph) {
+      if (err) { $('bMsg').textContent = err; return next(); }
+      call('addBanner', [ph], function (r) {
+        if (!r.ok) { $('bMsg').textContent = r.message; return; }
+        bannerFill(r.banners); $('bMsg').textContent = f.name + ' added.'; next();
+      });
+    });
+  };
+  next();
+};
+
+// ----- dashboard -----
+function bars(box, obj, sortByKey) {
+  box.textContent = '';
+  var keys = Object.keys(obj); if (!keys.length) { box.appendChild(el('p', 'muted', 'No data')); return; }
+  keys.sort(sortByKey ? undefined : function (a, b) { return obj[b] - obj[a]; });
+  var max = Math.max.apply(null, keys.map(function (k) { return obj[k]; }));
+  keys.forEach(function (k) {
+    var d = el('div'); d.appendChild(el('span', '', k));
+    var i = el('i'); i.style.width = Math.round(obj[k] / max * 260) + 'px'; d.appendChild(i);
+    d.appendChild(el('em', '', obj[k])); box.appendChild(d);
+  });
+}
+function kpi(label, val, cls, filt) {
+  var k = el('div', 'kpi ' + (cls || '')); k.appendChild(el('small', '', label)); k.appendChild(el('b', '', val));
+  k.onclick = function () { setFilters(filt || {}); show('wo'); loadRows(); };
+  return k;
+}
+// Top filter (user 2026-12-05): Summary (all) / Month / Yesterday / Today - every number and chart below follows it.
+var PER = 'today', PERNAME = { all: 'Summary - all requests', month: 'This month', yesterday: 'Yesterday', today: 'Today' };
+document.querySelectorAll('#per button').forEach(function (b) { b.onclick = function () {
+  PER = b.getAttribute('data-p'); document.querySelectorAll('#per button').forEach(function (x) { x.classList.toggle('on', x === b); }); loadDash();
+}; });
+function loadDash(quiet) {
+  if (!quiet) $('perTxt').textContent = 'Loading…';
+  call('dashboard', [PER], function (r) {
+    if (!r.ok) { if (!quiet) { $('dAt').textContent = r.message; $('perTxt').textContent = ''; } return; }
+    if (r.period !== PER) return;   // an older answer, the user picked another period meanwhile
+    var K = ['close', 'mat', 'log', 'aca'], tot = function (f) { return K.reduce(function (a, k) { return a + f(r[k]); }, 0); }, st = function (n) { return tot(function (x) { return x.byStatus[n] || 0; }); }, b = $('kpis');
+    var P = function (o) { o = o || {}; if (r.from) o.from = r.from; if (r.to) o.to = r.to; return o; };   // KPI click -> list for the same period
+    $('perTxt').textContent = PERNAME[r.period] + (r.from ? ' (' + r.from + (r.to && r.to !== r.from ? ' to ' + r.to : '') + ')' : '');
+    b.textContent = '';
+    b.appendChild(kpi('All requests', tot(function (x) { return x.total; }), '', P()));
+    b.appendChild(kpi('Waiting', st('Waiting'), 'wait', P({ status: 'Waiting' })));
+    b.appendChild(kpi('Pending approval', st('Pending approval'), 'wait', P({ status: 'Pending approval' })));
+    b.appendChild(kpi('Problem', st('Problem'), 'bad', P({ status: 'Problem' })));
+    b.appendChild(kpi('Close WO', r.close.total, '', P({ kind: 'close' })));
+    b.appendChild(kpi('Material reservations', r.mat.total, '', P({ kind: 'mat' })));
+    b.appendChild(kpi('Log updates', r.log.total, '', P({ kind: 'log' })));
+    b.appendChild(kpi('ACA forms', r.aca.total, '', P({ kind: 'aca' })));
+    K.forEach(function (k) { bars($('bStat_' + k), r[k].byStatus); });
+    var con = {}; K.forEach(function (k) { var o = r[k].byContract; for (var x in o) con[x] = (con[x] || 0) + o[x]; }); bars($('bCon'), con);
+    var days = {}; K.forEach(function (k) { var o = r[k].days; for (var x in o) days[x] = (days[x] || 0) + o[x]; }); bars($('bDays'), days, true);
+    $('hDays').textContent = r.period === 'all' ? 'Last 7 days (all requests)' : r.period === 'month' ? 'Each day this month' : 'Requests on the day';
+    var t = $('att'); t.textContent = '';
+    if (!r.attention.length) { var tr = el('tr'); var td = el('td', 'muted', 'Nothing needs attention.'); td.colSpan = 6; tr.appendChild(td); t.appendChild(tr); }
+    r.attention.forEach(function (x) { t.appendChild(rowEl(x, ['received', 'kind', 'wo', 'contract', 'by', 'note'])); });
+    $('dAt').textContent = 'Updated ' + r.at;
+    RUNQ = r.queue || RUNQ; runTick();
+  }, quiet);
+}
+
+// ----- runner timer (user 2026-12-16) -----
+// The PC task runs every 15 min at about :03 :18 :33 :48, 07:33 - 23:18 Riyadh (schedule + its fixed delay).
+// The page cannot see the PC, so the countdown is by schedule; "working" comes from the sheet (PROCESSING rows).
+var RUNQ = { waiting: 0, working: 0 };
+function runSlots(now) {   // now = ms shifted to Riyadh, read with getUTC*
+  var day = Math.floor(now / 864e5) * 864e5, prev = day - 864e5 + (23 * 60 + 18) * 6e4;
+  for (var d = day; ; d += 864e5) for (var m = 7 * 60 + 33; m <= 23 * 60 + 18; m += 15) {
+    var t = d + m * 6e4; if (t > now) return { prev: prev, next: t }; prev = t;
+  }
+}
+function runTick() {
+  var now = Date.now() + 3 * 36e5, x = runSlots(now), left = Math.ceil((x.next - now) / 1000), night = x.next - x.prev > 36e5;
+  var two = function (n) { return ('0' + n).slice(-2); }, at = new Date(x.next), w = RUNQ.working, q = RUNQ.waiting;
+  $('run').classList.toggle('work', w > 0);
+  $('runTxt').textContent = w ? 'Runner is working' : night ? 'Runner is off for the night' : 'Next runner run';
+  $('runLeft').textContent = w ? w + (w === 1 ? ' request' : ' requests') : night ? 'starts ' + two(at.getUTCHours()) + ':' + two(at.getUTCMinutes()) : 'in ' + Math.floor(left / 60) + ':' + two(left % 60);
+  $('runFill').style.width = Math.min(100, Math.max(0, (now - x.prev) / (x.next - x.prev) * 100)) + '%';
+  $('runSub').textContent = (q ? q + ' waiting for the runner' : 'Nothing waiting') + ' · time is by schedule (PC must be on)';
+}
+setInterval(runTick, 1000); runTick();
+
+// ----- live data (user 2026-12-16): the open page refreshes itself every 30 s and when you come back to it -----
+function refresh() {
+  if (!T || document.hidden) return;
+  if (!$('dash').classList.contains('hide')) loadDash(true);
+  else if (!$('wo').classList.contains('hide')) loadRows(true);
+}
+setInterval(refresh, 30000);
+document.addEventListener('visibilitychange', refresh);
+
+// ----- work orders -----
+function setFilters(f) {
+  $('q').value = f.q || ''; $('fKind').value = f.kind || ''; $('fStat').value = f.status || '';
+  $('fCon').value = f.contract || ''; $('fFrom').value = f.from || ''; $('fTo').value = f.to || '';
+}
+function filters() { return { q: $('q').value, kind: $('fKind').value, status: $('fStat').value, contract: $('fCon').value, from: $('fFrom').value, to: $('fTo').value, limit: 2000 }; }
+var KIND = { close: 'Close WO', mat: 'Material reservation', log: 'Log update', aca: 'ACA form' };
+function cell(x, k) {
+  if (k === 'kind') return el('td', '', KIND[x.kind]);
+  if (k === 'status') { var td = el('td'); td.appendChild(el('span', 'pill p-' + String(x.status).split(' ')[0], x.status)); return td; }
+  if (k === 'place') return el('td', '', x.kind === 'close' ? x.unit : x.kind === 'mat' ? x.service : x.location);
+  return el('td', (k === 'text' || k === 'note') ? 'tx' : (k === 'received' || k === 'kind' || k === 'wo') ? 'nw' : '', x[k]);
+}
+function rowEl(x, keys) { var tr = el('tr'); keys.forEach(function (k) { tr.appendChild(cell(x, k)); }); tr.onclick = function () { openRow(x); }; return tr; }
+var LSEQ = 0;
+function loadRows(quiet) {
+  var seq = ++LSEQ;
+  call('list', [filters()], function (r) {
+    if (seq !== LSEQ || (!r.ok && quiet)) return;
+    var t = $('rows'); t.textContent = '';
+    if (!r.ok) { $('cnt').textContent = r.message; return; }
+    ROWS = r.rows;
+    $('cnt').textContent = r.total > r.rows.length ? ('Showing ' + r.rows.length + ' of ' + r.total) : (r.total + ' rows');
+    r.rows.forEach(function (x) { t.appendChild(rowEl(x, ['received', 'kind', 'wo', 'contract', 'status', 'by', 'place', 'text', 'note'])); });
+  }, quiet);
+}
+$('go').onclick = function () { loadRows(); };
+['q', 'fFrom', 'fTo'].forEach(function (i) { $(i).onkeydown = function (e) { if (e.key === 'Enter') loadRows(); }; });
+['fKind', 'fStat', 'fCon'].forEach(function (i) { $(i).onchange = function () { loadRows(); }; });
+$('csv').onclick = function () {
+  if (!ROWS.length) return;
+  var cols = ['received', 'kind', 'wo', 'contract', 'status', 'by', 'unit', 'location', 'type', 'date', 'start', 'end', 'ids', 'asset', 'down', 'service', 'task', 'rid', 'approver', 'decision', 'form', 'result', 'auditor', 'attachment', 'pdf', 'text', 'maximoLog', 'note'];
+  var q = function (v) { v = v === undefined || v === null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  var csv = [cols.join(',')].concat(ROWS.map(function (x) { return cols.map(function (c) { return q(c === 'kind' ? KIND[x.kind] : x[c]); }).join(','); })).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+  a.download = 'cfm-wo-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+};
+
+// ----- detail -----
+var LABELS = [['kind', 'Type'], ['status', 'Status'], ['received', 'Received'], ['by', 'Submitted by'], ['wo', 'WO'], ['contract', 'Contract'], ['service', 'Service'],
+  ['unit', 'Unit'], ['location', 'Location'], ['type', 'Work type'], ['date', 'Date'], ['start', 'Start'], ['end', 'End'], ['ids', 'KAUST IDs'], ['asset', 'Asset'],
+  ['down', 'Asset down'], ['rid', 'Request ID'], ['task', 'Task'], ['items', 'Items'], ['approver', 'Approver'], ['decision', 'Decision'],
+  ['form', 'ACA form'], ['result', 'ACA result'], ['auditor', 'KAUST rep.'], ['comments', 'Comments'], ['attachment', 'Photos'], ['pdf', 'PDF'], ['sid', 'Submission ID'], ['text', 'Text'], ['maximoLog', 'Maximo log'], ['note', 'Note'], ['row', 'Sheet row']];
+function openRow(x) {
+  CUR = x; $('dmsg').textContent = '';
+  $('dTitle').textContent = KIND[x.kind] + ' — WO ' + (x.wo || '?');
+  var dl = $('dl'); dl.textContent = '';
+  LABELS.forEach(function (p) { var v = p[0] === 'kind' ? KIND[x.kind] : x[p[0]]; if (v === undefined || v === '') return; dl.appendChild(el('dt', '', p[1])); dl.appendChild(el('dd', '', v)); });
+  var a = $('acts'); a.textContent = '';
+  if (x.kind === 'close' || x.kind === 'log') {   // re-send / cancel only for Close WO and Log update rows
+  if (x.status === 'Problem') a.appendChild(actBtn('Re-send', 'btn', 'resend', 'The closer will try this row again on its next run.'));
+  if (x.status === 'Waiting' || x.status === 'Problem') a.appendChild(actBtn('Cancel request', 'btn red', 'cancel', 'The closer will skip this row.'));
+  }
+  $('drawer').classList.add('on'); $('shade').classList.add('on');
+}
+function actBtn(label, cls, action, hint) {
+  var b = el('button', cls, label); b.type = 'button'; b.title = hint;
+  b.onclick = function () {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to confirm'; $('dmsg').textContent = hint; return; }
+    b.disabled = true;
+    call('setStatus', [CUR.kind, CUR.row, action], function (r) {
+      if (!r.ok) { b.disabled = false; $('dmsg').textContent = r.message; return; }
+      closeDrawer(); if (!$('wo').classList.contains('hide')) loadRows(); else loadDash();
+    });
+  };
+  return b;
+}
+function closeDrawer() { $('drawer').classList.remove('on'); $('shade').classList.remove('on'); }
+$('dx').onclick = closeDrawer; $('shade').onclick = closeDrawer;
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+// ----- start -----
+if (T) { busy(true); google.script.run.withSuccessHandler(function (r) { busy(false); if (r.ok) start(r.user.name + ' (' + r.user.id + ')'); else signedOut(''); }).withFailureHandler(function () { busy(false); show('login'); $('lmsg').textContent = 'Connection problem. Reload the page to try again.'; }).me(T); }
+else signedOut('');
+</script>
+</body>
+</html>
