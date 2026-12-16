@@ -100,6 +100,10 @@
   #ablist.closed { display:none; } #abwrap:has(#ablist.closed) input.q { border-radius:8px; }
 /* Usability pass (user, 2026-12-03) */
 .tile small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:3px;line-height:1.3}
+.nbar{background:#fffaeb;border:1px solid #fec84b;border-radius:10px;padding:12px;margin:0 0 14px}
+.nbar p{margin:0 0 10px;font-size:14px;line-height:1.4;color:#7a2e0e}.nbar p b{font-size:15px}
+.nbar .nrow{display:flex;gap:8px;align-items:center}.nbar .nrow .go{flex:1;width:auto;background:#b54708}
+.nbar .later{border:none;background:none;color:var(--muted);font:inherit;font-weight:600;padding:12px 10px;cursor:pointer}
 #mNotif:disabled{background:none!important;color:var(--muted);font-size:13px;font-weight:400;padding:6px;box-shadow:none}
 .sec{font-size:12px;font-weight:700;color:#0b6e4f;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;padding-top:14px;border-top:1px solid #eef0f3}
 .sec.first{margin-top:4px;padding-top:0;border-top:0}
@@ -219,16 +223,20 @@ tr.wor{cursor:pointer}
     <div class="hrow"><p class="hello" id="mhello">Hello</p><div class="qcall"><a class="wc" href="tel:0128080925" id="cWcc" aria-label="Call WCC 925 (0128080925)" title="WCC 925"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><i>925</i></a><a class="em" href="tel:0128080911" id="cEm" aria-label="Call Emergency 911 (0128080911)" title="Emergency 911"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><i>911</i></a></div></div>
     <p class="hello2" id="mwho"></p>
     <div class="topm hide" id="topm"></div>
+    <!-- Notification banner (user 2026-12-16 "Add a turn-on prompt"): requesters without a device in Push Subs got no notices -->
+    <div class="nbar hide" id="nbar" role="status">
+      <p id="nbarTxt"><b>Turn on notifications</b><br>Get a message on this phone when your WO is closed or has an error, and when your materials are reserved.</p>
+      <div class="nrow"><button class="go" type="button" id="mNotif">Turn on</button><button class="later" type="button" id="nLater">Later</button></div>
+    </div>
     <div class="tiles">
       <button class="tile" type="button" id="mClose"><span class="ic" style="background:#e7f6ee;color:#0b6e4f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Closing WO<small>Complete a work order</small></button>
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
       <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<small>Reserve and approvals</small><span class="bd" id="matn"></span></button>
       <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form<small>Asset condition check</small></button>
     </div>
-    <button class="go hide" type="button" id="mNotif" style="margin-top:16px;background:#344054">Turn on notifications</button>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-11 15:51</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-16 09:29</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -238,7 +246,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-11 15:51</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-16 09:29</p>
     </div>
   </div>
 
@@ -1168,25 +1176,46 @@ var VAPID = 'BIGQ8eOhuXH32NsnlTWuySWnojQHWWHDex2TjcPtX0zjQJpDNxVYumqtyo4uGXUueB1
 function pushOk() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function b64u8(t) { var r = atob((t + '='.repeat((4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
 function pushSave(sub) { return post({ action: 'pushsub', id: S.id, pin: S.pin, sub: JSON.stringify(sub), device: navigator.userAgent.slice(0, 120) }); }
-function pushInit(appr) {
-  var b = $('mNotif'); b.classList.add('hide');
-  if (!appr || !pushOk()) return;
-  if (Notification.permission === 'denied') { b.textContent = 'Notifications are blocked - allow them in the phone settings'; b.disabled = true; b.classList.remove('hide'); return; }
-  navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
-    if (sub && Notification.permission === 'granted') pushSave(sub).catch(function () {});
-    else b.classList.remove('hide');
-  }).catch(function () {});
+// Banner above the tiles (2026-12-16): shown to everyone who has no notifications on this device yet.
+// Modes: 'on' = Turn on button | 'blocked' = allow in phone settings | 'ios' = add to Home Screen first. "Later" hides it 3 days.
+var NBAR_KEY = 'nbarLater', NBAR_DAYS = 3;
+function nbarLater() { try { return Number(localStorage.getItem(NBAR_KEY) || 0) > Date.now(); } catch (e) { return false; } }
+function nbarShow(mode) {
+  var bar = $('nbar'), b = $('mNotif'), t = $('nbarTxt');
+  if (!mode || nbarLater()) { bar.classList.add('hide'); return; }
+  b.disabled = false; b.textContent = 'Turn on'; b.classList.toggle('hide', mode !== 'on');
+  t.innerHTML = mode === 'blocked'
+    ? '<b>Notifications are blocked</b><br>To get a message when your WO is closed or has an error, or your materials are reserved: open the phone settings, find this app (or the browser), and allow notifications.'
+    : mode === 'ios'
+    ? '<b>Get notifications on iPhone</b><br>Add this app to the Home Screen first: tap the Share button in Safari, then <b>Add to Home Screen</b>. Open it from the Home Screen and tap Turn on.'
+    : '<b>Turn on notifications</b><br>Get a message on this phone when your WO is closed or has an error, and when your materials are reserved.';
+  if (mode === 'ios') $('iosHint').classList.add('hide');
+  bar.classList.remove('hide');
 }
+function pushInit(appr) {
+  if (!appr) return nbarShow(null);
+  if (!pushOk()) return nbarShow(/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'ios' : null);
+  if (Notification.permission === 'denied') return nbarShow('blocked');
+  navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+    if (sub && Notification.permission === 'granted') { nbarShow(null); pushSave(sub).catch(function () {}); }
+    else nbarShow('on');
+  }).catch(function () { nbarShow('on'); });
+}
+$('nLater').onclick = function () {
+  try { localStorage.setItem(NBAR_KEY, String(Date.now() + NBAR_DAYS * 864e5)); } catch (e) {}
+  $('nbar').classList.add('hide');
+};
 $('mNotif').onclick = function () {
-  var b = $('mNotif'); b.disabled = true;
+  var b = $('mNotif'); b.disabled = true; b.textContent = 'Turning on...';
   Notification.requestPermission().then(function (p) {
-    if (p !== 'granted') throw new Error('Notifications were not allowed.');
+    if (p !== 'granted') { nbarShow(p === 'denied' ? 'blocked' : 'on'); throw new Error('Notifications were not allowed.'); }
     return navigator.serviceWorker.ready;
   }).then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(VAPID) }); })
   .then(pushSave).then(function (r) {
     if (!r.ok) throw new Error(r.message || 'Could not turn on notifications.');
-    b.textContent = 'Notifications are on'; setTimeout(function () { b.classList.add('hide'); b.disabled = false; b.textContent = 'Turn on notifications'; }, 2500);
-  }).catch(function (e) { b.disabled = false; alert(e.message || 'Could not turn on notifications.'); });
+    $('nbarTxt').innerHTML = '<b>Notifications are on</b><br>You will get a message on this phone.'; b.classList.add('hide');
+    setTimeout(function () { $('nbar').classList.add('hide'); }, 2500);
+  }).catch(function (e) { b.disabled = false; b.textContent = 'Turn on'; alert(e.message || 'Could not turn on notifications.'); });
 };
 // Re-check approver status / pending count whenever the app comes back to the front (2026-12-01).
 document.addEventListener('visibilitychange', function () {
