@@ -377,7 +377,7 @@ function loadDash(quiet) {
     $('perTxt').textContent = PERNAME[r.period] + (r.from ? ' (' + r.from + (r.to && r.to !== r.from ? ' to ' + r.to : '') + ')' : '');
     b.textContent = '';
     b.appendChild(kpi('All requests', tot(function (x) { return x.total; }), '', P()));
-    b.appendChild(kpi('Waiting', st('Waiting'), 'wait', P({ status: 'Waiting' })));
+    b.appendChild(kpi('Waiting', st('Waiting') + st('New') + st('Approved'), 'wait', P({ status: 'Waiting' })));
     b.appendChild(kpi('Pending approval', st('Pending approval'), 'wait', P({ status: 'Pending approval' })));
     b.appendChild(kpi('Problem', st('Problem'), 'bad', P({ status: 'Problem' })));
     b.appendChild(kpi('Close WO', r.close.total, '', P({ kind: 'close' })));
