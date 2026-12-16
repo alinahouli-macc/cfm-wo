@@ -68,7 +68,8 @@ td.tx{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #drawer.on{transform:none}
 #drawer dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:14px 0}
 #drawer dt{color:var(--mut)}#drawer dd{margin:0;white-space:pre-wrap;word-break:break-word}
-#drawer .acts{display:flex;gap:8px;margin-top:16px}
+#drawer .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#drawer .acts .wide{width:100%;padding:12px}
 #cmt{display:block;width:100%;min-height:76px;margin:6px 0 4px;padding:8px 10px;font:inherit;font-size:16px;border:1px solid #d0d5dd;border-radius:8px;resize:vertical}
 #shade{position:fixed;inset:0;background:rgba(16,24,40,.25);z-index:35;display:none}#shade.on{display:block}
 .hide{display:none!important}
@@ -199,7 +200,7 @@ input:not([type=checkbox]),select,#q{width:100%}
 </main>
 
 <div id="shade"></div>
-<aside id="drawer"><button class="btn lt" id="dx" type="button">Close</button><h2 id="dTitle" style="margin:14px 0 0"></h2><dl id="dl"></dl><div id="cmtBox" class="hide"><label for="cmt"><b>Your note to the runner</b></label><textarea id="cmt" maxlength="300" placeholder="Example: the location is correct, proceed"></textarea><div class="muted">Write it, then tap Re-send. The runner follows it on its next run.</div></div><div class="acts" id="acts"></div><div class="err" id="dmsg"></div></aside>
+<aside id="drawer"><button class="btn lt" id="dx" type="button">Close</button><h2 id="dTitle" style="margin:14px 0 0"></h2><dl id="dl"></dl><div id="cmtBox" class="hide"><label for="cmt"><b>Your note to the runner</b></label><textarea id="cmt" maxlength="300" placeholder="Example: the location is correct, proceed"></textarea><div class="muted">Checked and fine? Tap "Audited". For anything else, write it and tap Re-send.</div></div><div class="acts" id="acts"></div><div class="err" id="dmsg"></div></aside>
 
 <script>
 window.google = { script: { run: (function mk(ok, bad) {
@@ -478,17 +479,19 @@ function openRow(x) {
   var a = $('acts'); a.textContent = '';
   $('cmt').value = ''; $('cmtBox').classList.toggle('hide', !((x.kind === 'close' || x.kind === 'log') && x.status === 'Problem'));
   if (x.kind === 'close' || x.kind === 'log') {   // re-send / cancel only for Close WO and Log update rows
+  // one tap for the usual case (user 2026-12-16)
+  if (x.status === 'Problem') a.appendChild(actBtn('Audited - proceed with closing', 'btn wide', 'resend', 'You have checked this problem. The runner will go ahead on its next run.', 'Audited. Proceed with the closing.'));
   if (x.status === 'Problem') a.appendChild(actBtn('Re-send', 'btn', 'resend', 'The runner will try this row again on its next run, following your note if you wrote one.'));
   if (x.status === 'Waiting' || x.status === 'Problem') a.appendChild(actBtn('Cancel request', 'btn red', 'cancel', 'The closer will skip this row.'));
   }
   $('drawer').classList.add('on'); $('shade').classList.add('on');
 }
-function actBtn(label, cls, action, hint) {
+function actBtn(label, cls, action, hint, say) {   // say: fixed note to the runner
   var b = el('button', cls, label); b.type = 'button'; b.title = hint;
   b.onclick = function () {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to confirm'; $('dmsg').textContent = hint; return; }
     b.disabled = true;
-    call('setStatus', [CUR.kind, CUR.row, action, action === 'resend' ? $('cmt').value : ''], function (r) {
+    call('setStatus', [CUR.kind, CUR.row, action, action === 'resend' ? (say || $('cmt').value) : ''], function (r) {
       if (!r.ok) { b.disabled = false; $('dmsg').textContent = r.message; return; }
       closeDrawer(); if (!$('wo').classList.contains('hide')) loadRows(); else loadDash();
     });
