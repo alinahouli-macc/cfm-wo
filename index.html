@@ -78,6 +78,10 @@
   body { background:#eef2f0; }
   main { padding:0 14px 92px; }
   .bar { position:sticky; top:0; z-index:5; margin:0 -14px 14px; padding:12px 16px; background:var(--brand); color:#fff; display:flex; align-items:center; gap:10px; }
+  .bell{position:relative;flex:none;border:none;background:rgba(255,255,255,.16);color:#fff;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .bell.hide,.bdg.hide{display:none} .bdg{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d92d20;color:#fff;font:700 11px/18px system-ui;text-align:center}
+  .nt{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #f2f4f7;background:none;font:inherit;font-size:14px;padding:11px 0;cursor:pointer;color:inherit}
+  .nt small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.nt.new b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:4px;background:#d92d20;margin-right:7px}
   .bar .bt { font-weight:700; font-size:17px; } .bar .bu { margin-left:auto; font-size:13px; opacity:.92; text-align:right; }
   form, .card { border-radius:14px; box-shadow:0 1px 3px rgba(16,24,40,.08); }
   .card { background:var(--card); padding:16px; }
@@ -143,6 +147,42 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 .topm .rk{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:2px 6px;font-size:12px;color:#344054;margin-top:6px}
 .topm .rk span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topm .rk b{font-size:11.5px;color:#475467}
 .topm .rk i{grid-column:2/4;display:block;height:5px;border-radius:9px;background:#eef0f2;overflow:hidden}.topm .rk i u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#12896a,#4cc79d)}
+.topm .tc{cursor:pointer}.topm .more{display:block;width:100%;margin-top:10px;border:none;background:none;color:#0b6e4f;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:6px 0}
+.tall{position:fixed;inset:0;z-index:60;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}
+.tall.hide{display:none}
+.tall .box{background:#fff;width:100%;max-width:560px;max-height:85vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0}
+.tall .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eef0f3}
+.tall .hd b{flex:1;font-size:16px}.tall .hd button{border:none;background:#eef2f0;border-radius:8px;font:inherit;font-weight:600;padding:6px 12px;cursor:pointer}
+.tall .ls{overflow:auto;padding:4px 16px 20px}
+.tall .row{display:grid;grid-template-columns:30px 1fr auto;gap:3px 8px;align-items:center;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:14px}
+.tall .row span{overflow-wrap:anywhere}.tall .row i{grid-column:2/4;height:5px;border-radius:9px;background:#eef0f2;overflow:hidden}
+.tall .row u{display:block;height:100%;background:#12896a}
+.tall .row small{display:block;font-size:12px;color:var(--muted)}.tall .row.sv{cursor:pointer}
+.tall .sub{display:none;padding:2px 0 8px 38px;border-bottom:1px solid #f2f4f7}.tall .sub.open{display:block}
+.tall .sub div{display:flex;gap:10px;justify-content:space-between;padding:5px 0;font-size:13px;color:#344054}
+.msum{background:#fff;border-radius:20px;overflow:hidden;margin:0 0 14px;box-shadow:0 8px 22px rgba(16,42,67,.14),0 1px 2px rgba(16,24,40,.06)}
+.msum.hide{display:none}
+.msum .hd{display:flex;align-items:center;gap:14px;padding:16px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#2b6f8f 0%,#163f5c 55%,#102a43 100%)}
+.msum .ring{flex:none;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.msum .ring div{width:60px;height:60px;border-radius:50%;background:#143852;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.msum .ring b{font-size:19px}.msum .ring small{font-size:9px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.msum .ttl b{display:block;font-size:17px}.msum .ttl small{display:block;font-size:12.5px;opacity:.85;margin-top:2px}
+.msum .hd{cursor:pointer}.msum .ttl{flex:1;min-width:0}.msum .arw{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:12px}
+.msum .err{display:inline-block;margin-top:5px;background:#d92d20;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.msum .per{display:flex;gap:4px;margin:12px 12px 0;padding:4px;background:#eef2f6;border-radius:12px}
+.msum .per button{flex:1;border:none;background:none;font:inherit;font-size:13px;font-weight:700;color:#52606d;padding:7px 0;border-radius:9px;cursor:pointer}
+.msum .per button.on{background:#fff;color:#102a43;box-shadow:0 1px 4px rgba(16,42,67,.18)}
+.msum .pick{margin:8px 12px 0}.msum .pick input,.msum .pick select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #d9e2ec;border-radius:10px;background:#fff}
+.msum .it{padding:12px 12px 0}.msum .it:last-child{padding-bottom:12px}
+.msum .nm{display:flex;align-items:center;gap:10px;width:100%;border:none;background:none;font:inherit;color:inherit;padding:0 0 8px;cursor:pointer;text-align:left}
+.msum .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.msum .nm b{flex:1;font-size:14px}.msum .nm em{font-style:normal;font-size:12px;color:#829ab1;font-weight:700}
+.msum .bar2{display:flex;height:6px;border-radius:6px;overflow:hidden;background:#eef2f6;margin:0 0 8px}.msum .bar2 i{display:block;height:100%}
+.msum .vs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.msum .vs button{border:1px solid transparent;border-radius:12px;font:inherit;cursor:pointer;padding:7px 0 6px;line-height:1.15;transition:transform .1s}
+.msum .vs button:active{transform:scale(.95)}.msum .vs b{display:block;font-size:19px}.msum .vs small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.msum .vs .w{background:#fff7e6;border-color:#ffe2a8;color:#a15c07}.msum .vs .o{background:#e9f9f0;border-color:#bfead2;color:#08704a}.msum .vs .x{background:#fff0ee;border-color:#ffd0ca;color:#b42318}.msum .vs .z{background:#f7f9fb;border-color:#edf1f5;color:#9fb3c8}
+.msum .none{padding:18px 12px;text-align:center;color:#829ab1;font-size:14px}
 .topm .tc.p .rk i u{background:linear-gradient(90deg,#f79009,#fdb022)}
 .phrow{display:flex;gap:8px}.phrow .addph{flex:1;margin:0}
 .wwarn{margin-top:6px;padding:8px 10px;border-radius:8px;font-size:13px}.wwarn.w-bad{background:#fdecec;color:#b42318}.wwarn.w-wait{background:#fffaeb;color:#b54708}.wwarn.w-ok{background:#ecfdf3;color:#067647}
@@ -177,7 +217,7 @@ tr.wor{cursor:pointer}
 <body>
 <main>
   <div class="logos"><img src="logo-macc.png" alt="MACC" class="lm"><img src="logo-kaust.png" alt="KAUST" class="lk"></div>
-  <header class="bar"><div class="bt" id="appname">MACC FieldLink</div><div class="bu" id="bwho"></div></header>
+  <header class="bar"><div class="bt" id="appname">MACC FieldLink</div><div class="bu" id="bwho"></div><button type="button" class="bell hide" id="bell" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg hide" id="bellN"></span></button></header>
   <div id="acaBox" class="hide"><iframe id="acaFrame" title="ACA form"></iframe></div>
   <nav id="nav" class="nav hide"><button type="button" id="nHome" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button><button type="button" id="nMy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>My requests</button><button type="button" id="nAcct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
   <!-- Login -->
@@ -223,6 +263,7 @@ tr.wor{cursor:pointer}
     <div class="hrow"><p class="hello" id="mhello">Hello</p><div class="qcall"><a class="wc" href="tel:0128080925" id="cWcc" aria-label="Call WCC 925 (0128080925)" title="WCC 925"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><i>925</i></a><a class="em" href="tel:0128080911" id="cEm" aria-label="Call Emergency 911 (0128080911)" title="Emergency 911"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><i>911</i></a></div></div>
     <p class="hello2" id="mwho"></p>
     <div class="topm hide" id="topm"></div>
+    <div class="msum hide" id="msum"></div>
     <!-- Notification banner (user 2026-12-16 "Add a turn-on prompt"): requesters without a device in Push Subs got no notices -->
     <div class="nbar hide" id="nbar" role="status">
       <p id="nbarTxt"><b>Turn on notifications</b><br>Get a message on this phone when your WO is closed or has an error, and when your materials are reserved.</p>
@@ -236,7 +277,7 @@ tr.wor{cursor:pointer}
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-16 09:29</p>
+    <p class="ver">MACC FieldLink · Version 2.0 · build 2026-12-19 15:11</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -246,7 +287,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-16 09:29</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.0 · build 2026-12-19 15:11</p>
     </div>
   </div>
 
@@ -790,13 +831,32 @@ function topDraw(r) {
   var col = function (L, cls, label, isP) {
     var f = L[0]; if (!f) return '';
     var nm = function (x) { return apEsc(isP ? tcase(x.name) : x.name); };
-    return '<div class="tc ' + cls + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">🥇</div>' +
+    return '<div class="tc ' + cls + '" data-k="' + (isP ? 'p' : 's') + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">🥇</div>' +
       '<div class="t1">' + nm(f) + '</div><span class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</span></div>' +
       L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
   };
   b.innerHTML = '<div class="th"><span class="tro">🏆</span><span><b>' + apEsc(String(r.month || '').split(' ')[0]) + ' champions</b><small>Most WOs sent from the app</small></span><span class="tot"><b>' + r.total + '</b><small>WOs</small></span></div><div class="tg">' +
     col(r.services || [], '', 'Top service', false) + col(r.people || [], 'p', 'Top employee', true) + '</div>';
   b.classList.remove('hide');
+  Array.prototype.forEach.call(b.querySelectorAll('.tc'), function (c) { c.onclick = function () { topAll(r, c.getAttribute('data-k') === 'p'); }; });
+}
+// Full ranking (user 2026-12-16): tap Top service / Top employee. Falls back to the top 3 if the server sends no full list.
+function topAll(r, isP) {
+  var full = isP ? r.peopleAll : r.servicesAll, L = full || (isP ? r.people : r.services) || [], max = L.length ? L[0].n : 1;
+  var o = $('tall');
+  if (!o) { o = document.createElement('div'); o.id = 'tall'; document.body.appendChild(o); }
+  o.className = 'tall';
+  var wos = function (n) { return n + ' WO' + (n > 1 ? 's' : ''); };
+  o.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>' + (isP ? 'All employees' : 'All services') + ' · ' + apEsc(r.month || '') + '</b><button type="button">Close</button></div><div class="ls">' +
+    L.map(function (x, i) {
+      var P = !isP && x.people, under = isP ? x.service : P ? P.length + ' employee' + (P.length > 1 ? 's' : '') + ' ▾' : '';
+      return '<div class="row' + (P ? ' sv' : '') + '"><b>' + (i + 1) + '</b><span>' + apEsc(isP ? tcase(x.name) : x.name) + (under ? '<small>' + apEsc(under) + '</small>' : '') + '</span><b>' + wos(x.n) + '</b><i><u style="width:' + Math.max(3, Math.round(x.n * 100 / max)) + '%"></u></i></div>' +
+        (P ? '<div class="sub">' + P.map(function (p) { return '<div><span>' + apEsc(tcase(p.name)) + '</span><b>' + p.n + '</b></div>'; }).join('') + '</div>' : '');
+    }).join('') +
+    (full ? '' : '<p class="note">Only the top 3 are available until the server update is published.</p>') + '</div></div>';
+  Array.prototype.forEach.call(o.querySelectorAll('.row.sv'), function (w) { w.onclick = function () { w.nextSibling.classList.toggle('open'); }; });
+  o.querySelector('button').onclick = function () { o.className = 'tall hide'; };
+  o.onclick = function (e) { if (e.target === o) o.className = 'tall hide'; };
 }
 var TOPT = 0;
 function topLoad() {
@@ -1290,12 +1350,24 @@ function myTabs() {
   var acaOk = !$('mAca').classList.contains('hide'), ab = document.querySelector('#mytabs button[data-t="aca"]');
   if (ab) ab.classList.toggle('hide', !acaOk); if (!acaOk && MYT === 'aca') MYT = 'close';
   document.querySelectorAll('#mytabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === MYT); }); }
+var MYWN = { wait: 'Waiting', ok: 'Done', bad: 'Problem' };
+var MYPER = null;
+function myP(L) { return (L || []).filter(function (q) { return !MYPER || MYPER.test(q); }); }
+function myF(L, bad) { return myP(L).filter(function (q) { if (MYWF === 'all') return true; var k = String(q.status || '').toUpperCase(); return k !== 'TEST' && (k === 'CLOSED' || k === 'DONE' ? 'ok' : bad.indexOf(k) >= 0 ? 'bad' : 'wait') === MYWF; }); }
+function myChip() {
+  if (MYWF === 'all' && !MYPER) return;
+  var p = document.createElement('div'); p.className = 'myf';
+  p.innerHTML = '<button type="button" class="on">' + apEsc([MYPER && MYPER.label, MYWF !== 'all' && MYWN[MYWF] + ' only'].filter(Boolean).join(' · ')) + '</button><button type="button">Show all</button>';
+  p.lastChild.onclick = function () { MYWF = 'all'; MYPER = null; myDraw(); }; $('mylist').insertBefore(p, $('mylist').firstChild);
+}
+function myNone(none) { $('mylist').innerHTML = '<div class="apnone">' + (MYWF === 'all' && !MYPER ? none : 'Nothing for this choice.') + '</div>'; myChip(); }
 function myDraw(rid) {
+  if (rid) MYWF = 'all';
   myTabs(); $('mymsg').className = 'msg'; if (!MYD) return;
   var L, h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Items</th><th>Status</th></tr>';
   if (MYT === 'close') {
     // My WOs (user 2026-12-11): status filter, tap a row for the work done, team, time, asset and the problem
-    L = MYD.closes || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">You have not sent any WO yet.</div>'; return; }
+    L = myP(MYD.closes); if (!L.length) { myNone('You have not sent any WO yet.'); return; }
     var grp = function (q) { var k = String(q.status || '').toUpperCase(); return k === 'CLOSED' || k === 'DONE' ? 'ok' : k === 'ERROR' || k === 'CANCEL' ? 'bad' : 'wait'; };
     var cnt = { all: L.length, wait: 0, ok: 0, bad: 0 }; L.forEach(function (q) { cnt[grp(q)]++; });
     if (MYFOCUS) MYWF = 'all';
@@ -1314,20 +1386,21 @@ function myDraw(rid) {
         (k === 'ERROR' ? '<br><span class="apd">Fix it and send the WO again, or contact the planner.</span>' : '') + '</td></tr>';
     });
     $('mylist').innerHTML = h + '</table>';
+    if (MYPER) myChip();
     $('mylist').querySelectorAll('.myf button').forEach(function (b) { b.onclick = function () { MYWF = b.getAttribute('data-f'); myDraw(); }; });
     $('mylist').querySelectorAll('tr.wor').forEach(function (r) { r.onclick = function () { var d = $('mylist').querySelector('tr[data-d="' + r.getAttribute('data-n') + '"]'); if (d) d.style.display = d.style.display === 'none' ? '' : 'none'; }; });
     pager($('mylist'), 'tr.wor', 15);
     if (MYFOCUS) { var fw = MYFOCUS; MYFOCUS = ''; focusRid($('mylist'), fw, $('mymsg'), 'WO ' + fw + ' was not found in your recent WOs.'); var fr = $('mylist').querySelector('tr.wor.hl'); if (fr) fr.onclick(); }
     return;
   } else if (MYT === 'aca') {   // ACA forms I submitted or inspected (user, 2026-12-05)
-    L = MYD.acas || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No ACA forms from you yet.</div>'; return; }
+    L = myF(MYD.acas, ['ERROR', 'CANCEL']); if (!L.length) { myNone('No ACA forms from you yet.'); return; }
     h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Asset</th><th>Status</th></tr>';
     L.forEach(function (q, n) { var k = String(q.status || '').toUpperCase(); h += '<tr data-rid="a' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.form) + '</span></td><td>' + apEsc(q.asset) + (q.bldg ? '<br><span class="apd">' + apEsc(q.bldg) + '</span>' : '') + (q.result ? '<br><span class="apd">Result ' + apEsc(q.result) + (q.total ? ' (' + apEsc(q.total) + ')' : '') + '</span>' : '') + (q.note && k !== 'CLOSED' ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(k === 'NEW' ? '' : q.status) + '</td></tr>'; });
   } else if (MYT === 'log') {
-    L = MYD.logs || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">No log updates from you yet.</div>'; return; }
+    L = myF(MYD.logs, ['ERROR']); if (!L.length) { myNone('No log updates from you yet.'); return; }
     L.forEach(function (q, n) { h += '<tr data-rid="l' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' + apEsc(q.text) + (q.note ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(q.status === 'DONE' ? 'Added' : q.status).replace('st-wait">Added', 'st-ok">Added to Maximo') + '</td></tr>'; });
   } else {
-    L = MYD.mine || []; if (!L.length) { $('mylist').innerHTML = '<div class="apnone">You have no material requests yet.</div>'; return; }
+    L = myF(MYD.mine, ['ERROR', 'REJECTED']); if (!L.length) { myNone('You have no material requests yet.'); return; }
     L.forEach(function (q) {
       h += '<tr data-rid="' + apEsc(q.rid) + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' +
         q.lines.map(function (l) { return '<span style="white-space:nowrap">' + apEsc(l.item) + ' <b>x' + apEsc(l.qty) + '</b>' + (l.rtf ? '<span class="rtf">RTF</span>' : '') + '</span>'; }).join('<br>') + '</td><td>' + stTag(q.status) +
@@ -1336,11 +1409,11 @@ function myDraw(rid) {
     });
   }
   $('mylist').innerHTML = h + '</table>';
-  pager($('mylist'), 'tr[data-rid]', 10);
+  pager($('mylist'), 'tr[data-rid]', 10); myChip();
   if (rid && MYT === 'mat') focusRid($('mylist'), rid, $('mymsg'), 'That request was not found in your recent requests.');
 }
 function myLoad(rid, tab, wo) {
-  MYFOCUS = wo || ''; MYT = rid ? 'mat' : (tab || 'close'); MYFROM = tab === 'mat' ? 'mat' : 'menu'; $('myback').textContent = MYFROM === 'mat' ? 'Materials' : 'Home';
+  MYPER = null; MYWF = 'all'; MYFOCUS = wo || ''; MYT = rid ? 'mat' : (tab || 'close'); MYFROM = tab === 'mat' ? 'mat' : 'menu'; $('myback').textContent = MYFROM === 'mat' ? 'Materials' : 'Home';
   only('my'); myTabs(); $('mylist').innerHTML = '<div class="apnone">Loading…</div>'; $('mymsg').className = 'msg';
   post({ action: 'myreq', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
@@ -1348,7 +1421,7 @@ function myLoad(rid, tab, wo) {
     MYD = r; myDraw(rid);
   }).catch(function () { $('mylist').innerHTML = ''; show($('mymsg'), 'Could not connect. Check your connection and try again.', false); });
 }
-document.querySelectorAll('#mytabs button').forEach(function (b) { b.onclick = function () { MYT = b.getAttribute('data-t'); if (MYD) myDraw(); else myTabs(); }; });
+document.querySelectorAll('#mytabs button').forEach(function (b) { b.onclick = function () { MYT = b.getAttribute('data-t'); MYWF = 'all'; MYPER = null; if (MYD) myDraw(); else myTabs(); }; });
 $('myback').onclick = function () { only(MYFROM); };
 $('mMat').onclick = function () { only('mat'); };
 $('mTeam').onclick = function () { teamLoad(); };
@@ -1358,6 +1431,114 @@ var PENDH = '';
 function tapHash(hh) { if (!hh || hh === '#') return; if (typeof S !== 'undefined' && S && S.id) goHash(hh); else PENDH = hh; }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { tapHash('#' + (String(e.data).split('#')[1] || '')); });
 window.addEventListener('hashchange', function () { tapHash(location.hash); });
+
+// ---- Notification bell (user 2026-12-16): results of my requests + requests waiting for my approval
+var NT = [], NTAT = 0, NTID = '', NTOK = false;
+function ntKey() { return 'nt-seen-' + S.id; }
+function ntSeen() { try { return JSON.parse(localStorage.getItem(ntKey()) || 'null'); } catch (e) { return null; } }
+function ntKeep(keys) { try { localStorage.setItem(ntKey(), JSON.stringify(keys.slice(-600))); } catch (e) {} }
+function ntBuild(r, ap) {
+  var out = [], add = function (key, title, sub, at, hash, bad) { out.push({ key: key, title: title, sub: sub || '', at: String(at || ''), hash: hash, bad: bad }); };
+  (ap || []).forEach(function (q) { add('a|' + q.rid, 'Waiting for your approval · WO ' + q.wo, String(q.by || '').replace(/^\d+\s*/, ''), q.received, '#approvals/' + q.rid, true); });
+  (r.closes || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (k === 'CLOSED' || k === 'DONE') add('c|' + q.wo + '|' + k, 'WO ' + q.wo + ' closed', q.log, q.received, '#mywo/' + q.wo); else if (k === 'ERROR') add('c|' + q.wo + '|' + k, 'WO ' + q.wo + ' not closed', q.note, q.received, '#mywo/' + q.wo, true); });
+  var MW = { DONE: 'Materials reserved', APPROVED: 'Material request approved', REJECTED: 'Material request rejected', ERROR: 'Material request has an error' };
+  (r.mine || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (MW[k]) add('m|' + q.rid + '|' + k, MW[k] + ' · WO ' + q.wo, q.reason || q.by, q.received, '#myreq/' + q.rid, k === 'REJECTED' || k === 'ERROR'); });
+  (r.logs || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (k === 'DONE' || k === 'ERROR') add('l|' + q.wo + '|' + q.received + '|' + k, (k === 'DONE' ? 'Log added' : 'Log not added') + ' · WO ' + q.wo, k === 'DONE' ? q.text : q.note, q.received, '', k === 'ERROR'); });
+  var t = function (x) { return x.at.replace(/\d+/g, function (d) { return d.length < 2 ? '0' + d : d; }); };
+  return out.sort(function (a, b) { return t(b).localeCompare(t(a)); }).slice(0, 40);
+}
+function ntBadge() {
+  var seen = ntSeen() || [], n = NT.filter(function (x) { return seen.indexOf(x.key) < 0; }).length;
+  $('bellN').textContent = n > 9 ? '9+' : n; $('bellN').classList.toggle('hide', !n);
+}
+function ntDraw(fresh) {
+  var o = $('ntall');
+  if (!o || o.className !== 'tall') return;
+  var off = typeof Notification !== 'undefined' && Notification.permission !== 'granted';
+  o.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>Notifications</b><button type="button">Close</button></div><div class="ls">' +
+    (off ? '<p class="note">Phone notifications are off on this device.' + (Notification.permission === 'denied' ? ' Allow them in the phone settings.' : ' <button type="button" id="ntOn">Turn on</button>') + '</p>' : '') +
+    (NT.length ? NT.map(function (x, i) { return '<button type="button" class="nt' + (fresh.indexOf(x.key) >= 0 ? ' new' : '') + '" data-i="' + i + '"><b>' + apEsc(x.title) + '</b><small>' + apEsc(x.sub.slice(0, 90)) + (x.sub ? ' · ' : '') + apEsc(x.at) + '</small></button>'; }).join('') : '<p class="note">' + (NTOK ? 'No notifications yet.' : 'Loading…') + '</p>') + '</div></div>';
+  var shut = function () { o.className = 'tall hide'; };
+  o.querySelector('.hd button').onclick = shut; o.onclick = function (e) { if (e.target === o) shut(); };
+  if ($('ntOn')) $('ntOn').onclick = function () { shut(); $('mNotif').click(); };
+  Array.prototype.forEach.call(o.querySelectorAll('.nt'), function (b) { b.onclick = function () { var x = NT[+b.getAttribute('data-i')]; shut(); if (x.hash) goHash(x.hash); else myLoad(null, 'log'); }; });
+}
+function ntLoad(force) {
+  if (!S || !S.id) return Promise.resolve();
+  if (NTID !== S.id) { NT = []; NTOK = false; NTAT = 0; NTID = S.id; ntBadge(); $('msum').classList.add('hide'); }
+  if (!force && Date.now() - NTAT < 120000) return Promise.resolve(); NTAT = Date.now();
+  var who = S.id, ask = !$('mApp').classList.contains('hide') ? post({ action: 'approvals', id: S.id, pin: S.pin }).catch(function () { return {}; }) : Promise.resolve({});
+  return Promise.all([post({ action: 'myreq', id: S.id, pin: S.pin }), ask]).then(function (a) {
+    if (!a[0] || !a[0].ok || !S || S.id !== who) return;
+    NT = ntBuild(a[0], a[1].pending); NTOK = true;
+    // first time on this device: only problems and approvals count as new
+    if (!ntSeen()) ntKeep(NT.filter(function (x) { return !x.bad; }).map(function (x) { return x.key; }));
+    ntBadge(); sumDraw(a[0]);
+  }).catch(function () {});
+}
+// ---- Home card (user 2026-12-16): my own requests by period and status; every value opens that list
+var SUMR = null, MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function d2(n) { return (n < 10 ? '0' : '') + n; }
+function today_() { var d = new Date(); return d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()); }
+// the server sends "MM-DD HH:MM" (no year): a month-day later than today belongs to last year
+function dayOf(q) { var t = String(q.received || ''), m = t.match(/^(\d{4}-\d{2}-\d{2})/); if (m) return m[1]; m = t.match(/^(\d{2}-\d{2})/); if (!m) return ''; var n = today_(); return (Number(n.slice(0, 4)) - (m[1] > n.slice(5) ? 1 : 0)) + '-' + m[1]; }
+function perGet() { try { var p = JSON.parse(localStorage.getItem('msum-period-' + S.id) || 'null'); if (p && p.m) return p; } catch (e) {} return { m: 'month', v: '' }; }
+function perSet(p) { try { localStorage.setItem('msum-period-' + S.id, JSON.stringify(p)); } catch (e) {} }
+function perInfo(p) {
+  var n = today_(), v = p.m === 'today' ? n : p.v || n.slice(0, p.m === 'day' ? 10 : p.m === 'month' ? 7 : 4);
+  var label = p.m === 'year' ? 'Year ' + v : p.m === 'month' ? MON[Number(v.slice(5, 7)) - 1] + ' ' + v.slice(0, 4) : (v === n ? 'Today, ' : '') + Number(v.slice(8)) + ' ' + MON[Number(v.slice(5, 7)) - 1] + ' ' + v.slice(0, 4);
+  return { v: v, label: label, test: function (q) { return dayOf(q).indexOf(v) === 0; } };
+}
+function sumDraw(r) {
+  SUMR = r;
+  var b = $('msum'), KINDS = [['Work orders', 'close', r.closes, ['ERROR', 'CANCEL'], '🧰', '#e7f6ee'], ['Materials', 'mat', r.mine, ['ERROR', 'REJECTED'], '📦', '#fff4e5'], ['Log updates', 'log', r.logs, ['ERROR'], '📝', '#e8f1fb'], ['ACA forms', 'aca', r.acas, ['ERROR', 'CANCEL'], '📋', '#f1ecfd']];
+  if (!KINDS.some(function (k) { return (k[2] || []).length; })) { b.classList.add('hide'); return; }
+  var p = perGet(), info = perInfo(p), tot = [0, 0, 0], open = false;
+  try { open = localStorage.getItem('msum-open-' + S.id) === '1'; } catch (e) {}
+  var rows = KINDS.map(function (k) {
+    var c = [0, 0, 0];
+    (k[2] || []).filter(info.test).forEach(function (q) { var s = String(q.status || '').toUpperCase(); if (s === 'TEST') return; c[s === 'CLOSED' || s === 'DONE' ? 1 : k[3].indexOf(s) >= 0 ? 2 : 0]++; });
+    c.forEach(function (n, i) { tot[i] += n; });
+    return { name: k[0], t: k[1], ic: k[4], bg: k[5], c: c, n: c[0] + c[1] + c[2] };
+  }).filter(function (x) { return x.n > 0; });   // lines with no request are hidden
+  var all = tot[0] + tot[1] + tot[2], pc = function (i) { return all ? tot[i] * 100 / all : 0; };
+  var ring = all ? 'conic-gradient(#3ddc97 0 ' + pc(1) + '%,#ffc453 0 ' + (pc(1) + pc(0)) + '%,#ff6b5e 0 100%)' : 'rgba(255,255,255,.18)';
+  var val = function (x, i, cls, f, word) { return '<button type="button" class="' + (x.c[i] ? cls : 'z') + '" data-t="' + x.t + '" data-f="' + f + '"><b>' + x.c[i] + '</b><small>' + word + '</small></button>'; };
+  var seg = function (n, col, of) { return n ? '<i style="width:' + (n * 100 / of) + '%;background:' + col + '"></i>' : ''; };
+  var pick = '';
+  if (p.m === 'day') pick = '<input type="date" value="' + info.v + '" max="' + today_() + '">';
+  if (p.m === 'month') pick = '<input type="month" value="' + info.v + '" max="' + today_().slice(0, 7) + '">';
+  if (p.m === 'year') { var ys = [today_().slice(0, 4)]; KINDS.forEach(function (k) { (k[2] || []).forEach(function (q) { var y = dayOf(q).slice(0, 4); if (y && ys.indexOf(y) < 0) ys.push(y); }); }); pick = '<select>' + ys.sort().reverse().map(function (y) { return '<option' + (y === info.v ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>'; }
+  b.innerHTML = '<div class="hd" role="button" tabindex="0" aria-expanded="' + open + '"><div class="ring" style="background:' + ring + '"><div><b>' + all + '</b><small>requests</small></div></div><div class="ttl"><b>My summary</b><small>' + apEsc(info.label) + '</small><small>' + (all ? Math.round(pc(1)) + '% done' : 'Nothing sent yet') + '</small>' + (tot[2] ? '<span class="err">' + tot[2] + ' error' + (tot[2] > 1 ? 's' : '') + '</span>' : '') + '</div><span class="arw">' + (open ? '▲' : '▼') + '</span></div>' + (!open ? '' :
+    '<div class="per">' + [['today', 'Today'], ['day', 'Day'], ['month', 'Month'], ['year', 'Year']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (p.m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+    (pick ? '<div class="pick">' + pick + '</div>' : '') +
+    (rows.length ? rows.map(function (x) { return '<div class="it"><button type="button" class="nm" data-t="' + x.t + '" data-f="all"><span class="ic" style="background:' + x.bg + '">' + x.ic + '</span><b>' + x.name + '</b><em>' + x.n + ' ›</em></button><div class="bar2">' + seg(x.c[1], '#2fc487', x.n) + seg(x.c[0], '#ffb020', x.n) + seg(x.c[2], '#f04438', x.n) + '</div><div class="vs">' + val(x, 0, 'w', 'wait', 'Waiting') + val(x, 1, 'o', 'ok', 'Done') + val(x, 2, 'x', 'bad', 'Problem') + '</div></div>'; }).join('') : '<div class="none">No requests in this period.</div>'));
+  b.classList.remove('hide');
+  var hd = b.querySelector('.hd'); hd.onclick = function () { try { localStorage.setItem('msum-open-' + S.id, open ? '0' : '1'); } catch (e) {} sumDraw(SUMR); };
+  hd.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hd.onclick(); } };
+  Array.prototype.forEach.call(b.querySelectorAll('.per button'), function (e) { e.onclick = function () { perSet({ m: e.getAttribute('data-m'), v: '' }); sumDraw(SUMR); }; });
+  var inp = b.querySelector('.pick input, .pick select');
+  if (inp) inp.onchange = function () { if (!inp.value) return; perSet({ m: p.m, v: inp.value === today_().slice(0, inp.value.length) ? '' : inp.value }); sumDraw(SUMR); };
+  Array.prototype.forEach.call(b.querySelectorAll('.it button'), function (e) { e.onclick = function () {
+    var t = e.getAttribute('data-t'); myLoad(null, t); MYWF = e.getAttribute('data-f'); MYPER = info;   // the list shows the same period and value
+    if (t === 'mat') { MYFROM = 'menu'; $('myback').textContent = 'Home'; } }; });
+}
+function ntOpen() {
+  var o = $('ntall'); if (!o) { o = document.createElement('div'); o.id = 'ntall'; document.body.appendChild(o); }
+  o.className = 'tall';
+  var show_ = function () {
+    var seen = ntSeen() || [], fresh = NT.filter(function (x) { return seen.indexOf(x.key) < 0; }).map(function (x) { return x.key; });
+    ntDraw(fresh); if (NTOK) { ntKeep(seen.concat(fresh)); ntBadge(); }
+  };
+  if (NT.length) show_(); else { ntDraw([]); }
+  ntLoad(true).then(show_);
+}
+$('bell').onclick = ntOpen;
+new MutationObserver(function () {
+  var inApp = !!$('bwho').textContent; $('bell').classList.toggle('hide', !inApp);
+  if (!inApp) { if ($('ntall')) $('ntall').className = 'tall hide'; } else setTimeout(ntLoad, 1500);
+}).observe($('bwho'), { childList: true });
+new MutationObserver(function () { if (!$('menu').classList.contains('hide')) ntLoad(); }).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
 
 // ---- Installable web app (2026-11-30) ----
 var INST = null;
