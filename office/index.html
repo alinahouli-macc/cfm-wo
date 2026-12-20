@@ -487,7 +487,7 @@ $('csv').onclick = function () {
 var LABELS = [['kind', 'Type'], ['status', 'Status'], ['received', 'Received'], ['by', 'Submitted by'], ['wo', 'WO'], ['contract', 'Contract'], ['service', 'Service'],
   ['unit', 'Unit'], ['location', 'Location'], ['type', 'Work type'], ['date', 'Date'], ['start', 'Start'], ['end', 'End'], ['ids', 'KAUST IDs'], ['asset', 'Asset'],
   ['down', 'Asset down'], ['rid', 'Request ID'], ['task', 'Task'], ['items', 'Items'], ['approver', 'Approver'], ['decision', 'Decision'],
-  ['form', 'ACA form'], ['result', 'ACA result'], ['auditor', 'KAUST rep.'], ['comments', 'Comments'], ['attachment', 'Photos'], ['pdf', 'PDF'], ['sid', 'Submission ID'], ['text', 'Text'], ['maximoLog', 'Maximo log'], ['note', 'Note'], ['row', 'Sheet row']];
+  ['form', 'ACA form'], ['result', 'ACA result'], ['auditor', 'KAUST rep.'], ['comments', 'Comments'], ['attachment', 'Photos'], ['pdf', 'PDF'], ['sid', 'Submission ID'], ['job', 'What it was for (WO log)'], ['jobUnit', 'Unit'], ['jobAsset', 'Asset'], ['text', 'Text'], ['maximoLog', 'Maximo log'], ['note', 'Note'], ['row', 'Sheet row']];
 function openRow(x) {
   CUR = x; $('dmsg').textContent = '';
   $('dTitle').textContent = KIND[x.kind] + ' — WO ' + (x.wo || '?');
@@ -496,6 +496,14 @@ function openRow(x) {
   var a = $('acts'); a.textContent = '';
   $('cmt').value = ''; $('cmtBox').classList.toggle('hide', !((x.kind === 'close' || x.kind === 'log') && x.status === 'Problem'));
   if (x.kind === 'mat') {   // reservations (user 2026-12-20): re-send puts it back to Pending approval (note cleared); cancel stops it
+    if (x.status === 'Problem') {
+      var ta = document.createElement('textarea'); ta.id = 'matItems'; ta.rows = 6; ta.value = x.items || '';
+      ta.placeholder = 'ITEM | STORE | QTY | DESCRIPTION  (one line per item)';
+      ta.style.cssText = 'width:100%;font:inherit;font-size:13px;margin:8px 0;padding:6px;box-sizing:border-box';
+      var lbl = document.createElement('div'); lbl.style.cssText = 'font-size:12px;color:#555'; lbl.textContent = 'Items (correct the item code or quantity here, then Correct and re-send)';
+      a.appendChild(lbl); a.appendChild(ta);
+      a.appendChild(actBtn('Correct and re-send', 'btn wide', 'correct', 'Saves the items above and puts the reservation back to Pending approval for the runner. The note is cleared.'));
+    }
     if (x.status === 'Problem') a.appendChild(actBtn('Re-send', 'btn', 'resend', 'Puts this reservation back to Pending approval so the runner tries it again on its next run. The note is cleared.'));
     if (['Problem', 'Pending approval', 'Approved'].includes(x.status)) a.appendChild(actBtn('Cancel request', 'btn red', 'cancel', 'The runner will skip this reservation.'));
   }
@@ -512,7 +520,8 @@ function actBtn(label, cls, action, hint, say) {   // say: fixed note to the run
   b.onclick = function () {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to confirm'; $('dmsg').textContent = hint; return; }
     b.disabled = true;
-    call('setStatus', [CUR.kind, CUR.row, action, action === 'resend' ? (say || $('cmt').value) : ''], function (r) {
+    var items = action === 'correct' && $('matItems') ? $('matItems').value : '';
+    call('setStatus', [CUR.kind, CUR.row, action, action === 'resend' ? (say || $('cmt').value) : '', items], function (r) {
       if (!r.ok) { b.disabled = false; $('dmsg').textContent = r.message; return; }
       closeDrawer(); if (!$('wo').classList.contains('hide')) loadRows(); else loadDash();
     });
