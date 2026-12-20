@@ -200,7 +200,7 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 tr.wor{cursor:pointer}
 .addph{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #0b6e4f;color:#0b6e4f;background:#f3faf6;border-radius:10px;padding:12px;font-weight:600;cursor:pointer;margin:0}
 .boot #login>*{display:none}
-.boot #login::before{content:"Signing you inâ€¦";display:block;text-align:center;padding:48px 0 14px;color:var(--muted);font-weight:600}
+.boot #login::before{content:"Signing you in…";display:block;text-align:center;padding:48px 0 14px;color:var(--muted);font-weight:600}
 .boot #login::after{content:"";display:block;margin:0 auto 40px;width:22px;height:22px;border:3px solid #b7dcc8;border-top-color:#0b6e4f;border-radius:50%;animation:bspin .8s linear infinite}
 @keyframes bspin{to{transform:rotate(360deg)}}
 #mylist .tbl tr:first-child{display:none}
@@ -277,7 +277,7 @@ tr.wor{cursor:pointer}
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink Â· Version 2.1 Â· build 2026-12-20 20:11</p>
+    <p class="ver">MACC FieldLink · Version 2.1 · build 2026-12-20 20:11</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -287,7 +287,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink Â· Version 2.1 Â· build 2026-12-20 20:11</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.1 · build 2026-12-20 20:11</p>
     </div>
   </div>
 
@@ -357,7 +357,7 @@ tr.wor{cursor:pointer}
     <div class="f" id="f-wo"><label class="l" for="wo">WO number</label><input type="text" id="wo" inputmode="numeric" placeholder="9 digits, e.g. 267107475" autocomplete="off"><div class="err">WO number must be 9 digits.</div><div class="wwarn hide" id="woinfo"></div></div>
     <div class="f"><label class="l" for="unit">Unit / location <span class="opt">(optional)</span></label><input type="text" id="unit" placeholder="e.g. SG-1357" autocomplete="off"></div>
     <div class="f"><label class="l">Work type</label><div class="seg"><label><input type="radio" name="type" value="RM" checked><span>RM</span></label><label id="pmOpt"><input type="radio" name="type" value="PM"><span>PM</span></label></div></div>
-    <div class="f" id="f-svc"><label class="l" for="svc">Service</label><select id="svc"><option value="">Chooseâ€¦</option></select><div class="err">Please choose the service.</div></div>
+    <div class="f" id="f-svc"><label class="l" for="svc">Service</label><select id="svc"><option value="">Choose…</option></select><div class="err">Please choose the service.</div></div>
     <div class="f" id="f-log"><label class="l" for="log">Resolved Log Update</label><textarea id="log" placeholder="1. What you found  2. What you did  3. The result now&#10;e.g. Found the kitchen sink valve leaking. Replaced the valve. No more leak, the sink works normally."></textarea><div class="err">Please write at least 20 characters: what you found, what you did and the result.</div></div>
     <p class="sec">Team &amp; time</p>
     <div class="f" id="f-team"><label class="l">Team members</label><div class="pick" id="team"></div><div class="err">Pick at least one team member.</div></div>
@@ -380,7 +380,7 @@ tr.wor{cursor:pointer}
     <div class="hide" id="f-ref"><div class="f"><label class="l" for="rtype">Refrigerant Type <span class="opt">(optional, HVAC only)</span></label><select id="rtype"><option value="">None</option><option value="R-134">R-134</option><option value="R-141b">R-141b</option><option value="R-22">R-22</option><option value="R-404A">R-404A</option><option value="R-407C">R-407C</option><option value="R-410A">R-410A</option><option value="R-600">R-600</option></select></div><div class="row"><div class="f"><label class="l" for="rchg">Refrigerant Charged (kg)</label><input type="number" id="rchg" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div><div class="f"><label class="l" for="rrec">Refrigerant Recovered (kg)</label><input type="number" id="rrec" min="0" max="1000" step="0.01" inputmode="decimal" placeholder="0"></div></div></div>
     <div class="f hide" id="f-boq"><label class="l">NHC BOQ items</label><div id="boq"></div><button type="button" class="add" id="boqAdd">+ Add BOQ line</button><div class="err" id="boqErr">Add at least one BOQ line, and complete every line (item and QTY above 0).</div></div>
     <div class="f" id="f-att"><label class="l" for="att">Photos / videos <span class="opt">(optional, up to 5 files, 10 MB each)</span></label>
-      <input type="file" id="attCam" accept="image/*" capture="environment"><input type="file" id="att" accept="image/*,video/*" multiple><div class="phrow"><label for="attCam" class="addph">ðŸ“· Take photo</label><label for="att" class="addph">ðŸ–¼ From gallery</label></div>
+      <input type="file" id="attCam" accept="image/*" capture="environment"><input type="file" id="att" accept="image/*,video/*" multiple><div class="phrow"><label for="attCam" class="addph">📷 Take photo</label><label for="att" class="addph">🖼 From gallery</label></div>
       <div class="chips" id="attList" style="margin-top:6px"></div>
       <div class="err" id="attErr">Up to 5 photos or videos, 10 MB each.</div></div>
     <button class="go" id="go" type="submit">Check &amp; submit</button>
@@ -466,8 +466,8 @@ function picker(root) {
     sel.forEach(function (id) {
       var p = TEAM.find(function (x) { return x.id === id; }) || { id: id, name: id };
       var c = document.createElement('span'); c.className = 'chip';
-      c.innerHTML = '<span></span><button type="button" aria-label="Remove">Ã—</button>';
-      c.firstChild.textContent = p.name + ' Â· ' + p.id;
+      c.innerHTML = '<span></span><button type="button" aria-label="Remove">×</button>';
+      c.firstChild.textContent = p.name + ' · ' + p.id;
       c.lastChild.onclick = function () { sel.splice(sel.indexOf(id), 1); draw(); };
       chips.appendChild(c);
     });
@@ -494,14 +494,14 @@ $('otpBack').onclick = function () { only('login'); };
 $('osend').onclick = function () {
   var id = $('oid').value.replace(/\D/g, '');
   if (!/^\d{6}$/.test(id)) { show($('omsg'), 'KAUST ID must be 6 digits.', false); return; }
-  $('osend').disabled = true; $('osend').textContent = 'Sendingâ€¦';
+  $('osend').disabled = true; $('osend').textContent = 'Sending…';
   post({ action: 'otp_request', id: id })
     .then(function (r) {
       show($('omsg'), r.message || 'Could not send the code.', r.ok);
       if (r.ok) { $('ostep2').classList.remove('hide'); $('osend').textContent = 'Send a new code'; $('ocode').focus(); }
     })
     .catch(function () { show($('omsg'), 'Could not send the code. Try again in a minute.', false); })
-    .then(function () { $('osend').disabled = false; if ($('osend').textContent === 'Sendingâ€¦') $('osend').textContent = 'Send code'; });
+    .then(function () { $('osend').disabled = false; if ($('osend').textContent === 'Sending…') $('osend').textContent = 'Send code'; });
 };
 $('otp').onsubmit = function (e) {
   e.preventDefault();
@@ -509,7 +509,7 @@ $('otp').onsubmit = function (e) {
   var a = $('on1').value.trim(), b = $('on2').value.trim();
   var problem = (!/^\d{6}$/.test(id) ? 'KAUST ID must be 6 digits.' : '') || (!/^\d{6}$/.test(code) ? 'Enter the 6-digit code from WhatsApp.' : '') || weak(a, id) || (a !== b ? 'The two passwords do not match.' : '');
   if (problem) { show($('omsg'), problem, false); return; }
-  $('osave').disabled = true; $('osave').textContent = 'Savingâ€¦';
+  $('osave').disabled = true; $('osave').textContent = 'Saving…';
   post({ action: 'otp_verify', id: id, otp: code, newpin: a })
     .then(function (r) {
       if (!r.ok) { show($('omsg'), r.message || 'Could not save the password.', false); return; }
@@ -536,7 +536,7 @@ function enter(r, id, pin) {
   TEAM.forEach(function (p) { (p.svc || []).forEach(function (x) { if (svcs.indexOf(x) < 0) svcs.push(x); }); });
   svcs.sort();
   var keep = $('svc').value;
-  $('svc').innerHTML = '<option value="">Chooseâ€¦</option>';
+  $('svc').innerHTML = '<option value="">Choose…</option>';
   svcs.forEach(function (x) { var o = document.createElement('option'); o.value = x; o.textContent = x; $('svc').appendChild(o); });
   var lastS = ''; try { lastS = localStorage.getItem('wo-svc-' + S.id) || ''; } catch (e) {}
   $('svc').value = svcs.indexOf(keep) >= 0 ? keep : svcs.indexOf(lastS) >= 0 ? lastS : '';
@@ -580,7 +580,7 @@ var AGROUPS = ['H.V.A.C.', 'Hydraulics & Plumbing', 'KLE', 'Electrical', 'Low Cu
 function aSgFor(svc) { var n = String(svc || '').toLowerCase().replace(/[^a-z]/g, ''), g = SGMAP[n] || svc || ''; return AGROUPS.indexOf(g) >= 0 ? g : ''; }
 var AMIS = null;   // last checked asset: { a: asset, g: its service group }
 // warning when the asset's service group is not the chosen service (confirm on the check screen, not a block)
-function aGroupNote(g) { var w = aSgFor($('svc').value); return (w && g && g !== w) ? '<br><b>âš  This asset is ' + aEsc(g) + ', but the service is ' + aEsc($('svc').value) + '.</b> Check the asset, or change the service.' : ''; }
+function aGroupNote(g) { var w = aSgFor($('svc').value); return (w && g && g !== w) ? '<br><b>⚠ This asset is ' + aEsc(g) + ', but the service is ' + aEsc($('svc').value) + '.</b> Check the asset, or change the service.' : ''; }
 function aFillUnit(loc) { if (loc && !$('unit').value.trim()) $('unit').value = loc; }
 function aInfo(html, kind) { var e = $('ainfo'); e.innerHTML = html; e.className = 'note ainfo' + (kind ? ' ' + kind : ''); }
 function aShow() {
@@ -594,7 +594,7 @@ function aShow() {
 function aLoadB() {
   if (AB) return;
   try { var k = JSON.parse(localStorage.getItem('cfmBldg3') || 'null'); if (k && Date.now() - k.t < 7 * 864e5 && k.b && k.b.length) { AB = k.b; return aFill(); } } catch (e) {}
-  $('ablist').innerHTML = '<div class="none">Loading buildingsâ€¦</div>';
+  $('ablist').innerHTML = '<div class="none">Loading buildings…</div>';
   apost({ op: 'bldgs' }).then(function (r) {
     if (!r.ok) { $('ablist').innerHTML = '<div class="none">' + aEsc(r.message || 'Could not load the list.') + '</div>'; return; }
     AB = r.b; try { localStorage.setItem('cfmBldg3', JSON.stringify({ t: Date.now(), b: AB })); } catch (e) {}
@@ -615,7 +615,7 @@ function aDrawB() {
 function aPickB(b) {
   ACUR = b; $('abq').value = b; $('aaq').value = ''; $('ablist').innerHTML = ''; aOpen(false); $('abq').blur(); $('aawrap').classList.remove('hide'); aTop('abq');
   if (ABLD[b]) return aDrawA(true);
-  $('asg').innerHTML = ''; $('alist').innerHTML = '<div class="none">Loading assetsâ€¦</div>';
+  $('asg').innerHTML = ''; $('alist').innerHTML = '<div class="none">Loading assets…</div>';
   apost({ op: 'bldg', bldg: b }).then(function (r) {
     if (!r.ok) { $('alist').innerHTML = '<div class="none">' + aEsc(r.message || 'Could not load the assets.') + '</div>'; return; }
     ABLD[b] = r.a; if (ACUR === b) aDrawA(true);
@@ -630,18 +630,18 @@ function aDrawA(fresh) {
   }
   // search in the list by asset #, customer asset # or description (user, 2026-12-03)
   var g = $('asg').value, q = $('aaq').value.trim().toUpperCase(), L = A.filter(function (x) { return (!g || x[4] === g) && (!q || (x[0] + ' ' + x[1] + ' ' + x[2]).toUpperCase().indexOf(q) >= 0); });
-  $('alist').innerHTML = L.length ? L.map(function (x) { return '<div class="it" data-a="' + aEsc(x[0]) + '"><div><b>' + aEsc(x[0]) + '</b> Â· ' + aEsc(x[2]) + '<div class="apd">' + aEsc(x[3]) + (x[1] ? ' Â· ' + aEsc(x[1]) : '') + '</div></div></div>'; }).join('') : '<div class="none">' + (q ? 'No asset matches "' + aEsc($('aaq').value.trim()) + '".' : g ? 'No ' + aEsc(g) + ' assets in this building. Choose "All service groups" above to see the others.' : 'No assets in this building.') + '</div>';
+  $('alist').innerHTML = L.length ? L.map(function (x) { return '<div class="it" data-a="' + aEsc(x[0]) + '"><div><b>' + aEsc(x[0]) + '</b> · ' + aEsc(x[2]) + '<div class="apd">' + aEsc(x[3]) + (x[1] ? ' · ' + aEsc(x[1]) : '') + '</div></div></div>'; }).join('') : '<div class="none">' + (q ? 'No asset matches "' + aEsc($('aaq').value.trim()) + '".' : g ? 'No ' + aEsc(g) + ' assets in this building. Choose "All service groups" above to see the others.' : 'No assets in this building.') + '</div>';
 }
 function aCheck(v) {
-  var my = ++AQ; aInfo('Checking the asset listâ€¦');
+  var my = ++AQ; aInfo('Checking the asset list…');
   apost({ op: 'num', q: v }).then(function (r) {
     if (my !== AQ) return;
     if (!r.ok) { aInfo(aEsc(r.message || 'Could not check the number.'), 'awarn'); return; }
     var V = v.toUpperCase(), x = r.a.filter(function (y) { return y[0].toUpperCase() === V; })[0] || r.a[0];
     if (!x) { aInfo('Not found in the CFM asset list. Check the number, or use Find by building.', 'awarn'); return; }
-    var d = aEsc(x[2]) + ' Â· ' + aEsc(x[4]) + ' Â· ' + aEsc(x[3]), gn = aGroupNote(x[4]); AMIS = { a: x[0], g: x[4] }; aFillUnit(x[3]);
+    var d = aEsc(x[2]) + ' · ' + aEsc(x[4]) + ' · ' + aEsc(x[3]), gn = aGroupNote(x[4]); AMIS = { a: x[0], g: x[4] }; aFillUnit(x[3]);
     if (x[0].toUpperCase() !== V) { $('asset').value = x[0]; downShow(); aInfo('Customer asset# ' + aEsc(v) + ' = asset <b>' + aEsc(x[0]) + '</b><br>' + d + gn, gn ? 'awarn' : 'aok'); return; }
-    aInfo('âœ“ ' + d + gn, gn ? 'awarn' : 'aok');
+    aInfo('✓ ' + d + gn, gn ? 'awarn' : 'aok');
   }).catch(function () { if (my === AQ) $('ainfo').className = 'note hide'; });
 }
 $('asset').addEventListener('input', function () {
@@ -655,7 +655,7 @@ $('alist').onclick = function (e) {
   var a = it.getAttribute('data-a'), x = (ABLD[ACUR] || []).filter(function (y) { return y[0] === a; })[0] || [a, '', '', '', ''];
   $('asset').value = a; document.querySelector('input[name=amode][value=num]').checked = true; aShow(); downShow(); AQ++;
   var gn = aGroupNote(x[4]); AMIS = { a: a, g: x[4] }; aFillUnit(x[3] || ACUR); draftSave();
-  aInfo('âœ“ ' + aEsc(x[2]) + ' Â· ' + aEsc(x[3]) + ' Â· ' + aEsc(ACUR) + gn, gn ? 'awarn' : 'aok');
+  aInfo('✓ ' + aEsc(x[2]) + ' · ' + aEsc(x[3]) + ' · ' + aEsc(ACUR) + gn, gn ? 'awarn' : 'aok');
 };
 // On a phone the list opened under the bottom bar / keyboard (user, 2026-12-03): scroll the building box to the top of the screen.
 function aTop(id) { setTimeout(function () { var e = $(id); if (!e) return; var y = e.getBoundingClientRect().top + window.pageYOffset - 70; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }, 80); }
@@ -699,7 +699,7 @@ $('setpin').onsubmit = function (e) {
   var a = $('np1').value.trim(), b = $('np2').value.trim();
   var bad1 = weak(a, S.id) || (a !== b ? 'The two passwords do not match.' : '') || (a === S.pin ? 'Choose a password different from the current one.' : '');
   if (bad1) { show($('spmsg'), bad1, false); return; }
-  $('spgo').disabled = true; $('spgo').textContent = 'Savingâ€¦';
+  $('spgo').disabled = true; $('spgo').textContent = 'Saving…';
   post({ action: 'setpin', id: S.id, pin: S.pin, newpin: a })
     .then(function (r) {
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
@@ -717,7 +717,7 @@ function leave(text) {
   if (text) show($('lmsg'), text, false); else $('lmsg').className = 'msg';
 }
 function login(id, pin, quiet) {
-  $('lgo').disabled = true; $('lgo').textContent = 'Checkingâ€¦';
+  $('lgo').disabled = true; $('lgo').textContent = 'Checking…';
   return post({ action: 'login', id: id, pin: pin })
     .then(function (r) { if (r.ok) enter(r, id, pin); else leave(quiet ? '' : (r.message || 'Wrong KAUST ID or password.')); })
     .catch(function () { show($('lmsg'), 'Could not connect. Check your connection and try again.', false); })
@@ -735,8 +735,8 @@ $('out').onclick = function () { leave(''); };
 // ---- NHC BOQ (Schedule 1 tasks, Schedule 2 materials, Schedule 3 labour, materials outside Schedule 2) ----
 // Each item: [system, code, description, unit]
 var BOQ = {
-  'Schedule 1': [["A. Air-Conditioning System","S1A1","AC unit not cooling â€“ diagnose and rectify","Per Visit"],["A. Air-Conditioning System","S1A2","AC unit not powering on â€“ diagnose and rectify","Per Visit"],["A. Air-Conditioning System","S1A3","Refrigerant gas leak detection and top-up","Per Unit"],["A. Air-Conditioning System","S1A4","Capacitor replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A5","Contactor replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A6","Fan motor replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A7","Thermostat / wall controller replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A8","AC isolator replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A9","Condensate drain clearing / leak repair","Per Unit"],["A. Air-Conditioning System","S1A10","Split AC unit â€“ full removal & reinstallation (labor only)","Per Unit"],["A. Air-Conditioning System","S1A11","Window AC unit â€“ full removal & reinstallation (labor only)","Per Unit"],["A. Air-Conditioning System","S1A12","Exhaust fan repair or replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A13","AC noise / vibration rectification","Per Unit"],["A. Air-Conditioning System","S1A14","AC remote control replacement or repair (labor)","Per Unit"],["B. Water Systems","S1B1","No water supply to unit â€“ diagnose and rectify","Per Visit"],["B. Water Systems","S1B2","Water leak repair â€“ exposed or concealed pipework","Per Visit"],["B. Water Systems","S1B3","Faucet / mixer repair or replacement (labor)","Per Unit"],["B. Water Systems","S1B4","Shower mixer / shower head repair or replacement (labor)","Per Unit"],["B. Water Systems","S1B5","Toilet flush mechanism repair (labor)","Per Unit"],["B. Water Systems","S1B6","Toilet blockage clearing","Per Unit"],["B. Water Systems","S1B7","Floor drain / gully blockage clearing","Per Unit"],["B. Water Systems","S1B8","Sink / basin blockage clearing","Per Unit"],["B. Water Systems","S1B9","Water heater not heating â€“ diagnose and rectify","Per Visit"],["B. Water Systems","S1B10","Water heater element / thermostat replacement (labor)","Per Unit"],["B. Water Systems","S1B11","Water heater â€“ full unit swap (labor only)","Per Unit"],["B. Water Systems","S1B12","Water booster pump repair","Per Visit"],["B. Water Systems","S1B13","Angle valve / stop valve / float valve replacement (labor)","Per Unit"],["B. Water Systems","S1B14","Sewage / drainage backup â€“ investigate and clear","Per Visit"],["C. Cooking Gas System","S1C1","No gas supply to unit â€“ diagnose and rectify","Per Visit"],["C. Cooking Gas System","S1C2","Suspected gas leak â€“ investigate, isolate, and repair","Per Visit"],["C. Cooking Gas System","S1C3","Gas regulator replacement (labor)","Per Unit"],["C. Cooking Gas System","S1C4","Gas hose / connector replacement (labor)","Per Unit"],["C. Cooking Gas System","S1C5","Gas isolation valve replacement (labor)","Per Unit"],["C. Cooking Gas System","S1C6","Gas point / fitting leak repair","Per Unit"],["D. Electrical Systems","S1D1","Complete power loss to unit â€“ diagnose and rectify","Per Visit"],["D. Electrical Systems","S1D2","Partial power loss / circuit tripping â€“ diagnose and rectify","Per Visit"],["D. Electrical Systems","S1D3","MCB replacement (labor, any rating)","Per Unit"],["D. Electrical Systems","S1D4","RCCB / ELCB replacement (labor)","Per Unit"],["D. Electrical Systems","S1D5","Light switch replacement or repair (labor)","Per Point"],["D. Electrical Systems","S1D6","Socket outlet replacement or repair (labor)","Per Point"],["D. Electrical Systems","S1D7","Fixed light fixture repair (excl. lamp/bulb) (labor)","Per Point"],["D. Electrical Systems","S1D8","Ceiling fan repair â€“ fixed installation (labor)","Per Unit"],["D. Electrical Systems","S1D9","Doorbell / intercom unit repair (labor)","Per Unit"],["D. Electrical Systems","S1D10","Distribution board fault diagnosis and repair","Per Visit"],["D. Electrical Systems","S1D11","Cable fault tracing and repair (labor)","Per Point"],["E. Tile Work","S1E1","Cracked / broken tile replacement (labor, up to 30Ã—30 cm)","Per Tile"],["E. Tile Work","S1E2","Tile replacement â€“ larger format (labor)","Per mÂ²"],["E. Tile Work","S1E3","Loose tile re-fixing (labor)","Per mÂ²"],["E. Tile Work","S1E4","Re-grouting (labor)","Per mÂ²"],["E. Tile Work","S1E5","Silicone sealing â€“ wet areas (labor)","Per LM"],["F. Door Locks & Handles","S1F1","Door lock repair or replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F2","Door handle repair or replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F3","Door closer replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F4","Door realignment / adjustment (labor)","Per Door"],["F. Door Locks & Handles","S1F5","Door hinge replacement (labor)","Per Set"],["F. Door Locks & Handles","S1F6","Door stopper replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F7","Wardrobe / sliding door mechanism repair (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G1","Garage door / rolling shutter not opening or closing â€“ diagnose and rectify","Per Visit"],["G. Garage Doors & Rolling Shutters","S1G2","Garage door motor / operator repair (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G3","Garage door remote â€“ programming or replacement (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G4","Garage door track / roller adjustment (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G5","Garage door spring replacement (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G6","Manual release mechanism repair (labor)","Per Unit"],["H. Fire Alarm System","S1H1","Fire alarm panel (FACP) fault â€“ diagnose and rectify","Per Visit"],["H. Fire Alarm System","S1H2","Smoke detector replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H3","Heat detector replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H4","Sounder / alarm device replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H5","Fire alarm battery replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H6","Nuisance / false alarm investigation and reset","Per Visit"]],
-  'Schedule 2': [["A. Air-Conditioning","S2A1","Window AC Unit","Each"],["A. Air-Conditioning","S2A2","Split AC Unit","Each"],["A. Air-Conditioning","S2A3","Capacitor","Each"],["A. Air-Conditioning","S2A4","Contactor","Each"],["A. Air-Conditioning","S2A5","Fan Motor","Each"],["A. Air-Conditioning","S2A6","Thermostat / Wall Controller","Each"],["A. Air-Conditioning","S2A7","AC Isolator","Each"],["A. Air-Conditioning","S2A8","Refrigerant Gas","Kg"],["A. Air-Conditioning","S2A9","Exhaust Fan","Each"],["A. Air-Conditioning","S2A10","AC Remote Control","Each"],["B. Water Systems","S2B1","Faucet / Mixer","Each"],["B. Water Systems","S2B2","Shower Head","Each"],["B. Water Systems","S2B3","Flexible Hose","Each"],["B. Water Systems","S2B4","Angle Valve","Each"],["B. Water Systems","S2B5","Float Valve","Each"],["B. Water Systems","S2B6","Float Switch","Each"],["B. Water Systems","S2B7","Water Heater","Each"],["B. Water Systems","S2B8","Water Heater Element","Each"],["B. Water Systems","S2B9","Water Heater Thermostat","Each"],["B. Water Systems","S2B10","WC Flush Mechanism","Each"],["B. Water Systems","S2B11","WC Flush Valve","Each"],["B. Water Systems","S2B12","WC Seat Cover","Each"],["B. Water Systems","S2B13","Water Booster Pump","Each"],["B. Water Systems","S2B14","Gate Valve","Each"],["B. Water Systems","S2B15","Ball Valve","Each"],["B. Water Systems","S2B16","Check Valve","Each"],["B. Water Systems","S2B17","P-Trap","Each"],["B. Water Systems","S2B18","UPVC Pipe 50 mm","LM"],["B. Water Systems","S2B19","UPVC Pipe 110 mm","LM"],["C. Cooking Gas System","S2C1","Gas Regulator","Each"],["C. Cooking Gas System","S2C2","Gas Hose","LM"],["C. Cooking Gas System","S2C3","Gas Isolation Valve","Each"],["C. Cooking Gas System","S2C4","Gas Solenoid Valve","Each"],["D. Electrical","S2D1","Light Switch","Each"],["D. Electrical","S2D2","Socket Outlet","Each"],["D. Electrical","S2D3","LED Light Fixture (fixed installation)","Each"],["D. Electrical","S2D4","Ceiling Fan","Each"],["D. Electrical","S2D5","Doorbell / Intercom Unit","Each"],["D. Electrical","S2D6","MCB 6A","Each"],["D. Electrical","S2D7","MCB 10A","Each"],["D. Electrical","S2D8","MCB 16A","Each"],["D. Electrical","S2D9","MCB 20A","Each"],["D. Electrical","S2D10","MCB 32A","Each"],["D. Electrical","S2D11","MCB 40A","Each"],["D. Electrical","S2D12","MCB 63A","Each"],["D. Electrical","S2D13","RCCB","Each"],["D. Electrical","S2D14","ELCB","Each"],["D. Electrical","S2D15","Contactor","Each"],["D. Electrical","S2D16","Relay","Each"],["D. Electrical","S2D17","Cable 2.5 mmÂ²","LM"],["D. Electrical","S2D18","Cable 4 mmÂ²","LM"],["D. Electrical","S2D19","Cable 6 mmÂ²","LM"],["E. Tile Work","S2E1","Ceramic Tile","mÂ²"],["E. Tile Work","S2E2","Grout","mÂ²"],["E. Tile Work","S2E3","Silicone","Tube"],["F. Door Locks & Handles","S2F1","Door Lockset","Each"],["F. Door Locks & Handles","S2F2","Door Cylinder / Lock Barrel","Each"],["F. Door Locks & Handles","S2F3","Door Closer","Each"],["F. Door Locks & Handles","S2F4","Door Hinge Set","Set"],["F. Door Locks & Handles","S2F5","Door Handle","Each"],["F. Door Locks & Handles","S2F6","Door Stopper","Each"],["G. Garage Doors & Rolling Shutters","S2G1","Garage Door Motor / Operator","Each"],["G. Garage Doors & Rolling Shutters","S2G2","Garage Door Remote Control","Each"],["G. Garage Doors & Rolling Shutters","S2G3","Garage Door Spring","Each"],["G. Garage Doors & Rolling Shutters","S2G4","Garage Door Roller","Each"],["G. Garage Doors & Rolling Shutters","S2G5","Garage Door Track Section","LM"],["H. Fire Alarm System","S2H1","Smoke Detector","Each"],["H. Fire Alarm System","S2H2","Heat Detector","Each"],["H. Fire Alarm System","S2H3","Manual Call Point","Each"],["H. Fire Alarm System","S2H4","Sounder","Each"],["H. Fire Alarm System","S2H5","Fire Alarm Battery","Each"],["H. Fire Alarm System","S2H6","Fire Alarm Control Panel (FACP)","Each"]],
+  'Schedule 1': [["A. Air-Conditioning System","S1A1","AC unit not cooling – diagnose and rectify","Per Visit"],["A. Air-Conditioning System","S1A2","AC unit not powering on – diagnose and rectify","Per Visit"],["A. Air-Conditioning System","S1A3","Refrigerant gas leak detection and top-up","Per Unit"],["A. Air-Conditioning System","S1A4","Capacitor replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A5","Contactor replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A6","Fan motor replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A7","Thermostat / wall controller replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A8","AC isolator replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A9","Condensate drain clearing / leak repair","Per Unit"],["A. Air-Conditioning System","S1A10","Split AC unit – full removal & reinstallation (labor only)","Per Unit"],["A. Air-Conditioning System","S1A11","Window AC unit – full removal & reinstallation (labor only)","Per Unit"],["A. Air-Conditioning System","S1A12","Exhaust fan repair or replacement (labor)","Per Unit"],["A. Air-Conditioning System","S1A13","AC noise / vibration rectification","Per Unit"],["A. Air-Conditioning System","S1A14","AC remote control replacement or repair (labor)","Per Unit"],["B. Water Systems","S1B1","No water supply to unit – diagnose and rectify","Per Visit"],["B. Water Systems","S1B2","Water leak repair – exposed or concealed pipework","Per Visit"],["B. Water Systems","S1B3","Faucet / mixer repair or replacement (labor)","Per Unit"],["B. Water Systems","S1B4","Shower mixer / shower head repair or replacement (labor)","Per Unit"],["B. Water Systems","S1B5","Toilet flush mechanism repair (labor)","Per Unit"],["B. Water Systems","S1B6","Toilet blockage clearing","Per Unit"],["B. Water Systems","S1B7","Floor drain / gully blockage clearing","Per Unit"],["B. Water Systems","S1B8","Sink / basin blockage clearing","Per Unit"],["B. Water Systems","S1B9","Water heater not heating – diagnose and rectify","Per Visit"],["B. Water Systems","S1B10","Water heater element / thermostat replacement (labor)","Per Unit"],["B. Water Systems","S1B11","Water heater – full unit swap (labor only)","Per Unit"],["B. Water Systems","S1B12","Water booster pump repair","Per Visit"],["B. Water Systems","S1B13","Angle valve / stop valve / float valve replacement (labor)","Per Unit"],["B. Water Systems","S1B14","Sewage / drainage backup – investigate and clear","Per Visit"],["C. Cooking Gas System","S1C1","No gas supply to unit – diagnose and rectify","Per Visit"],["C. Cooking Gas System","S1C2","Suspected gas leak – investigate, isolate, and repair","Per Visit"],["C. Cooking Gas System","S1C3","Gas regulator replacement (labor)","Per Unit"],["C. Cooking Gas System","S1C4","Gas hose / connector replacement (labor)","Per Unit"],["C. Cooking Gas System","S1C5","Gas isolation valve replacement (labor)","Per Unit"],["C. Cooking Gas System","S1C6","Gas point / fitting leak repair","Per Unit"],["D. Electrical Systems","S1D1","Complete power loss to unit – diagnose and rectify","Per Visit"],["D. Electrical Systems","S1D2","Partial power loss / circuit tripping – diagnose and rectify","Per Visit"],["D. Electrical Systems","S1D3","MCB replacement (labor, any rating)","Per Unit"],["D. Electrical Systems","S1D4","RCCB / ELCB replacement (labor)","Per Unit"],["D. Electrical Systems","S1D5","Light switch replacement or repair (labor)","Per Point"],["D. Electrical Systems","S1D6","Socket outlet replacement or repair (labor)","Per Point"],["D. Electrical Systems","S1D7","Fixed light fixture repair (excl. lamp/bulb) (labor)","Per Point"],["D. Electrical Systems","S1D8","Ceiling fan repair – fixed installation (labor)","Per Unit"],["D. Electrical Systems","S1D9","Doorbell / intercom unit repair (labor)","Per Unit"],["D. Electrical Systems","S1D10","Distribution board fault diagnosis and repair","Per Visit"],["D. Electrical Systems","S1D11","Cable fault tracing and repair (labor)","Per Point"],["E. Tile Work","S1E1","Cracked / broken tile replacement (labor, up to 30×30 cm)","Per Tile"],["E. Tile Work","S1E2","Tile replacement – larger format (labor)","Per m²"],["E. Tile Work","S1E3","Loose tile re-fixing (labor)","Per m²"],["E. Tile Work","S1E4","Re-grouting (labor)","Per m²"],["E. Tile Work","S1E5","Silicone sealing – wet areas (labor)","Per LM"],["F. Door Locks & Handles","S1F1","Door lock repair or replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F2","Door handle repair or replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F3","Door closer replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F4","Door realignment / adjustment (labor)","Per Door"],["F. Door Locks & Handles","S1F5","Door hinge replacement (labor)","Per Set"],["F. Door Locks & Handles","S1F6","Door stopper replacement (labor)","Per Unit"],["F. Door Locks & Handles","S1F7","Wardrobe / sliding door mechanism repair (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G1","Garage door / rolling shutter not opening or closing – diagnose and rectify","Per Visit"],["G. Garage Doors & Rolling Shutters","S1G2","Garage door motor / operator repair (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G3","Garage door remote – programming or replacement (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G4","Garage door track / roller adjustment (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G5","Garage door spring replacement (labor)","Per Unit"],["G. Garage Doors & Rolling Shutters","S1G6","Manual release mechanism repair (labor)","Per Unit"],["H. Fire Alarm System","S1H1","Fire alarm panel (FACP) fault – diagnose and rectify","Per Visit"],["H. Fire Alarm System","S1H2","Smoke detector replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H3","Heat detector replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H4","Sounder / alarm device replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H5","Fire alarm battery replacement (labor)","Per Unit"],["H. Fire Alarm System","S1H6","Nuisance / false alarm investigation and reset","Per Visit"]],
+  'Schedule 2': [["A. Air-Conditioning","S2A1","Window AC Unit","Each"],["A. Air-Conditioning","S2A2","Split AC Unit","Each"],["A. Air-Conditioning","S2A3","Capacitor","Each"],["A. Air-Conditioning","S2A4","Contactor","Each"],["A. Air-Conditioning","S2A5","Fan Motor","Each"],["A. Air-Conditioning","S2A6","Thermostat / Wall Controller","Each"],["A. Air-Conditioning","S2A7","AC Isolator","Each"],["A. Air-Conditioning","S2A8","Refrigerant Gas","Kg"],["A. Air-Conditioning","S2A9","Exhaust Fan","Each"],["A. Air-Conditioning","S2A10","AC Remote Control","Each"],["B. Water Systems","S2B1","Faucet / Mixer","Each"],["B. Water Systems","S2B2","Shower Head","Each"],["B. Water Systems","S2B3","Flexible Hose","Each"],["B. Water Systems","S2B4","Angle Valve","Each"],["B. Water Systems","S2B5","Float Valve","Each"],["B. Water Systems","S2B6","Float Switch","Each"],["B. Water Systems","S2B7","Water Heater","Each"],["B. Water Systems","S2B8","Water Heater Element","Each"],["B. Water Systems","S2B9","Water Heater Thermostat","Each"],["B. Water Systems","S2B10","WC Flush Mechanism","Each"],["B. Water Systems","S2B11","WC Flush Valve","Each"],["B. Water Systems","S2B12","WC Seat Cover","Each"],["B. Water Systems","S2B13","Water Booster Pump","Each"],["B. Water Systems","S2B14","Gate Valve","Each"],["B. Water Systems","S2B15","Ball Valve","Each"],["B. Water Systems","S2B16","Check Valve","Each"],["B. Water Systems","S2B17","P-Trap","Each"],["B. Water Systems","S2B18","UPVC Pipe 50 mm","LM"],["B. Water Systems","S2B19","UPVC Pipe 110 mm","LM"],["C. Cooking Gas System","S2C1","Gas Regulator","Each"],["C. Cooking Gas System","S2C2","Gas Hose","LM"],["C. Cooking Gas System","S2C3","Gas Isolation Valve","Each"],["C. Cooking Gas System","S2C4","Gas Solenoid Valve","Each"],["D. Electrical","S2D1","Light Switch","Each"],["D. Electrical","S2D2","Socket Outlet","Each"],["D. Electrical","S2D3","LED Light Fixture (fixed installation)","Each"],["D. Electrical","S2D4","Ceiling Fan","Each"],["D. Electrical","S2D5","Doorbell / Intercom Unit","Each"],["D. Electrical","S2D6","MCB 6A","Each"],["D. Electrical","S2D7","MCB 10A","Each"],["D. Electrical","S2D8","MCB 16A","Each"],["D. Electrical","S2D9","MCB 20A","Each"],["D. Electrical","S2D10","MCB 32A","Each"],["D. Electrical","S2D11","MCB 40A","Each"],["D. Electrical","S2D12","MCB 63A","Each"],["D. Electrical","S2D13","RCCB","Each"],["D. Electrical","S2D14","ELCB","Each"],["D. Electrical","S2D15","Contactor","Each"],["D. Electrical","S2D16","Relay","Each"],["D. Electrical","S2D17","Cable 2.5 mm²","LM"],["D. Electrical","S2D18","Cable 4 mm²","LM"],["D. Electrical","S2D19","Cable 6 mm²","LM"],["E. Tile Work","S2E1","Ceramic Tile","m²"],["E. Tile Work","S2E2","Grout","m²"],["E. Tile Work","S2E3","Silicone","Tube"],["F. Door Locks & Handles","S2F1","Door Lockset","Each"],["F. Door Locks & Handles","S2F2","Door Cylinder / Lock Barrel","Each"],["F. Door Locks & Handles","S2F3","Door Closer","Each"],["F. Door Locks & Handles","S2F4","Door Hinge Set","Set"],["F. Door Locks & Handles","S2F5","Door Handle","Each"],["F. Door Locks & Handles","S2F6","Door Stopper","Each"],["G. Garage Doors & Rolling Shutters","S2G1","Garage Door Motor / Operator","Each"],["G. Garage Doors & Rolling Shutters","S2G2","Garage Door Remote Control","Each"],["G. Garage Doors & Rolling Shutters","S2G3","Garage Door Spring","Each"],["G. Garage Doors & Rolling Shutters","S2G4","Garage Door Roller","Each"],["G. Garage Doors & Rolling Shutters","S2G5","Garage Door Track Section","LM"],["H. Fire Alarm System","S2H1","Smoke Detector","Each"],["H. Fire Alarm System","S2H2","Heat Detector","Each"],["H. Fire Alarm System","S2H3","Manual Call Point","Each"],["H. Fire Alarm System","S2H4","Sounder","Each"],["H. Fire Alarm System","S2H5","Fire Alarm Battery","Each"],["H. Fire Alarm System","S2H6","Fire Alarm Control Panel (FACP)","Each"]],
   'Schedule 3': [["","S3-1","Electrician","Per Hour"],["","S3-2","Plumber","Per Hour"],["","S3-3","AC Technician","Per Hour"],["","S3-4","Fire Alarm Technician","Per Hour"],["","S3-5","General Maintenance Technician","Per Hour"],["","S3-6","Supervisor / Team Leader","Per Hour"],["","S3-7","Access Control Officer","Per Hour"],["","S3-8","Access Control Supervisor","Per Hour"],["","S3-9","Cleaning Technician","Per Hour"],["","S3-10","Horticulture Technician / Gardner","Per Hour"],["","S3-11","Access Control Officer","Per Week"],["","S3-12","Access Control Supervisor","Per Week"],["","S3-13","Cleaning Technician","Per Week"],["","S3-14","Horticulture Technician / Gardner","Per Week"],["","S3-15","Access Control Officer","Per Month"],["","S3-16","Access Control Supervisor","Per Month"],["","S3-17","Cleaning Technician","Per Month"],["","S3-18","Horticulture Technician / Gardner","Per Month"]]
 };
 var OUTSIDE = 'Materials Outside Schedule 2';
@@ -745,30 +745,30 @@ var boqLines = [];
 function opt(sel, v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
 function boqLine() {
   var el = document.createElement('div'); el.className = 'boq';
-  el.innerHTML = '<div class="hd"><span class="n"></span><button type="button" aria-label="Remove line">Ã—</button></div>' +
+  el.innerHTML = '<div class="hd"><span class="n"></span><button type="button" aria-label="Remove line">×</button></div>' +
     '<div class="f"><select class="sch"></select></div>' +
     '<div class="f sysf"><select class="sys"></select></div>' +
     '<div class="f itf"><select class="it"></select></div>' +
     '<div class="f outf hide"><label class="l">Item code</label><input type="text" class="out" maxlength="120" placeholder="Enter item code manually"></div>' +
-    '<div class="row"><div class="f cdf"><label class="l">Item code</label><div class="unit cd">â€”</div></div><div class="f"><label class="l">Unit</label><div class="unit un">â€”</div></div>' +
+    '<div class="row"><div class="f cdf"><label class="l">Item code</label><div class="unit cd">—</div></div><div class="f"><label class="l">Unit</label><div class="unit un">—</div></div>' +
     '<div class="f qty"><label class="l">QTY</label><input type="number" class="q" min="0.01" step="any" value="1" inputmode="decimal"></div></div>';
   var sch = el.querySelector('.sch'), sys = el.querySelector('.sys'), it = el.querySelector('.it'), out = el.querySelector('.out'), unit = el.querySelector('.un'), cd = el.querySelector('.cd'), q = el.querySelector('.q');
   SCHEDS.forEach(function (x) { opt(sch, x, x); });
   function items() { return BOQ[sch.value] || []; }
   function fillSys() {
-    sys.innerHTML = ''; opt(sys, '', 'Select systemâ€¦');
+    sys.innerHTML = ''; opt(sys, '', 'Select system…');
     var seen = [];
     items().forEach(function (r) { if (r[0] && seen.indexOf(r[0]) < 0) { seen.push(r[0]); opt(sys, r[0], r[0]); } });
   }
   function fillItems() {
-    it.innerHTML = ''; opt(it, '', sch.value === 'Schedule 3' ? 'Select tradeâ€¦' : 'Select itemâ€¦');
-    items().forEach(function (r) { if (sch.value === 'Schedule 3' || r[0] === sys.value) opt(it, r[1], r[1] + ' â€“ ' + r[2] + (sch.value === 'Schedule 3' ? ' (' + r[3] + ')' : '')); });
+    it.innerHTML = ''; opt(it, '', sch.value === 'Schedule 3' ? 'Select trade…' : 'Select item…');
+    items().forEach(function (r) { if (sch.value === 'Schedule 3' || r[0] === sys.value) opt(it, r[1], r[1] + ' – ' + r[2] + (sch.value === 'Schedule 3' ? ' (' + r[3] + ')' : '')); });
     showUnit();
   }
   function showUnit() {
     var r = items().find(function (x) { return x[1] === it.value; });
-    unit.textContent = sch.value === OUTSIDE ? 'as supplied' : (r ? r[3] : 'â€”');
-    cd.textContent = sch.value === OUTSIDE ? (out.value.trim() || 'â€”') : (r ? r[1] : 'â€”');
+    unit.textContent = sch.value === OUTSIDE ? 'as supplied' : (r ? r[3] : '—');
+    cd.textContent = sch.value === OUTSIDE ? (out.value.trim() || '—') : (r ? r[1] : '—');
   }
   out.oninput = showUnit;
   function layout() {
@@ -823,19 +823,19 @@ function bad(id, on) { $('f-' + id).classList.toggle('bad', !!on); return !on; }
 
 // ---- Home card: this month's top service and top employee (user 2026-12-11), WOs sent from the app
 function tcase(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/(^|[ \-'])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
-var SVCICO = { hvac: 'â„ï¸', electrical: 'âš¡', hydraulicsplumbing: 'ðŸ’§', civil: 'ðŸ§±', kle: 'ðŸ³', lowcurrent: 'ðŸ“¡', firealarm: 'ðŸ”¥', audiovisuals: 'ðŸŽ›ï¸', elevators: 'ðŸ›—', kaustpaidservicesmaintenance: 'ðŸ› ï¸' };
-function svcIco(n) { return SVCICO[String(n || '').toLowerCase().replace(/[^a-z]/g, '')] || 'ðŸ› ï¸'; }
+var SVCICO = { hvac: '❄️', electrical: '⚡', hydraulicsplumbing: '💧', civil: '🧱', kle: '🍳', lowcurrent: '📡', firealarm: '🔥', audiovisuals: '🎛️', elevators: '🛗', kaustpaidservicesmaintenance: '🛠️' };
+function svcIco(n) { return SVCICO[String(n || '').toLowerCase().replace(/[^a-z]/g, '')] || '🛠️'; }
 function initials(n) { var w = tcase(n).split(' ').filter(Boolean); return ((w[0] || '?')[0] + (w.length > 1 ? w[1][0] : '')).toUpperCase(); }
 function topDraw(r) {
   var b = $('topm'); if (!r || !r.ok || !r.total) { b.classList.add('hide'); return; }
   var col = function (L, cls, label, isP) {
     var f = L[0]; if (!f) return '';
     var nm = function (x) { return apEsc(isP ? tcase(x.name) : x.name); };
-    return '<div class="tc ' + cls + '" data-k="' + (isP ? 'p' : 's') + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">ðŸ¥‡</div>' +
+    return '<div class="tc ' + cls + '" data-k="' + (isP ? 'p' : 's') + '"><div class="tl">' + label + '</div><div class="hero"><div class="g1">🥇</div>' +
       '<div class="t1">' + nm(f) + '</div><span class="tn">' + f.n + ' WO' + (f.n > 1 ? 's' : '') + '</span></div>' +
-      L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? 'ðŸ¥‰' : 'ðŸ¥ˆ') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
+      L.slice(1).map(function (x, i) { return '<div class="rk"><span>' + (i ? '🥉' : '🥈') + '</span><span class="nm">' + nm(x) + '</span><b>' + x.n + '</b><i><u style="width:' + Math.max(6, Math.round(x.n * 100 / f.n)) + '%"></u></i></div>'; }).join('') + '</div>';
   };
-  b.innerHTML = '<div class="th"><span class="tro">ðŸ†</span><span><b>' + apEsc(String(r.month || '').split(' ')[0]) + ' champions</b><small>Most WOs sent from the app</small></span><span class="tot"><b>' + r.total + '</b><small>WOs</small></span></div><div class="tg">' +
+  b.innerHTML = '<div class="th"><span class="tro">🏆</span><span><b>' + apEsc(String(r.month || '').split(' ')[0]) + ' champions</b><small>Most WOs sent from the app</small></span><span class="tot"><b>' + r.total + '</b><small>WOs</small></span></div><div class="tg">' +
     col(r.services || [], '', 'Top service', false) + col(r.people || [], 'p', 'Top employee', true) + '</div>';
   b.classList.remove('hide');
   Array.prototype.forEach.call(b.querySelectorAll('.tc'), function (c) { c.onclick = function () { topAll(r, c.getAttribute('data-k') === 'p'); }; });
@@ -847,9 +847,9 @@ function topAll(r, isP) {
   if (!o) { o = document.createElement('div'); o.id = 'tall'; document.body.appendChild(o); }
   o.className = 'tall';
   var wos = function (n) { return n + ' WO' + (n > 1 ? 's' : ''); };
-  o.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>' + (isP ? 'All employees' : 'All services') + ' Â· ' + apEsc(r.month || '') + '</b><button type="button">Close</button></div><div class="ls">' +
+  o.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>' + (isP ? 'All employees' : 'All services') + ' · ' + apEsc(r.month || '') + '</b><button type="button">Close</button></div><div class="ls">' +
     L.map(function (x, i) {
-      var P = !isP && x.people, under = isP ? x.service : P ? P.length + ' employee' + (P.length > 1 ? 's' : '') + ' â–¾' : '';
+      var P = !isP && x.people, under = isP ? x.service : P ? P.length + ' employee' + (P.length > 1 ? 's' : '') + ' ▾' : '';
       return '<div class="row' + (P ? ' sv' : '') + '"><b>' + (i + 1) + '</b><span>' + apEsc(isP ? tcase(x.name) : x.name) + (under ? '<small>' + apEsc(under) + '</small>' : '') + '</span><b>' + wos(x.n) + '</b><i><u style="width:' + Math.max(3, Math.round(x.n * 100 / max)) + '%"></u></i></div>' +
         (P ? '<div class="sub">' + P.map(function (p) { return '<div><span>' + apEsc(tcase(p.name)) + '</span><b>' + p.n + '</b></div>'; }).join('') + '</div>' : '');
     }).join('') +
@@ -881,7 +881,7 @@ function woShow() {
   var b = $('woinfo'), L = WOCHK.rows || [], r = L[0];
   if (!r || WOCHK.wo !== $('wo').value.replace(/\D/g, '')) { b.className = 'wwarn hide'; return; }
   var k = String(r.status || '').toUpperCase(), when = apEsc(r.received) + (r.by ? ' by ' + apEsc(r.by) : '');
-  if (k === 'CLOSED' || k === 'DONE') { b.innerHTML = 'âš  This WO was already closed (sent ' + when + '). It cannot be sent again.'; b.className = 'wwarn w-bad'; }
+  if (k === 'CLOSED' || k === 'DONE') { b.innerHTML = '⚠ This WO was already closed (sent ' + when + '). It cannot be sent again.'; b.className = 'wwarn w-bad'; }
   else if (k === 'ERROR') { b.innerHTML = 'Sent before (' + when + ') but it was <b>not closed</b>: ' + apEsc(r.note || 'problem') + '<br>Fix the problem and send it again.'; b.className = 'wwarn w-wait'; }
   else if (!k || k === 'NEW' || k === 'PROCESSING') { b.innerHTML = 'Already sent ' + when + ' and waiting to be closed. Sending again replaces that request.'; b.className = 'wwarn w-wait'; }
   else { b.className = 'wwarn hide'; }
@@ -937,8 +937,8 @@ function drawFiles() {
   var box = $('attList'); box.innerHTML = '';
   FILES.forEach(function (f, i) {
     var c = document.createElement('span'); c.className = 'chip';
-    c.innerHTML = '<span></span><button type="button" aria-label="Remove">Ã—</button>';
-    c.firstChild.textContent = (f.type.indexOf('video') === 0 ? 'ðŸŽ¬ ' : 'ðŸ“· ') + f.name + ' Â· ' + mb(f.size) + ' MB';
+    c.innerHTML = '<span></span><button type="button" aria-label="Remove">×</button>';
+    c.firstChild.textContent = (f.type.indexOf('video') === 0 ? '🎬 ' : '📷 ') + f.name + ' · ' + mb(f.size) + ' MB';
     c.lastChild.onclick = function () { FILES.splice(i, 1); drawFiles(); };
     box.appendChild(c);
   });
@@ -962,7 +962,7 @@ function uploadAll(wo, contract, files) {
   var done = 0, failed = [];
   return files.reduce(function (p, f, i) {
     return p.then(function () {
-      $('go').textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + 'â€¦';
+      $('go').textContent = 'Uploading ' + (i + 1) + ' of ' + files.length + '…';
       var fd = new FormData();
       fd.append('action', 'upload'); fd.append('id', S.id); fd.append('pin', S.pin);
       fd.append('wo', wo); fd.append('contract', contract); fd.append('file', f, f.name);
@@ -1027,7 +1027,7 @@ function sumOpen(data) {
   if (m > 480) w.push('The job is longer than 8 hours. Check the start and end time.');
   var k = String((WOCHK.wo === data.wo && WOCHK.rows[0] || {}).status || '').toUpperCase();
   if (WOCHK.wo === data.wo && WOCHK.rows[0] && k !== 'ERROR') w.push('This WO was already sent and is waiting. Sending again replaces that request.');
-  $('sumwarn').innerHTML = w.map(function (x) { return '<div class="wwarn w-wait">âš  ' + x + '</div>'; }).join('');
+  $('sumwarn').innerHTML = w.map(function (x) { return '<div class="wwarn w-wait">⚠ ' + x + '</div>'; }).join('');
   $('sumtbl').innerHTML = R.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + (r[0] === 'Log' || r[0] === 'Team' || r[0] === 'Time' || r[0] === 'Asset down' ? r[1] : apEsc(r[1])) + '</td></tr>'; }).join('');
   $('sumbox').classList.remove('hide'); document.body.style.overflow = 'hidden';
 }
@@ -1040,7 +1040,7 @@ function formReset() {
 }
 function doSend(data) {
   var msg = $('msg'); msg.className = 'msg';
-  $('go').disabled = true; $('go').textContent = 'Sendingâ€¦';
+  $('go').disabled = true; $('go').textContent = 'Sending…';
   var files = FILES.slice();
   post(data)
     .then(function (r) {
@@ -1054,7 +1054,7 @@ function doSend(data) {
       return uploadAll(data.wo, data.contract, files).then(function (u) {
         FILES = []; drawFiles();
         var text = r.message + '\n' + u.done + ' of ' + files.length + ' file' + (files.length > 1 ? 's' : '') + ' uploaded.';
-        if (u.failed.length) text += '\nNot saved:\nâ€¢ ' + u.failed.join('\nâ€¢ ') + '\nYou can send them again with the same WO.';
+        if (u.failed.length) text += '\nNot saved:\n• ' + u.failed.join('\n• ') + '\nYou can send them again with the same WO.';
         show(msg, text, !u.failed.length);
       });
     })
@@ -1090,7 +1090,7 @@ $('lu').onsubmit = function (e) {
   var ok = [bad('luwo', !/^\d{9}$/.test(data.wo)), bad('lutext', data.text.length < 5)].every(Boolean);
   var msg = $('lumsg'); msg.className = 'msg';
   if (!ok) return;
-  $('lugo').disabled = true; $('lugo').textContent = 'Sendingâ€¦';
+  $('lugo').disabled = true; $('lugo').textContent = 'Sending…';
   post(data)
     .then(function (r) {
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
@@ -1111,10 +1111,10 @@ function rmDraw() {
   RML.forEach(function (l, i) {
     var d = el('div', 'boq'), hd = el('div', 'hd');
     hd.appendChild(el('b', '', l.item + '  (' + l.store + ')'));
-    var x = el('button', '', 'Ã—'); x.type = 'button'; x.onclick = function () { RML.splice(i, 1); rmDraw(); }; hd.appendChild(x);
+    var x = el('button', '', '×'); x.type = 'button'; x.onclick = function () { RML.splice(i, 1); rmDraw(); }; hd.appendChild(x);
     d.appendChild(hd);
-    if (l.rtf) { d.classList.add('isrtf'); hd.firstChild.appendChild(el('span', 'rtf', 'RTF')); d.appendChild(el('div', 'rtfn', 'âš  RTF material (bin ' + l.bin + ')')); }
-    var p = el('div', 'note', l.desc + ' Â· Balance ' + l.bal + ' ' + l.unit); p.style.margin = '0 0 8px'; d.appendChild(p);
+    if (l.rtf) { d.classList.add('isrtf'); hd.firstChild.appendChild(el('span', 'rtf', 'RTF')); d.appendChild(el('div', 'rtfn', '⚠ RTF material (bin ' + l.bin + ')')); }
+    var p = el('div', 'note', l.desc + ' · Balance ' + l.bal + ' ' + l.unit); p.style.margin = '0 0 8px'; d.appendChild(p);
     var q = el('input'); q.type = 'number'; q.min = '0'; q.step = 'any'; q.inputMode = 'decimal'; q.placeholder = 'Quantity (' + l.unit + ')'; q.value = l.qty || '';
     q.oninput = function () { l.qty = q.value; $('f-rmlines').classList.remove('bad'); }; d.appendChild(q);
     box.appendChild(d);
@@ -1124,7 +1124,7 @@ function rmFind() {
   var q = $('rmq').value.trim(), res = $('rmres');
   res.innerHTML = '';
   if (q.length < 3) { res.appendChild(el('p', 'note', 'Type at least 3 characters.')); return; }
-  res.appendChild(el('p', 'note', 'Searchingâ€¦')); $('rmfind').disabled = true;
+  res.appendChild(el('p', 'note', 'Searching…')); $('rmfind').disabled = true;
   post({ action: 'items', id: S.id, pin: S.pin, q: q, stockOnly: $('rmstock').checked })
     .then(function (r) {
       res.innerHTML = '';
@@ -1142,8 +1142,8 @@ function rmFind() {
         };
         hd.appendChild(a); c.appendChild(hd);
         c.appendChild(el('div', '', it.desc));
-        var m = el('div', 'note', 'Store ' + it.store + (it.bin ? ' Â· Bin ' + it.bin : '') + ' Â· Balance ' + it.bal + ' ' + it.unit); m.style.margin = '6px 0 0'; c.appendChild(m);
-        if (it.rtf) c.appendChild(el('div', 'rtfn', 'âš  RTF material (bin ' + it.bin + ')'));
+        var m = el('div', 'note', 'Store ' + it.store + (it.bin ? ' · Bin ' + it.bin : '') + ' · Balance ' + it.bal + ' ' + it.unit); m.style.margin = '6px 0 0'; c.appendChild(m);
+        if (it.rtf) c.appendChild(el('div', 'rtfn', '⚠ RTF material (bin ' + it.bin + ')'));
         res.appendChild(c);
       });
       if (r.more) res.appendChild(el('p', 'note', 'Showing the first ' + r.items.length + '. Type more words to narrow the list.'));
@@ -1163,7 +1163,7 @@ $('rm').onsubmit = function (e) {
   var ok = [bad('rmwo', !/^\d{9}$/.test(data.wo)), bad('rmsvc', !data.service), bad('rmlines', !data.lines.length || data.lines.some(function (l) { return !(l.qty > 0); }))].every(Boolean);
   var msg = $('rmmsg'); msg.className = 'msg';
   if (!ok) return;
-  $('rmgo').disabled = true; $('rmgo').textContent = 'Sendingâ€¦';
+  $('rmgo').disabled = true; $('rmgo').textContent = 'Sending…';
   post(data)
     .then(function (r) {
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
@@ -1179,7 +1179,7 @@ $('rm').onsubmit = function (e) {
 var AP = [];
 function apEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
 function apLoad(open, rid) {
-  if (open) { only('ap'); $('aplist').innerHTML = '<div class="apnone">Loadingâ€¦</div>'; $('apmsg').className = 'msg'; }
+  if (open) { only('ap'); $('aplist').innerHTML = '<div class="apnone">Loading…</div>'; $('apmsg').className = 'msg'; }
   return post({ action: 'approvals', id: S.id, pin: S.pin })
     .then(function (r) {
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
@@ -1197,11 +1197,11 @@ function apDraw(recent) {
   if (!AP.length) h += '<div class="apnone">No requests waiting for approval.</div>';
   AP.forEach(function (q, i) {
     h += '<div class="apc" data-rid="' + apEsc(q.rid) + '"><div class="aph"><b>WO ' + apEsc(q.wo) + '</b><span class="aptag">' + apEsc(q.contract) + '</span><span class="apt">' + apEsc(q.received) + '</span></div>' +
-      '<div class="apm">' + apEsc(q.by) + ' Â· ' + apEsc(q.service) + ' (' + apEsc(q.task) + ')</div><table class="apl">';
+      '<div class="apm">' + apEsc(q.by) + ' · ' + apEsc(q.service) + ' (' + apEsc(q.task) + ')</div><table class="apl">';
     q.lines.forEach(function (l) {
       var short = l.bal !== null && l.bal < l.qty;
       h += '<tr><td><b>' + apEsc(l.item) + '</b>' + (l.rtf ? '<span class="rtf">RTF</span>' : '') + '<br><span class="apd">' + apEsc(l.desc) + '</span></td><td class="apq">' + apEsc(l.qty) + ' ' + apEsc(l.unit) +
-        '<br><span class="' + (short ? 'apbad' : 'apok') + '">' + (l.bal === null ? 'stock ?' : 'stock ' + apEsc(l.bal)) + ' Â· ' + apEsc(l.store) + '</span></td></tr>';
+        '<br><span class="' + (short ? 'apbad' : 'apok') + '">' + (l.bal === null ? 'stock ?' : 'stock ' + apEsc(l.bal)) + ' · ' + apEsc(l.store) + '</span></td></tr>';
     });
     h += '</table><textarea id="apr' + i + '" maxlength="300" placeholder="Comment (required to reject)"></textarea>' +
       '<div class="apb"><button type="button" class="go apy" data-i="' + i + '">Approve</button><button type="button" class="go apn" data-i="' + i + '">Reject</button></div>' +
@@ -1289,14 +1289,14 @@ document.addEventListener('visibilitychange', function () {
 // Materials reserved by team (2026-12-04, layout approved by user): recent requests, newest first - WO, contract, status,
 // requester name (ID), date, service, then item code | description | qty. Search box filters by WO / item / requester.
 var TMD = null;
-function tmStat(x) { var k = String(x || '').toUpperCase(), v = k === 'DONE' ? ['Reserved', 'st-ok'] : k === 'APPROVED' ? ['Approved', 'st-ok'] : k === 'REJECTED' ? ['Rejected', 'st-bad'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'PENDING APPROVAL' ? ['Pending approval', 'st-wait'] : k === 'PROCESSING' ? ['Reservingâ€¦', 'st-wait'] : k === 'TEST' ? ['Test', 'st-wait'] : [x || 'Waiting', 'st-wait']; return '<span class="st ' + v[1] + '" style="margin-left:auto">' + apEsc(v[0]) + '</span>'; }
+function tmStat(x) { var k = String(x || '').toUpperCase(), v = k === 'DONE' ? ['Reserved', 'st-ok'] : k === 'APPROVED' ? ['Approved', 'st-ok'] : k === 'REJECTED' ? ['Rejected', 'st-bad'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'PENDING APPROVAL' ? ['Pending approval', 'st-wait'] : k === 'PROCESSING' ? ['Reserving…', 'st-wait'] : k === 'TEST' ? ['Test', 'st-wait'] : [x || 'Waiting', 'st-wait']; return '<span class="st ' + v[1] + '" style="margin-left:auto">' + apEsc(v[0]) + '</span>'; }
 function teamDraw() {
   var T = (TMD && TMD.team) || [], q = String($('teamq').value || '').trim().toLowerCase(), h = '';
   var L = !q ? T : T.filter(function (r) { return (r.wo + ' ' + r.by + ' ' + r.byId + ' ' + r.contract + ' ' + r.lines.map(function (l) { return l.item + ' ' + l.desc; }).join(' ')).toLowerCase().indexOf(q) >= 0; });
   if (!L.length) { $('teamlist').innerHTML = '<div class="apnone">' + (q ? 'No request matches your search.' : 'No material requests from your team yet.') + '</div>'; return; }
   L.forEach(function (r) {
     h += '<div class="apc tmc" style="padding:10px 12px;margin:0 0 10px"><div class="aph" style="align-items:center"><b>WO ' + apEsc(r.wo) + '</b><span class="aptag">' + apEsc(r.contract) + '</span>' + tmStat(r.status) + '</div>' +
-      '<div class="apd" style="margin:4px 0 6px">' + apEsc(r.by) + ' (' + apEsc(r.byId) + ') Â· ' + apEsc(r.received) + (r.service ? ' Â· ' + apEsc(r.service) : '') + '</div>' +
+      '<div class="apd" style="margin:4px 0 6px">' + apEsc(r.by) + ' (' + apEsc(r.byId) + ') · ' + apEsc(r.received) + (r.service ? ' · ' + apEsc(r.service) : '') + '</div>' +
       '<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed"><tr><th style="width:30%;text-align:left;font-weight:400;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 0">Item code</th><th style="text-align:left;font-weight:400;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 0">Description</th><th style="width:20%;text-align:right;font-weight:400;color:var(--muted);border-bottom:1px solid var(--line);padding:3px 0">Qty</th></tr>';
     r.lines.forEach(function (l) { h += '<tr><td style="padding:4px 6px 4px 0;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all;font-family:monospace;font-size:12px">' + apEsc(l.item) + (l.rtf ? '<br><span class="rtf" style="margin:3px 0 0">RTF</span>' : '') + '</td><td style="padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top' + (l.rtf ? ';color:#b54708' : '') + '">' + apEsc(l.desc) + '</td><td style="padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:right;white-space:nowrap"><b>' + apEsc(l.qty) + '</b> ' + apEsc(l.unit) + '</td></tr>'; });
     h += '</table>' + (r.reason && String(r.status).toUpperCase() === 'REJECTED' ? '<div class="apd" style="color:var(--err);margin-top:4px">Reason: ' + apEsc(r.reason) + '</div>' : '') +
@@ -1305,12 +1305,12 @@ function teamDraw() {
   $('teamlist').innerHTML = h; pager($('teamlist'), '.tmc', 15);
 }
 function teamLoad() {
-  only('mteam'); $('teamlist').innerHTML = '<div class="apnone">Loadingâ€¦</div>'; $('teammsg').className = 'msg'; $('teamwho').textContent = ''; $('teamq').value = '';
+  only('mteam'); $('teamlist').innerHTML = '<div class="apnone">Loading…</div>'; $('teammsg').className = 'msg'; $('teamwho').textContent = ''; $('teamq').value = '';
   post({ action: 'teamres', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
     if (!r.ok) { $('teamlist').innerHTML = ''; show($('teammsg'), r.message || 'No answer from server.', false); return; }
     var M = r.members || []; TMD = r;
-    $('teamwho').textContent = M.length ? 'Your team: ' + M.length + (M.length > 1 ? ' people' : ' person') + ' Â· ' + (r.team || []).length + ' recent requests' : '';
+    $('teamwho').textContent = M.length ? 'Your team: ' + M.length + (M.length > 1 ? ' people' : ' person') + ' · ' + (r.team || []).length + ' recent requests' : '';
     $('teamq').classList.toggle('hide', !M.length);
     if (!M.length) { $('teamlist').innerHTML = '<div class="apnone">Nobody has you as their notification ID yet. Ask the admin to put your KAUST ID in the "Notify ID" column of your team members.</div>'; return; }
     teamDraw();
@@ -1357,7 +1357,7 @@ function myF(L, bad) { return myP(L).filter(function (q) { if (MYWF === 'all') r
 function myChip() {
   if (MYWF === 'all' && !MYPER) return;
   var p = document.createElement('div'); p.className = 'myf';
-  p.innerHTML = '<button type="button" class="on">' + apEsc([MYPER && MYPER.label, MYWF !== 'all' && MYWN[MYWF] + ' only'].filter(Boolean).join(' Â· ')) + '</button><button type="button">Show all</button>';
+  p.innerHTML = '<button type="button" class="on">' + apEsc([MYPER && MYPER.label, MYWF !== 'all' && MYWN[MYWF] + ' only'].filter(Boolean).join(' · ')) + '</button><button type="button">Show all</button>';
   p.lastChild.onclick = function () { MYWF = 'all'; MYPER = null; myDraw(); }; $('mylist').insertBefore(p, $('mylist').firstChild);
 }
 function myNone(none) { $('mylist').innerHTML = '<div class="apnone">' + (MYWF === 'all' && !MYPER ? none : 'Nothing for this choice.') + '</div>'; myChip(); }
@@ -1377,11 +1377,11 @@ function myDraw(rid) {
     L.forEach(function (q, n) {
       if (MYWF !== 'all' && grp(q) !== MYWF) return;
       var k = String(q.status || '').toUpperCase();
-      h += '<tr class="wor" data-rid="' + apEsc(q.wo) + '" data-n="' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + (q.type ? ' Â· ' + apEsc(q.type) : '') + '</span></td><td>' + apEsc((q.log || '').slice(0, 70)) + ((q.log || '').length > 70 ? 'â€¦' : '') + (q.unit ? '<br><span class="apd">' + apEsc(q.unit) + '</span>' : '') + '</td><td>' + myStat(q.status) + (k === 'ERROR' && q.note ? '<br><span class="apd" style="color:#b42318">' + apEsc(q.note.slice(0, 90)) + '</span>' : '') + '</td></tr>' +
+      h += '<tr class="wor" data-rid="' + apEsc(q.wo) + '" data-n="' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + (q.type ? ' · ' + apEsc(q.type) : '') + '</span></td><td>' + apEsc((q.log || '').slice(0, 70)) + ((q.log || '').length > 70 ? '…' : '') + (q.unit ? '<br><span class="apd">' + apEsc(q.unit) + '</span>' : '') + '</td><td>' + myStat(q.status) + (k === 'ERROR' && q.note ? '<br><span class="apd" style="color:#b42318">' + apEsc(q.note.slice(0, 90)) + '</span>' : '') + '</td></tr>' +
         '<tr class="wod" data-d="' + n + '" style="display:none"><td colspan="4">' +
         (q.service ? '<b>Service:</b> ' + apEsc(q.service) + '<br>' : '') + (q.team ? '<b>Team:</b> ' + apEsc(tn(q.team)) + '<br>' : '') +
         (q.date ? '<b>Time:</b> ' + apEsc(q.date) + (q.start ? ' ' + apEsc(q.start) + ' - ' + apEsc(q.end) : '') + '<br>' : '') +
-        (q.asset ? '<b>Asset:</b> ' + apEsc(q.asset) + (q.down ? ' Â· down: ' + apEsc(q.down) : '') + '<br>' : '') +
+        (q.asset ? '<b>Asset:</b> ' + apEsc(q.asset) + (q.down ? ' · down: ' + apEsc(q.down) : '') + '<br>' : '') +
         '<b>Work done:</b> ' + apEsc(q.log || '-') + (q.note ? '<br><b>' + (k === 'ERROR' ? 'Why not closed' : 'Note') + ':</b> ' + apEsc(q.note) : '') +
         (k === 'ERROR' ? '<br><span class="apd">Fix it and send the WO again, or contact the planner.</span>' : '') + '</td></tr>';
     });
@@ -1404,7 +1404,7 @@ function myDraw(rid) {
     L.forEach(function (q) {
       h += '<tr data-rid="' + apEsc(q.rid) + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.contract) + '</span></td><td>' +
         q.lines.map(function (l) { return '<span style="white-space:nowrap">' + apEsc(l.item) + ' <b>x' + apEsc(l.qty) + '</b>' + (l.rtf ? '<span class="rtf">RTF</span>' : '') + '</span>'; }).join('<br>') + '</td><td>' + stTag(q.status) +
-        (q.by ? '<br><span class="apd">' + apEsc(q.by) + (q.at ? ' Â· ' + apEsc(q.at) : '') + '</span>' : '') +
+        (q.by ? '<br><span class="apd">' + apEsc(q.by) + (q.at ? ' · ' + apEsc(q.at) : '') + '</span>' : '') +
         (q.reason ? '<br><span class="apd">' + apEsc(q.reason) + '</span>' : '') + '</td></tr>';
     });
   }
@@ -1414,7 +1414,7 @@ function myDraw(rid) {
 }
 function myLoad(rid, tab, wo) {
   MYPER = null; MYWF = 'all'; MYFOCUS = wo || ''; MYT = rid ? 'mat' : (tab || 'close'); MYFROM = tab === 'mat' ? 'mat' : 'menu'; $('myback').textContent = MYFROM === 'mat' ? 'Materials' : 'Home';
-  only('my'); myTabs(); $('mylist').innerHTML = '<div class="apnone">Loadingâ€¦</div>'; $('mymsg').className = 'msg';
+  only('my'); myTabs(); $('mylist').innerHTML = '<div class="apnone">Loading…</div>'; $('mymsg').className = 'msg';
   post({ action: 'myreq', id: S.id, pin: S.pin }).then(function (r) {
     if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
     if (!r.ok) { $('mylist').innerHTML = ''; show($('mymsg'), r.message || 'No answer from server.', false); return; }
@@ -1439,11 +1439,11 @@ function ntSeen() { try { return JSON.parse(localStorage.getItem(ntKey()) || 'nu
 function ntKeep(keys) { try { localStorage.setItem(ntKey(), JSON.stringify(keys.slice(-600))); } catch (e) {} }
 function ntBuild(r, ap) {
   var out = [], add = function (key, title, sub, at, hash, bad) { out.push({ key: key, title: title, sub: sub || '', at: String(at || ''), hash: hash, bad: bad }); };
-  (ap || []).forEach(function (q) { add('a|' + q.rid, 'Waiting for your approval Â· WO ' + q.wo, String(q.by || '').replace(/^\d+\s*/, ''), q.received, '#approvals/' + q.rid, true); });
+  (ap || []).forEach(function (q) { add('a|' + q.rid, 'Waiting for your approval · WO ' + q.wo, String(q.by || '').replace(/^\d+\s*/, ''), q.received, '#approvals/' + q.rid, true); });
   (r.closes || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (k === 'CLOSED' || k === 'DONE') add('c|' + q.wo + '|' + k, 'WO ' + q.wo + ' closed', q.log, q.received, '#mywo/' + q.wo); else if (k === 'ERROR') add('c|' + q.wo + '|' + k, 'WO ' + q.wo + ' not closed', q.note, q.received, '#mywo/' + q.wo, true); });
   var MW = { DONE: 'Materials reserved', APPROVED: 'Material request approved', REJECTED: 'Material request rejected', ERROR: 'Material request has an error' };
-  (r.mine || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (MW[k]) add('m|' + q.rid + '|' + k, MW[k] + ' Â· WO ' + q.wo, q.reason || q.by, q.received, '#myreq/' + q.rid, k === 'REJECTED' || k === 'ERROR'); });
-  (r.logs || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (k === 'DONE' || k === 'ERROR') add('l|' + q.wo + '|' + q.received + '|' + k, (k === 'DONE' ? 'Log added' : 'Log not added') + ' Â· WO ' + q.wo, k === 'DONE' ? q.text : q.note, q.received, '', k === 'ERROR'); });
+  (r.mine || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (MW[k]) add('m|' + q.rid + '|' + k, MW[k] + ' · WO ' + q.wo, q.reason || q.by, q.received, '#myreq/' + q.rid, k === 'REJECTED' || k === 'ERROR'); });
+  (r.logs || []).forEach(function (q) { var k = String(q.status || '').toUpperCase(); if (k === 'DONE' || k === 'ERROR') add('l|' + q.wo + '|' + q.received + '|' + k, (k === 'DONE' ? 'Log added' : 'Log not added') + ' · WO ' + q.wo, k === 'DONE' ? q.text : q.note, q.received, '', k === 'ERROR'); });
   var t = function (x) { return x.at.replace(/\d+/g, function (d) { return d.length < 2 ? '0' + d : d; }); };
   return out.sort(function (a, b) { return t(b).localeCompare(t(a)); }).slice(0, 40);
 }
@@ -1457,7 +1457,7 @@ function ntDraw(fresh) {
   var off = typeof Notification !== 'undefined' && Notification.permission !== 'granted';
   o.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><b>Notifications</b><button type="button">Close</button></div><div class="ls">' +
     (off ? '<p class="note">Phone notifications are off on this device.' + (Notification.permission === 'denied' ? ' Allow them in the phone settings.' : ' <button type="button" id="ntOn">Turn on</button>') + '</p>' : '') +
-    (NT.length ? NT.map(function (x, i) { return '<button type="button" class="nt' + (fresh.indexOf(x.key) >= 0 ? ' new' : '') + '" data-i="' + i + '"><b>' + apEsc(x.title) + '</b><small>' + apEsc(x.sub.slice(0, 90)) + (x.sub ? ' Â· ' : '') + apEsc(x.at) + '</small></button>'; }).join('') : '<p class="note">' + (NTOK ? 'No notifications yet.' : 'Loadingâ€¦') + '</p>') + '</div></div>';
+    (NT.length ? NT.map(function (x, i) { return '<button type="button" class="nt' + (fresh.indexOf(x.key) >= 0 ? ' new' : '') + '" data-i="' + i + '"><b>' + apEsc(x.title) + '</b><small>' + apEsc(x.sub.slice(0, 90)) + (x.sub ? ' · ' : '') + apEsc(x.at) + '</small></button>'; }).join('') : '<p class="note">' + (NTOK ? 'No notifications yet.' : 'Loading…') + '</p>') + '</div></div>';
   var shut = function () { o.className = 'tall hide'; };
   o.querySelector('.hd button').onclick = shut; o.onclick = function (e) { if (e.target === o) shut(); };
   if ($('ntOn')) $('ntOn').onclick = function () { shut(); $('mNotif').click(); };
@@ -1491,7 +1491,7 @@ function perInfo(p) {
 }
 function sumDraw(r) {
   SUMR = r;
-  var b = $('msum'), KINDS = [['Work orders', 'close', r.closes, ['ERROR', 'CANCEL'], 'ðŸ§°', '#e7f6ee'], ['Materials', 'mat', r.mine, ['ERROR', 'REJECTED'], 'ðŸ“¦', '#fff4e5'], ['Log updates', 'log', r.logs, ['ERROR'], 'ðŸ“', '#e8f1fb'], ['ACA forms', 'aca', r.acas, ['ERROR', 'CANCEL'], 'ðŸ“‹', '#f1ecfd']];
+  var b = $('msum'), KINDS = [['Work orders', 'close', r.closes, ['ERROR', 'CANCEL'], '🧰', '#e7f6ee'], ['Materials', 'mat', r.mine, ['ERROR', 'REJECTED'], '📦', '#fff4e5'], ['Log updates', 'log', r.logs, ['ERROR'], '📝', '#e8f1fb'], ['ACA forms', 'aca', r.acas, ['ERROR', 'CANCEL'], '📋', '#f1ecfd']];
   if (!KINDS.some(function (k) { return (k[2] || []).length; })) { b.classList.add('hide'); return; }
   var p = perGet(), info = perInfo(p), tot = [0, 0, 0], open = false;
   try { open = localStorage.getItem('msum-open-' + S.id) === '1'; } catch (e) {}
@@ -1509,10 +1509,10 @@ function sumDraw(r) {
   if (p.m === 'day') pick = '<input type="date" value="' + info.v + '" max="' + today_() + '">';
   if (p.m === 'month') pick = '<input type="month" value="' + info.v + '" max="' + today_().slice(0, 7) + '">';
   if (p.m === 'year') { var ys = [today_().slice(0, 4)]; KINDS.forEach(function (k) { (k[2] || []).forEach(function (q) { var y = dayOf(q).slice(0, 4); if (y && ys.indexOf(y) < 0) ys.push(y); }); }); pick = '<select>' + ys.sort().reverse().map(function (y) { return '<option' + (y === info.v ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>'; }
-  b.innerHTML = '<div class="hd" role="button" tabindex="0" aria-expanded="' + open + '"><div class="ring" style="background:' + ring + '"><div><b>' + all + '</b><small>requests</small></div></div><div class="ttl"><b>My summary</b><small>' + apEsc(info.label) + '</small><small>' + (all ? Math.round(pc(1)) + '% done' : 'Nothing sent yet') + '</small>' + (tot[2] ? '<span class="err">' + tot[2] + ' error' + (tot[2] > 1 ? 's' : '') + '</span>' : '') + '</div><span class="arw">' + (open ? 'â–²' : 'â–¼') + '</span></div>' + (!open ? '' :
+  b.innerHTML = '<div class="hd" role="button" tabindex="0" aria-expanded="' + open + '"><div class="ring" style="background:' + ring + '"><div><b>' + all + '</b><small>requests</small></div></div><div class="ttl"><b>My summary</b><small>' + apEsc(info.label) + '</small><small>' + (all ? Math.round(pc(1)) + '% done' : 'Nothing sent yet') + '</small>' + (tot[2] ? '<span class="err">' + tot[2] + ' error' + (tot[2] > 1 ? 's' : '') + '</span>' : '') + '</div><span class="arw">' + (open ? '▲' : '▼') + '</span></div>' + (!open ? '' :
     '<div class="per">' + [['today', 'Today'], ['day', 'Day'], ['month', 'Month'], ['year', 'Year']].map(function (x) { return '<button type="button" data-m="' + x[0] + '"' + (p.m === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
     (pick ? '<div class="pick">' + pick + '</div>' : '') +
-    (rows.length ? rows.map(function (x) { return '<div class="it"><button type="button" class="nm" data-t="' + x.t + '" data-f="all"><span class="ic" style="background:' + x.bg + '">' + x.ic + '</span><b>' + x.name + '</b><em>' + x.n + ' â€º</em></button><div class="bar2">' + seg(x.c[1], '#2fc487', x.n) + seg(x.c[0], '#ffb020', x.n) + seg(x.c[2], '#f04438', x.n) + '</div><div class="vs">' + val(x, 0, 'w', 'wait', 'Waiting') + val(x, 1, 'o', 'ok', 'Done') + val(x, 2, 'x', 'bad', 'Problem') + '</div></div>'; }).join('') : '<div class="none">No requests in this period.</div>'));
+    (rows.length ? rows.map(function (x) { return '<div class="it"><button type="button" class="nm" data-t="' + x.t + '" data-f="all"><span class="ic" style="background:' + x.bg + '">' + x.ic + '</span><b>' + x.name + '</b><em>' + x.n + ' ›</em></button><div class="bar2">' + seg(x.c[1], '#2fc487', x.n) + seg(x.c[0], '#ffb020', x.n) + seg(x.c[2], '#f04438', x.n) + '</div><div class="vs">' + val(x, 0, 'w', 'wait', 'Waiting') + val(x, 1, 'o', 'ok', 'Done') + val(x, 2, 'x', 'bad', 'Problem') + '</div></div>'; }).join('') : '<div class="none">No requests in this period.</div>'));
   b.classList.remove('hide');
   var hd = b.querySelector('.hd'); hd.onclick = function () { try { localStorage.setItem('msum-open-' + S.id, open ? '0' : '1'); } catch (e) {} sumDraw(SUMR); };
   hd.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); hd.onclick(); } };
@@ -1550,7 +1550,7 @@ var APPMODE = (window.matchMedia && window.matchMedia('(display-mode: standalone
 if (!APPMODE && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('iosHint').classList.remove('hide');
 
 var last = saved();
-// While the saved login is checked show "Signing you inâ€¦" instead of the login form (2026-12-03).
+// While the saved login is checked show "Signing you in…" instead of the login form (2026-12-03).
 if (last && last.id && last.pin) { $('lid').value = last.id; document.body.classList.add('boot'); login(last.id, last.pin, true); }
 </script>
 <style>
