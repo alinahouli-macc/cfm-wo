@@ -221,9 +221,23 @@ var T = null, ROWS = [], CUR = null;
 try { T = localStorage.getItem('bo_t'); } catch (e) {}
 function $(id) { return document.getElementById(id); }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
-function busy(on) { $('busy').classList.toggle('hide', !on); }
+// Busy pill: shows the step that is really running on the server and the real elapsed seconds (the server
+// call has no percent to report, so no fake bar).
+var BT = null, BSTART = 0, BLABEL = 'Working';
+function paintBusy() { $('busy').textContent = BLABEL + ' · ' + Math.floor((Date.now() - BSTART) / 1000) + ' s'; }
+function busy(on, label) {
+  if (label) BLABEL = label;
+  if (on) { if (!BT) { BSTART = Date.now(); BT = setInterval(paintBusy, 1000); } paintBusy(); }
+  else if (BT) { clearInterval(BT); BT = null; }
+  $('busy').classList.toggle('hide', !on);
+}
+var LABELS = { dashboard: 'Loading dashboard', list: 'Loading work orders', getBanners: 'Loading app banners', saveBanners: 'Saving app banners', addBanner: 'Uploading photo', me: 'Checking sign-in', logout: 'Signing out' };
+function labelFor(fn, args) {
+  if (fn === 'setStatus') return args && args[2] === 'cancel' ? 'Cancelling row (server)' : 'Sending re-send to the runner (server)';
+  return LABELS[fn] || 'Working';
+}
 function call(fn, args, done, quiet) {   // quiet: background refresh, no "Loading" box
-  if (!quiet) busy(true);
+  if (!quiet) busy(true, labelFor(fn, args));
   var r = google.script.run.withSuccessHandler(function (res) {
     if (!quiet) busy(false);
     if (res && res.signin) { signedOut(res.message); return; }
@@ -241,7 +255,7 @@ function signedOut(msg) { T = null; try { localStorage.removeItem('bo_t'); } cat
 // ----- sign-in -----
 $('lbtn').onclick = function () {
   $('lmsg').textContent = ''; $('lbtn').disabled = true;
-  busy(true);
+  busy(true, 'Signing in');
   google.script.run.withSuccessHandler(function (r) {
     busy(false); $('lbtn').disabled = false;
     if (!r.ok) { $('lmsg').textContent = r.message; return; }
@@ -333,9 +347,12 @@ $('bFile').onchange = function () {
   var files = Array.prototype.slice.call($('bFile').files); $('bFile').value = '';
   if (!files.length) return;
   if (BDIRTY) { $('bMsg').textContent = 'Save or reload your changes first, then add photos.'; return; }
+  var total = files.length, done = 0;
   var next = function () {
     var f = files.shift(); if (!f) return;
-    $('bMsg').textContent = 'Uploading ' + f.name + '…';
+    done++;
+    $('bMsg').textContent = 'Uploading photo ' + done + ' of ' + total + ': ' + f.name + '…';
+    busy(true, 'Uploading photo ' + done + ' of ' + total);
     shrink(f, function (err, ph) {
       if (err) { $('bMsg').textContent = err; return next(); }
       call('addBanner', [ph], function (r) {
@@ -478,6 +495,10 @@ function openRow(x) {
   LABELS.forEach(function (p) { var v = p[0] === 'kind' ? KIND[x.kind] : x[p[0]]; if (v === undefined || v === '') return; dl.appendChild(el('dt', '', p[1])); dl.appendChild(el('dd', '', v)); });
   var a = $('acts'); a.textContent = '';
   $('cmt').value = ''; $('cmtBox').classList.toggle('hide', !((x.kind === 'close' || x.kind === 'log') && x.status === 'Problem'));
+  if (x.kind === 'mat') {   // reservations (user 2026-12-20): re-send puts it back to Pending approval (note cleared); cancel stops it
+    if (x.status === 'Problem') a.appendChild(actBtn('Re-send', 'btn', 'resend', 'Puts this reservation back to Pending approval so the runner tries it again on its next run. The note is cleared.'));
+    if (['Problem', 'Pending approval', 'Approved'].includes(x.status)) a.appendChild(actBtn('Cancel request', 'btn red', 'cancel', 'The runner will skip this reservation.'));
+  }
   if (x.kind === 'close' || x.kind === 'log') {   // re-send / cancel only for Close WO and Log update rows
   // one tap for the usual case (user 2026-12-16)
   if (x.status === 'Problem') a.appendChild(actBtn('Audited - proceed with closing', 'btn wide', 'resend', 'You have checked this problem. The runner will go ahead on its next run.', 'Audited. Proceed with the closing.'));
