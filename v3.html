@@ -358,7 +358,7 @@ tr.wor{cursor:pointer}
     <div class="f"><label class="l" for="unit">Unit / location <span class="opt">(optional)</span></label><input type="text" id="unit" placeholder="e.g. SG-1357" autocomplete="off"></div>
     <div class="f"><label class="l">Work type</label><div class="seg"><label><input type="radio" name="type" value="RM" checked><span>RM</span></label><label id="pmOpt"><input type="radio" name="type" value="PM"><span>PM</span></label></div></div>
     <div class="f" id="f-svc"><label class="l" for="svc">Service</label><select id="svc"><option value="">Choose…</option></select><div class="err">Please choose the service.</div></div>
-    <div class="f" id="f-log"><label class="l" for="log">Resolved Log Update</label><textarea id="log" placeholder="1. What you found  2. What you did  3. The result now&#10;e.g. Found the kitchen sink valve leaking. Replaced the valve. No more leak, the sink works normally."></textarea><div class="err">Please write at least 20 characters: what you found, what you did and the result.</div></div>
+    <div class="f" id="f-log"><label class="l" for="log">Resolved Log Update <span class="opt" id="logOpt" style="display:none">(optional for PM)</span></label><textarea id="log" placeholder="1. What you found  2. What you did  3. The result now&#10;e.g. Found the kitchen sink valve leaking. Replaced the valve. No more leak, the sink works normally."></textarea><div class="err">Please write at least 20 characters: what you found, what you did and the result.</div></div>
     <p class="sec">Team &amp; time</p>
     <div class="f" id="f-team"><label class="l">Team members</label><div class="pick" id="team"></div><div class="err">Pick at least one team member.</div></div>
     <div class="f" id="f-date"><label class="l" for="date">Date</label><input type="date" id="date"><div class="err">Date is required and cannot be in the future.</div></div>
@@ -1603,5 +1603,5 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
   load();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:99999;background:#b54708;color:#fff;font:600 11px system-ui,Arial;padding:3px 9px;border-radius:99px;opacity:.9;pointer-events:none">V3 TEST</div></body>
+<div style="position:fixed;left:8px;bottom:8px;z-index:99999;background:#b54708;color:#fff;font:600 11px system-ui,Arial;padding:3px 9px;border-radius:99px;opacity:.9;pointer-events:none">V3 TEST</div><script>(function(){function u(){var t=document.querySelector('input[name=type]:checked');var o=document.getElementById('logOpt');if(o)o.style.display=(t&&t.value==='PM')?'':'none';}document.addEventListener('change',function(e){if(e.target&&e.target.name==='type')u();});document.addEventListener('DOMContentLoaded',u);setTimeout(u,0);})();</script></body>
 </html>
