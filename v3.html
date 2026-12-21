@@ -1652,7 +1652,7 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
       D = r; var sel = el('ptwSvc'), keep = sel.value;
       sel.innerHTML = '<option value="*">All services</option>' + r.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
       var mine = r.services.filter(function (x) { return svcMatch(x.name, r.myService); })[0];
-      sel.value = keep && r.services.some(function (x) { return x.name === keep; }) ? keep : (mine ? mine.name : (r.services[0] || {}).name || '');
+      sel.value = keep && (keep === '*' || r.services.some(function (x) { return x.name === keep; })) ? keep : '*';   // default: All services (user 2026-12-21)
       say(''); draw();
     }).catch(function () { say('No connection. Try again.'); });
   }
