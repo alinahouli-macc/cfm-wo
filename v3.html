@@ -1000,7 +1000,7 @@ $('f').onsubmit = function (e) {
   }
   $('f-boq').classList.toggle('bad', !boqOk);
   var ok = boqOk && [
-    bad('wo', !/^\d{9}$/.test(data.wo)), bad('log', data.log.length < 20), bad('svc', !$('f-svc').classList.contains('hide') && !data.service),
+    bad('wo', !/^\d{9}$/.test(data.wo)), bad('log', data.type === 'PM' ? (data.log.length > 0 && data.log.length < 5) : data.log.length < 20), bad('svc', !$('f-svc').classList.contains('hide') && !data.service),
     bad('team', !data.team.length), bad('date', !data.date || data.date > today),
     bad('start', !data.start), bad('end', !data.end || (data.start && data.end <= data.start))
   ].every(Boolean);
