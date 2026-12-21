@@ -1628,12 +1628,14 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
   function svcMatch(a, b) { a = String(a || '').toLowerCase().replace(/[^a-z]/g, ''); b = String(b || '').toLowerCase().replace(/[^a-z]/g, ''); return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0); }
   function draw() {
     var box = el('ptwList'); if (!D) { box.innerHTML = ''; return; }
+    var all = el('ptwSvc').value === '*';
     var svc = D.services.filter(function (x) { return x.name === el('ptwSvc').value; })[0];
     var q = el('ptwQ').value.trim().toLowerCase(), html = '', n = 0;
-    (svc ? svc.groups : []).forEach(function (g) {
+    var blocks = all ? D.services.reduce(function (a, s) { return a.concat(s.groups.map(function (g) { return { svc: s.name, g: g }; })); }, []) : (svc ? svc.groups.map(function (g) { return { svc: '', g: g }; }) : []);
+    blocks.forEach(function (b) { var g = b.g;
       var files = g.files.filter(function (f) { return !q || f.name.toLowerCase().indexOf(q) >= 0; });
       if (!files.length) return;
-      if (g.name) html += '<p style="margin:14px 0 6px;font-weight:600;color:#344054">' + esc(g.name) + '</p>';
+      if (g.name || b.svc) html += '<p style="margin:14px 0 6px;font-weight:600;color:#344054">' + esc((b.svc ? b.svc + (g.name ? ' · ' : '') : '') + (g.name || '')) + '</p>';
       files.forEach(function (f) { n++;
         html += '<button type="button" class="ptwf" data-id="' + esc(f.id) + '" data-name="' + esc(f.name) + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:10px 12px;margin:0 0 8px;font:inherit;cursor:pointer">' +
           '<span style="flex:0 0 auto;background:#fdecec;color:#b42318;font:700 11px system-ui,Arial;border-radius:6px;padding:4px 6px">PDF</span>' +
@@ -1648,7 +1650,7 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
       if (!r.ok) { say(r.message || 'Could not load the SSOW list.'); return; }
       D = r; var sel = el('ptwSvc'), keep = sel.value;
-      sel.innerHTML = r.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
+      sel.innerHTML = '<option value="*">All services</option>' + r.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
       var mine = r.services.filter(function (x) { return svcMatch(x.name, r.myService); })[0];
       sel.value = keep && r.services.some(function (x) { return x.name === keep; }) ? keep : (mine ? mine.name : (r.services[0] || {}).name || '');
       say(''); draw();
