@@ -274,6 +274,7 @@ tr.wor{cursor:pointer}
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
       <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<small>Reserve and approvals</small><span class="bd" id="matn"></span></button>
       <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form<small>Asset condition check</small></button>
+      <button class="tile" type="button" id="mPtw"><span class="ic" style="background:#fdecec;color:#b42318"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>PTW<small>SSOW and permits</small></button>
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
@@ -325,6 +326,20 @@ tr.wor{cursor:pointer}
     <button class="go" id="lugo" type="submit">Send update</button>
     <div class="msg" id="lumsg"></div>
   </form>
+
+  <!-- PTW (V3, 2026-12-21): SSOW documents per service (download as PDF) + my active permits (later) -->
+  <div id="ptw" class="hide">
+    <p class="sub"><b>PTW</b><button type="button" class="back" id="ptwBack">Home</button></p>
+    <div class="seg" style="margin-bottom:12px"><label><input type="radio" name="ptwtab" value="ssow" checked><span>SSOW</span></label><label><input type="radio" name="ptwtab" value="act"><span>Active PTW</span></label></div>
+    <div id="ptwSsow">
+      <div class="f"><label class="l" for="ptwSvc">Service</label><select id="ptwSvc"></select></div>
+      <div class="f"><input type="text" id="ptwQ" placeholder="Search SSOW title or number" autocomplete="off"></div>
+      <div class="msg" id="ptwMsg"></div>
+      <div id="ptwList"></div>
+      <p class="note">Tap a document to download it as PDF. Excel SSOWs are turned into PDF the first time they are opened, which can take a few seconds.</p>
+    </div>
+    <div id="ptwAct" class="hide"><p class="note" id="ptwActTxt">Loading…</p></div>
+  </div>
 
   <!-- Pending approvals (2026-11-30): approvers approve / reject material reservations -->
   <div id="ap" class="hide">
@@ -390,7 +405,7 @@ tr.wor{cursor:pointer}
 </main>
 <script>
 var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
-var GAS = "https://script.google.com/macros/s/AKfycbx6gT_gPP6-QcGno7H0Nlely6V5kf9HMj4BniKpNmys5gLCqMvBS34ytNEHuJwxw9Fmjw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats"], GAS_ASSETS = true;   // TEST: no-n8n server
+var GAS = "https://script.google.com/macros/s/AKfycbx6gT_gPP6-QcGno7H0Nlely6V5kf9HMj4BniKpNmys5gLCqMvBS34ytNEHuJwxw9Fmjw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats","ssow","ssowfile","ptw"], GAS_ASSETS = true;   // TEST: no-n8n server
 (function () {
   var f = window.fetch.bind(window);
   window.fetch = function (u, o) {
@@ -477,7 +492,7 @@ function picker(root) {
 }
 var team = null;
 
-function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'mteam', 'acct'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
+function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'mteam', 'acct', 'ptw'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
   var out = ['login', 'otp', 'setpin'].indexOf(id) >= 0; $('nav').classList.toggle('hide', out); if (out && id !== 'setpin') { $('bwho').textContent = ''; $('mAca').classList.add('hide'); acaClose(); }
   var tab = id === 'my' ? 'nMy' : id === 'acct' ? 'nAcct' : 'nHome'; ['nHome', 'nMy', 'nAcct'].forEach(function (x) { $(x).classList.toggle('on', x === tab); });
   window.scrollTo(0, 0); }
@@ -1603,5 +1618,70 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
   load();
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:99999;background:#b54708;color:#fff;font:600 11px system-ui,Arial;padding:3px 9px;border-radius:99px;opacity:.9;pointer-events:none">V3 TEST</div><script>(function(){function u(){var t=document.querySelector('input[name=type]:checked');var o=document.getElementById('logOpt');if(o)o.style.display=(t&&t.value==='PM')?'':'none';}document.addEventListener('change',function(e){if(e.target&&e.target.name==='type')u();});document.addEventListener('DOMContentLoaded',u);setTimeout(u,0);})();</script></body>
+<div style="position:fixed;left:8px;bottom:8px;z-index:99999;background:#b54708;color:#fff;font:600 11px system-ui,Arial;padding:3px 9px;border-radius:99px;opacity:.9;pointer-events:none">V3 TEST</div><script>(function(){function u(){var t=document.querySelector('input[name=type]:checked');var o=document.getElementById('logOpt');if(o)o.style.display=(t&&t.value==='PM')?'':'none';}document.addEventListener('change',function(e){if(e.target&&e.target.name==='type')u();});document.addEventListener('DOMContentLoaded',u);setTimeout(u,0);})();</script><script>
+// ---- PTW tab (V3, 2026-12-21) ----
+(function () {
+  var D = null, BUSY = false;
+  function el(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(text, ok) { var m = el('ptwMsg'); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' bad') : ''); }
+  function svcMatch(a, b) { a = String(a || '').toLowerCase().replace(/[^a-z]/g, ''); b = String(b || '').toLowerCase().replace(/[^a-z]/g, ''); return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0); }
+  function draw() {
+    var box = el('ptwList'); if (!D) { box.innerHTML = ''; return; }
+    var svc = D.services.filter(function (x) { return x.name === el('ptwSvc').value; })[0];
+    var q = el('ptwQ').value.trim().toLowerCase(), html = '', n = 0;
+    (svc ? svc.groups : []).forEach(function (g) {
+      var files = g.files.filter(function (f) { return !q || f.name.toLowerCase().indexOf(q) >= 0; });
+      if (!files.length) return;
+      if (g.name) html += '<p style="margin:14px 0 6px;font-weight:600;color:#344054">' + esc(g.name) + '</p>';
+      files.forEach(function (f) { n++;
+        html += '<button type="button" class="ptwf" data-id="' + esc(f.id) + '" data-name="' + esc(f.name) + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:10px 12px;margin:0 0 8px;font:inherit;cursor:pointer">' +
+          '<span style="flex:0 0 auto;background:#fdecec;color:#b42318;font:700 11px system-ui,Arial;border-radius:6px;padding:4px 6px">PDF</span>' +
+          '<span style="flex:1 1 auto;min-width:0"><span style="display:block">' + esc(f.name) + '</span><small style="color:#667085">' + (f.type === 'pdf' ? 'PDF' : 'Excel / Word, opened as PDF') + (f.kb ? ' · ' + (f.kb >= 1024 ? (f.kb / 1024).toFixed(1) + ' MB' : f.kb + ' KB') : '') + '</small></span></button>'; });
+    });
+    box.innerHTML = html || '<p class="note">' + (q ? 'No SSOW matches your search.' : 'No SSOW in this service yet.') + '</p>';
+    box.querySelectorAll('.ptwf').forEach(function (b) { b.onclick = function () { get(b); }; });
+  }
+  function load() {
+    say('Loading SSOW list…', true);
+    post({ action: 'ssow', id: S.id, pin: S.pin }).then(function (r) {
+      if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+      if (!r.ok) { say(r.message || 'Could not load the SSOW list.'); return; }
+      D = r; var sel = el('ptwSvc'), keep = sel.value;
+      sel.innerHTML = r.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
+      var mine = r.services.filter(function (x) { return svcMatch(x.name, r.myService); })[0];
+      sel.value = keep && r.services.some(function (x) { return x.name === keep; }) ? keep : (mine ? mine.name : (r.services[0] || {}).name || '');
+      say(''); draw();
+    }).catch(function () { say('No connection. Try again.'); });
+  }
+  function b64blob(b64, type) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }
+  function get(b) {
+    if (BUSY) return; BUSY = true;
+    var small = b.querySelector('small'), was = small.textContent; small.textContent = 'Preparing PDF…';
+    post({ action: 'ssowfile', id: S.id, pin: S.pin, fileId: b.getAttribute('data-id') }).then(function (r) {
+      if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+      if (!r.ok || !r.data) { say(r.message || 'Could not open this SSOW.'); return; }
+      var url = URL.createObjectURL(b64blob(r.data, r.type || 'application/pdf')), a = document.createElement('a');
+      a.href = url; a.download = r.name || 'SSOW.pdf'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+      say('Downloaded: ' + (r.name || 'SSOW.pdf'), true);
+    }).catch(function () { say('No connection. Try again.'); })
+      .then(function () { small.textContent = was; BUSY = false; });
+  }
+  function act() {
+    el('ptwActTxt').textContent = 'Loading…';
+    post({ action: 'ptw', id: S.id, pin: S.pin }).then(function (r) {
+      el('ptwActTxt').textContent = r && r.message ? r.message : 'No active permits.';
+    }).catch(function () { el('ptwActTxt').textContent = 'No connection. Try again.'; });
+  }
+  el('mPtw').onclick = function () { only('ptw'); if (!D) load(); else draw(); };
+  el('ptwBack').onclick = function () { only('menu'); };
+  el('ptwSvc').onchange = draw;
+  el('ptwQ').oninput = draw;
+  document.querySelectorAll('input[name=ptwtab]').forEach(function (r) { r.onchange = function () {
+    var a = document.querySelector('input[name=ptwtab]:checked').value === 'act';
+    el('ptwSsow').classList.toggle('hide', a); el('ptwAct').classList.toggle('hide', !a); if (a) act(); }; });
+})();
+</script>
+</body>
 </html>
