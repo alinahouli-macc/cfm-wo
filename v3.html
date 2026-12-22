@@ -1359,7 +1359,7 @@ var MYST = { 'PENDING APPROVAL': ['Waiting approval', 'st-wait'], 'APPROVED': ['
 function stTag(x) { var k = String(x || '').toUpperCase(), v = MYST[k] || [x || '-', 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
 // My requests (user, 2026-12-03): tabs Closed WOs / Log updates / Materials. rid (from a notification) opens Materials.
 var MYD = null, MYT = 'close', MYFROM = 'menu', MYWF = 'all', MYFOCUS = '';
-function myStat(x) { var k = String(x || '').toUpperCase(), v = (k === 'CLOSED' || k === 'DONE') ? ['Closed', 'st-ok'] : k === 'CANCEL' ? ['Cancelled', 'st-bad'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'TEST' ? ['Test', 'st-wait'] : !k ? ['Waiting', 'st-wait'] : [x, 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
+function myStat(x) { var k = String(x || '').toUpperCase(), v = (k === 'CLOSED' || k === 'DONE') ? ['Closed', 'st-ok'] : k === 'CANCEL' ? ['Cancelled', 'st-wait'] : k === 'ERROR' ? ['Problem', 'st-bad'] : k === 'TEST' ? ['Test', 'st-wait'] : !k ? ['Waiting', 'st-wait'] : [x, 'st-wait']; return '<span class="st ' + v[1] + '">' + apEsc(v[0]) + '</span>'; }
 function myTabs() {
   // ACA tab only for users with ACA access - same rule as the Home "ACA form" tile (ACA Forms > Users), user 2026-12-05
   var acaOk = !$('mAca').classList.contains('hide'), ab = document.querySelector('#mytabs button[data-t="aca"]');
@@ -1383,8 +1383,8 @@ function myDraw(rid) {
   if (MYT === 'close') {
     // My WOs (user 2026-12-11): status filter, tap a row for the work done, team, time, asset and the problem
     L = myP(MYD.closes); if (!L.length) { myNone('You have not sent any WO yet.'); return; }
-    var grp = function (q) { var k = String(q.status || '').toUpperCase(); return k === 'CLOSED' || k === 'DONE' ? 'ok' : k === 'ERROR' || k === 'CANCEL' ? 'bad' : 'wait'; };
-    var cnt = { all: L.length, wait: 0, ok: 0, bad: 0 }; L.forEach(function (q) { cnt[grp(q)]++; });
+    var grp = function (q) { var k = String(q.status || '').toUpperCase(); return k === 'CLOSED' || k === 'DONE' ? 'ok' : k === 'ERROR' ? 'bad' : k === 'CANCEL' ? 'cancel' : 'wait'; };
+    var cnt = { all: L.length, wait: 0, ok: 0, bad: 0, cancel: 0 }; L.forEach(function (q) { cnt[grp(q)]++; });
     if (MYFOCUS) MYWF = 'all';
     var fb = '<div class="myf">' + [['all', 'All'], ['wait', 'Waiting'], ['ok', 'Closed'], ['bad', 'Problem']].map(function (x) { return '<button type="button" data-f="' + x[0] + '"' + (MYWF === x[0] ? ' class="on"' : '') + '>' + x[1] + ' (' + cnt[x[0]] + ')</button>'; }).join('') + '</div>';
     var tn = function (ids) { return String(ids || '').split(/[,;\s]+/).filter(Boolean).map(function (i) { var p = TEAM.find(function (x) { return x.id === i; }); return p ? p.name : i; }).join(', '); };
@@ -1408,7 +1408,7 @@ function myDraw(rid) {
     if (MYFOCUS) { var fw = MYFOCUS; MYFOCUS = ''; focusRid($('mylist'), fw, $('mymsg'), 'WO ' + fw + ' was not found in your recent WOs.'); var fr = $('mylist').querySelector('tr.wor.hl'); if (fr) fr.onclick(); }
     return;
   } else if (MYT === 'aca') {   // ACA forms I submitted or inspected (user, 2026-12-05)
-    L = myF(MYD.acas, ['ERROR', 'CANCEL']); if (!L.length) { myNone('No ACA forms from you yet.'); return; }
+    L = myF(MYD.acas, ['ERROR']); if (!L.length) { myNone('No ACA forms from you yet.'); return; }
     h = '<table class="tbl"><tr><th>Date</th><th>WO</th><th>Asset</th><th>Status</th></tr>';
     L.forEach(function (q, n) { var k = String(q.status || '').toUpperCase(); h += '<tr data-rid="a' + n + '"><td>' + apEsc(q.received) + '</td><td><b>' + apEsc(q.wo) + '</b><br><span class="apd">' + apEsc(q.form) + '</span></td><td>' + apEsc(q.asset) + (q.bldg ? '<br><span class="apd">' + apEsc(q.bldg) + '</span>' : '') + (q.result ? '<br><span class="apd">Result ' + apEsc(q.result) + (q.total ? ' (' + apEsc(q.total) + ')' : '') + '</span>' : '') + (q.note && k !== 'CLOSED' ? '<br><span class="apd">' + apEsc(q.note) + '</span>' : '') + '</td><td>' + myStat(k === 'NEW' ? '' : q.status) + '</td></tr>'; });
   } else if (MYT === 'log') {
@@ -1506,13 +1506,13 @@ function perInfo(p) {
 }
 function sumDraw(r) {
   SUMR = r;
-  var b = $('msum'), KINDS = [['Work orders', 'close', r.closes, ['ERROR', 'CANCEL'], '🧰', '#e7f6ee'], ['Materials', 'mat', r.mine, ['ERROR', 'REJECTED'], '📦', '#fff4e5'], ['Log updates', 'log', r.logs, ['ERROR'], '📝', '#e8f1fb'], ['ACA forms', 'aca', r.acas, ['ERROR', 'CANCEL'], '📋', '#f1ecfd']];
+  var b = $('msum'), KINDS = [['Work orders', 'close', r.closes, ['ERROR'], '🧰', '#e7f6ee'], ['Materials', 'mat', r.mine, ['ERROR', 'REJECTED'], '📦', '#fff4e5'], ['Log updates', 'log', r.logs, ['ERROR'], '📝', '#e8f1fb'], ['ACA forms', 'aca', r.acas, ['ERROR'], '📋', '#f1ecfd']];
   if (!KINDS.some(function (k) { return (k[2] || []).length; })) { b.classList.add('hide'); return; }
   var p = perGet(), info = perInfo(p), tot = [0, 0, 0], open = false;
   try { open = localStorage.getItem('msum-open-' + S.id) === '1'; } catch (e) {}
   var rows = KINDS.map(function (k) {
     var c = [0, 0, 0];
-    (k[2] || []).filter(info.test).forEach(function (q) { var s = String(q.status || '').toUpperCase(); if (s === 'TEST') return; c[s === 'CLOSED' || s === 'DONE' ? 1 : k[3].indexOf(s) >= 0 ? 2 : 0]++; });
+    (k[2] || []).filter(info.test).forEach(function (q) { var s = String(q.status || '').toUpperCase(); if (s === 'TEST' || s === 'CANCEL') return; c[s === 'CLOSED' || s === 'DONE' ? 1 : k[3].indexOf(s) >= 0 ? 2 : 0]++; });
     c.forEach(function (n, i) { tot[i] += n; });
     return { name: k[0], t: k[1], ic: k[4], bg: k[5], c: c, n: c[0] + c[1] + c[2] };
   }).filter(function (x) { return x.n > 0; });   // lines with no request are hidden
