@@ -274,11 +274,11 @@ tr.wor{cursor:pointer}
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
       <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<small>Reserve and approvals</small><span class="bd" id="matn"></span></button>
       <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form<small>Asset condition check</small></button>
-      <button class="tile" type="button" id="mPtw"><span class="ic" style="background:#fdecec;color:#b42318"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>PTW<small>My active permits</small></button>
+      <button class="tile" type="button" id="mPtw"><span class="ic" style="background:#fdecec;color:#b42318"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>PTW<small>SSOW and permits</small></button>
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.1 · build 2026-12-23 16:23</p>
+    <p class="ver">MACC FieldLink · Version 2.1 · build 2026-12-23 16:28</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -288,7 +288,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.1 · build 2026-12-23 16:23</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.1 · build 2026-12-23 16:28</p>
     </div>
   </div>
 
@@ -327,10 +327,18 @@ tr.wor{cursor:pointer}
     <div class="msg" id="lumsg"></div>
   </form>
 
-  <!-- PTW (2026-12-23): my active permits, by KAUST ID -->
+  <!-- PTW (2026-12-23): SSOW documents per service + my active permits, by KAUST ID -->
   <div id="ptw" class="hide">
-    <p class="sub"><b>Active PTW</b><button type="button" class="back" id="ptwBack">Home</button></p>
-    <p class="note" id="ptwActTxt">Loading…</p><div id="ptwActList" style="margin-top:10px"></div>
+    <p class="sub"><b>PTW</b><button type="button" class="back" id="ptwBack">Home</button></p>
+    <div class="seg" style="margin-bottom:12px"><label><input type="radio" name="ptwtab" value="ssow" checked><span>SSOW</span></label><label><input type="radio" name="ptwtab" value="act"><span>Active PTW</span></label></div>
+    <div id="ptwSsow">
+      <div class="f"><label class="l" for="ptwSvc">Service</label><select id="ptwSvc"></select></div>
+      <div class="f"><input type="text" id="ptwQ" placeholder="Search SSOW title or number" autocomplete="off"></div>
+      <div class="msg" id="ptwMsg"></div>
+      <div id="ptwList"></div>
+      <p class="note">Tap a document to download it as PDF. Excel SSOWs are turned into PDF the first time they are opened, which can take a few seconds.</p>
+    </div>
+    <div id="ptwAct" class="hide"><p class="note" id="ptwActTxt">Loading…</p><div id="ptwActList" style="margin-top:10px"></div></div>
   </div>
 
   <!-- Pending approvals (2026-11-30): approvers approve / reject material reservations -->
@@ -397,7 +405,7 @@ tr.wor{cursor:pointer}
 </main>
 <script>
 var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
-var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats","ptw"], GAS_ASSETS = true;   // TEST: no-n8n server
+var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats","ptw","ssow","ssowfile"], GAS_ASSETS = true;   // TEST: no-n8n server
 (function () {
   var f = window.fetch.bind(window);
   window.fetch = function (u, o) {
@@ -1561,10 +1569,57 @@ var last = saved();
 if (last && last.id && last.pin) { $('lid').value = last.id; document.body.classList.add('boot'); login(last.id, last.pin, true); }
 </script>
 <script>
-// ---- PTW: my active permits (2026-12-23) ----
+// ---- PTW tab (SSOW + my active permits, 2026-12-23) ----
 (function () {
+  var D = null, BUSY = false;
   function el(id) { return document.getElementById(id); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(text, ok) { var m = el('ptwMsg'); m.textContent = text || ''; m.className = 'msg' + (text ? (ok ? ' ok' : ' bad') : ''); }
+  function svcMatch(a, b) { a = String(a || '').toLowerCase().replace(/[^a-z]/g, ''); b = String(b || '').toLowerCase().replace(/[^a-z]/g, ''); return a && b && (a === b || a.indexOf(b) === 0 || b.indexOf(a) === 0); }
+  function draw() {
+    var box = el('ptwList'); if (!D) { box.innerHTML = ''; return; }
+    var all = el('ptwSvc').value === '*';
+    var svc = D.services.filter(function (x) { return x.name === el('ptwSvc').value; })[0];
+    var q = el('ptwQ').value.trim().toLowerCase(), html = '', n = 0;
+    var blocks = all ? D.services.reduce(function (a, s) { return a.concat(s.groups.map(function (g) { return { svc: s.name, g: g }; })); }, []) : (svc ? svc.groups.map(function (g) { return { svc: '', g: g }; }) : []);
+    blocks.forEach(function (b) { var g = b.g;
+      var files = g.files.filter(function (f) { return !q || f.name.toLowerCase().indexOf(q) >= 0; });
+      if (!files.length) return;
+      if (g.name || b.svc) html += '<p style="margin:14px 0 6px;font-weight:600;color:#344054">' + esc((b.svc ? b.svc + (g.name ? ' · ' : '') : '') + (g.name || '')) + '</p>';
+      files.forEach(function (f) { n++;
+        html += '<button type="button" class="ptwf" data-id="' + esc(f.id) + '" data-name="' + esc(f.name) + '" style="display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:10px 12px;margin:0 0 8px;font:inherit;cursor:pointer">' +
+          '<span style="flex:0 0 auto;background:#fdecec;color:#b42318;font:700 11px system-ui,Arial;border-radius:6px;padding:4px 6px">PDF</span>' +
+          '<span style="flex:1 1 auto;min-width:0"><span style="display:block">' + esc(f.name) + '</span><small style="color:#667085">' + (f.type === 'pdf' ? 'PDF' : 'Excel / Word, opened as PDF') + (f.kb ? ' · ' + (f.kb >= 1024 ? (f.kb / 1024).toFixed(1) + ' MB' : f.kb + ' KB') : '') + '</small></span></button>'; });
+    });
+    box.innerHTML = html || '<p class="note">' + (q ? 'No SSOW matches your search.' : 'No SSOW in this service yet.') + '</p>';
+    box.querySelectorAll('.ptwf').forEach(function (b) { b.onclick = function () { get(b); }; });
+  }
+  function load() {
+    say('Loading SSOW list…', true);
+    post({ action: 'ssow', id: S.id, pin: S.pin }).then(function (r) {
+      if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+      if (!r.ok) { say(r.message || 'Could not load the SSOW list.'); return; }
+      D = r; var sel = el('ptwSvc'), keep = sel.value;
+      sel.innerHTML = '<option value="*">All services</option>' + r.services.map(function (x) { return '<option>' + esc(x.name) + '</option>'; }).join('');
+      var mine = r.services.filter(function (x) { return svcMatch(x.name, r.myService); })[0];
+      sel.value = keep && (keep === '*' || r.services.some(function (x) { return x.name === keep; })) ? keep : '*';   // default: All services (user 2026-12-21)
+      say(''); draw();
+    }).catch(function () { say('No connection. Try again.'); });
+  }
+  function b64blob(b64, type) { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: type }); }
+  function get(b) {
+    if (BUSY) return; BUSY = true;
+    var small = b.querySelector('small'), was = small.textContent; small.textContent = 'Preparing PDF…';
+    post({ action: 'ssowfile', id: S.id, pin: S.pin, fileId: b.getAttribute('data-id') }).then(function (r) {
+      if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+      if (!r.ok || !r.data) { say(r.message || 'Could not open this SSOW.'); return; }
+      var url = URL.createObjectURL(b64blob(r.data, r.type || 'application/pdf')), a = document.createElement('a');
+      a.href = url; a.download = r.name || 'SSOW.pdf'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 60000);
+      say('Downloaded: ' + (r.name || 'SSOW.pdf'), true);
+    }).catch(function () { say('No connection. Try again.'); })
+      .then(function () { small.textContent = was; BUSY = false; });
+  }
   // My active permits (user 2026-12-23): I am the issuer or the receiver, matched by KAUST ID; nearest End Date first
   function person(label, p) {
     return '<div style="margin-top:6px"><small style="color:#667085">' + label + '</small><br>' + esc(p.name || '-') + (p.id ? ' <small style="color:#667085">' + esc(p.id) + '</small>' : '') +
@@ -1593,9 +1648,17 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
       actDraw(r);
     }).catch(function () { el('ptwActTxt').textContent = 'No connection. Try again.'; });
   }
-  window.ptwOpenActive = function () { only('ptw'); act(); };   // tile, and a tap on the reminder (#ptw)
-  el('mPtw').onclick = window.ptwOpenActive;
+  function tab() {
+    var a = document.querySelector('input[name=ptwtab]:checked').value === 'act';
+    el('ptwSsow').classList.toggle('hide', a); el('ptwAct').classList.toggle('hide', !a); if (a) act();
+  }
+  // Notification tap (#ptw): straight to my active permits
+  window.ptwOpenActive = function () { only('ptw'); document.querySelector('input[name=ptwtab][value=act]').checked = true; tab(); if (!D) load(); };
+  el('mPtw').onclick = function () { only('ptw'); if (!D) load(); else draw(); tab(); };
   el('ptwBack').onclick = function () { only('menu'); };
+  el('ptwSvc').onchange = draw;
+  el('ptwQ').oninput = draw;
+  document.querySelectorAll('input[name=ptwtab]').forEach(function (r) { r.onchange = tab; });
 })();
 </script>
 <style>
