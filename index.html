@@ -274,10 +274,11 @@ tr.wor{cursor:pointer}
       <button class="tile" type="button" id="mLog"><span class="ic" style="background:#e8f1fb;color:#1d5fa8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg></span>Update Log<small>Add a note to a WO</small></button>
       <button class="tile" type="button" id="mMat"><span class="ic" style="background:#fff4e5;color:#b54708"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Materials<small>Reserve and approvals</small><span class="bd" id="matn"></span></button>
       <button class="tile hide" type="button" id="mAca"><span class="ic" style="background:#f1ecfd;color:#5b3fc4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg></span>ACA form<small>Asset condition check</small></button>
+      <button class="tile" type="button" id="mPtw"><span class="ic" style="background:#fdecec;color:#b42318"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>PTW<small>My active permits</small></button>
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.1 · build 2026-12-22 14:23</p>
+    <p class="ver">MACC FieldLink · Version 2.1 · build 2026-12-23 16:23</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -287,7 +288,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.1 · build 2026-12-22 14:23</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.1 · build 2026-12-23 16:23</p>
     </div>
   </div>
 
@@ -325,6 +326,12 @@ tr.wor{cursor:pointer}
     <button class="go" id="lugo" type="submit">Send update</button>
     <div class="msg" id="lumsg"></div>
   </form>
+
+  <!-- PTW (2026-12-23): my active permits, by KAUST ID -->
+  <div id="ptw" class="hide">
+    <p class="sub"><b>Active PTW</b><button type="button" class="back" id="ptwBack">Home</button></p>
+    <p class="note" id="ptwActTxt">Loading…</p><div id="ptwActList" style="margin-top:10px"></div>
+  </div>
 
   <!-- Pending approvals (2026-11-30): approvers approve / reject material reservations -->
   <div id="ap" class="hide">
@@ -390,7 +397,7 @@ tr.wor{cursor:pointer}
 </main>
 <script>
 var API = "https://mslproject.app.n8n.cloud/webhook/aa86ab03-77c8-4919-adc7-dcbed42e3966";
-var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats"], GAS_ASSETS = true;   // TEST: no-n8n server
+var GAS = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", GAS_ACTIONS = ["login","myreq","submit","logupdate","upload","items","reserve","approvals","decide","pushsub","setpin","otp_request","otp_verify","teamres","wocheck","stats","ptw"], GAS_ASSETS = true;   // TEST: no-n8n server
 (function () {
   var f = window.fetch.bind(window);
   window.fetch = function (u, o) {
@@ -477,7 +484,7 @@ function picker(root) {
 }
 var team = null;
 
-function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'mteam', 'acct'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
+function only(id) { ['login', 'otp', 'setpin', 'f', 'menu', 'lu', 'rm', 'ap', 'mat', 'my', 'mteam', 'acct', 'ptw'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); });
   var out = ['login', 'otp', 'setpin'].indexOf(id) >= 0; $('nav').classList.toggle('hide', out); if (out && id !== 'setpin') { $('bwho').textContent = ''; $('mAca').classList.add('hide'); acaClose(); }
   var tab = id === 'my' ? 'nMy' : id === 'acct' ? 'nAcct' : 'nHome'; ['nHome', 'nMy', 'nAcct'].forEach(function (x) { $(x).classList.toggle('on', x === tab); });
   window.scrollTo(0, 0); }
@@ -1318,9 +1325,9 @@ function teamLoad() {
 }
 $('teamq').addEventListener('input', function () { if (TMD) teamDraw(); });
 function goHash(h) {
-  var m = String(h || '').match(/^#(approvals|myreq|team|mywo)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
+  var m = String(h || '').match(/^#(approvals|myreq|team|mywo|ptw)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
   try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
-  if (m[1] === 'approvals') apLoad(true, m[2]); else if (m[1] === 'team') teamLoad(); else if (m[1] === 'mywo') myLoad(null, 'close', m[2]); else myLoad(m[2]);
+  if (m[1] === 'approvals') apLoad(true, m[2]); else if (m[1] === 'team') teamLoad(); else if (m[1] === 'ptw') ptwOpenActive(); else if (m[1] === 'mywo') myLoad(null, 'close', m[2]); else myLoad(m[2]);
   return true;
 }
 // Long lists: show the first rows, then "Show more" adds the next ones (user, 2026-12-01).
@@ -1552,6 +1559,44 @@ if (!APPMODE && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('iosHint').clas
 var last = saved();
 // While the saved login is checked show "Signing you in…" instead of the login form (2026-12-03).
 if (last && last.id && last.pin) { $('lid').value = last.id; document.body.classList.add('boot'); login(last.id, last.pin, true); }
+</script>
+<script>
+// ---- PTW: my active permits (2026-12-23) ----
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // My active permits (user 2026-12-23): I am the issuer or the receiver, matched by KAUST ID; nearest End Date first
+  function person(label, p) {
+    return '<div style="margin-top:6px"><small style="color:#667085">' + label + '</small><br>' + esc(p.name || '-') + (p.id ? ' <small style="color:#667085">' + esc(p.id) + '</small>' : '') +
+      (/^\+?\d{9,}$/.test(p.mobile || '') ? '<br><a href="tel:' + esc(p.mobile) + '" style="color:var(--brand)">' + esc(p.mobile) + '</a>' : '') + '</div>';
+  }
+  function actDraw(r) {
+    el('ptwActTxt').textContent = r.items.length ? r.items.length + (r.items.length === 1 ? ' permit' : ' permits') + ' under your KAUST ID, from the report of ' + r.updated + '.' : r.message;
+    el('ptwActList').innerHTML = r.items.map(function (p) {
+      var n = p.left, soon = n !== null && n <= 1, wait = p.toStart > 0;
+      var tag = n === null ? '' : n < 0 ? 'End Date passed' : n === 0 ? 'Ends today' : n === 1 ? 'Ends tomorrow' : wait ? 'Not started' : n + ' days left';
+      return '<div class="ptwp" style="background:#fff;border:1px solid ' + (soon ? '#fda29b' : '#e4e7ec') + ';border-radius:10px;padding:12px;margin:0 0 10px">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(p.permit) + '</b>' +
+        (tag ? '<span style="flex:0 0 auto;font:600 12px system-ui,Arial;border-radius:99px;padding:3px 9px;' + (soon ? 'background:#fef3f2;color:#b42318' : wait ? 'background:#f2f4f7;color:#475467' : 'background:#ecfdf3;color:#067647') + '">' + tag + '</span>' : '') + '</div>' +
+        '<div style="margin-top:4px">' + esc(p.building) + '</div>' +
+        '<small style="color:#667085">You are the ' + esc(p.role.toLowerCase()) + (p.service ? ' · ' + esc(p.service) : '') + '</small>' +
+        '<div style="margin-top:6px">' + esc(p.start) + ' to <b>' + esc(p.end) + '</b></div>' +
+        '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--brand);font-weight:600;padding:4px 0">Details</summary>' +
+        '<div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + esc(p.work) + '</div>' + person('Issuer', p.issuer) + person('Receiver', p.receiver) + '</details></div>';
+    }).join('');
+  }
+  function act() {
+    el('ptwActTxt').textContent = 'Loading…'; el('ptwActList').innerHTML = '';
+    post({ action: 'ptw', id: S.id, pin: S.pin }).then(function (r) {
+      if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+      if (!r.ok || !r.items) { el('ptwActTxt').textContent = r.message || 'Could not load your permits.'; return; }
+      actDraw(r);
+    }).catch(function () { el('ptwActTxt').textContent = 'No connection. Try again.'; });
+  }
+  window.ptwOpenActive = function () { only('ptw'); act(); };   // tile, and a tap on the reminder (#ptw)
+  el('mPtw').onclick = window.ptwOpenActive;
+  el('ptwBack').onclick = function () { only('menu'); };
+})();
 </script>
 <style>
 #bnr{margin:4px 0 14px}#bnr:empty{display:none}
