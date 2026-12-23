@@ -338,7 +338,7 @@ tr.wor{cursor:pointer}
       <div id="ptwList"></div>
       <p class="note">Tap a document to download it as PDF. Excel SSOWs are turned into PDF the first time they are opened, which can take a few seconds.</p>
     </div>
-    <div id="ptwAct" class="hide"><p class="note" id="ptwActTxt">Loading…</p></div>
+    <div id="ptwAct" class="hide"><p class="note" id="ptwActTxt">Loading…</p><div id="ptwActList" style="margin-top:10px"></div></div>
   </div>
 
   <!-- Pending approvals (2026-11-30): approvers approve / reject material reservations -->
@@ -1333,9 +1333,9 @@ function teamLoad() {
 }
 $('teamq').addEventListener('input', function () { if (TMD) teamDraw(); });
 function goHash(h) {
-  var m = String(h || '').match(/^#(approvals|myreq|team|mywo)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
+  var m = String(h || '').match(/^#(approvals|myreq|team|mywo|ptw)(?:\/([A-Za-z0-9-]+))?/); if (!m) return false;
   try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
-  if (m[1] === 'approvals') apLoad(true, m[2]); else if (m[1] === 'team') teamLoad(); else if (m[1] === 'mywo') myLoad(null, 'close', m[2]); else myLoad(m[2]);
+  if (m[1] === 'approvals') apLoad(true, m[2]); else if (m[1] === 'team') teamLoad(); else if (m[1] === 'ptw') ptwOpenActive(); else if (m[1] === 'mywo') myLoad(null, 'close', m[2]); else myLoad(m[2]);
   return true;
 }
 // Long lists: show the first rows, then "Show more" adds the next ones (user, 2026-12-01).
@@ -1670,19 +1670,45 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
     }).catch(function () { say('No connection. Try again.'); })
       .then(function () { small.textContent = was; BUSY = false; });
   }
+  // My active permits (user 2026-12-23): I am the issuer or the receiver, matched by KAUST ID; nearest End Date first
+  function person(label, p) {
+    return '<div style="margin-top:6px"><small style="color:#667085">' + label + '</small><br>' + esc(p.name || '-') + (p.id ? ' <small style="color:#667085">' + esc(p.id) + '</small>' : '') +
+      (/^\+?\d{9,}$/.test(p.mobile || '') ? '<br><a href="tel:' + esc(p.mobile) + '" style="color:var(--brand)">' + esc(p.mobile) + '</a>' : '') + '</div>';
+  }
+  function actDraw(r) {
+    el('ptwActTxt').textContent = r.items.length ? r.items.length + (r.items.length === 1 ? ' permit' : ' permits') + ' under your KAUST ID, from the report of ' + r.updated + '.' : r.message;
+    el('ptwActList').innerHTML = r.items.map(function (p) {
+      var n = p.left, soon = n !== null && n <= 1, wait = p.toStart > 0;
+      var tag = n === null ? '' : n < 0 ? 'End Date passed' : n === 0 ? 'Ends today' : n === 1 ? 'Ends tomorrow' : wait ? 'Not started' : n + ' days left';
+      return '<div class="ptwp" style="background:#fff;border:1px solid ' + (soon ? '#fda29b' : '#e4e7ec') + ';border-radius:10px;padding:12px;margin:0 0 10px">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(p.permit) + '</b>' +
+        (tag ? '<span style="flex:0 0 auto;font:600 12px system-ui,Arial;border-radius:99px;padding:3px 9px;' + (soon ? 'background:#fef3f2;color:#b42318' : wait ? 'background:#f2f4f7;color:#475467' : 'background:#ecfdf3;color:#067647') + '">' + tag + '</span>' : '') + '</div>' +
+        '<div style="margin-top:4px">' + esc(p.building) + '</div>' +
+        '<small style="color:#667085">You are the ' + esc(p.role.toLowerCase()) + (p.service ? ' · ' + esc(p.service) : '') + '</small>' +
+        '<div style="margin-top:6px">' + esc(p.start) + ' to <b>' + esc(p.end) + '</b></div>' +
+        '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--brand);font-weight:600;padding:4px 0">Details</summary>' +
+        '<div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + esc(p.work) + '</div>' + person('Issuer', p.issuer) + person('Receiver', p.receiver) + '</details></div>';
+    }).join('');
+  }
   function act() {
-    el('ptwActTxt').textContent = 'Loading…';
+    el('ptwActTxt').textContent = 'Loading…'; el('ptwActList').innerHTML = '';
     post({ action: 'ptw', id: S.id, pin: S.pin }).then(function (r) {
-      el('ptwActTxt').textContent = r && r.message ? r.message : 'No active permits.';
+      if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
+      if (!r.ok || !r.items) { el('ptwActTxt').textContent = r.message || 'Could not load your permits.'; return; }
+      actDraw(r);
     }).catch(function () { el('ptwActTxt').textContent = 'No connection. Try again.'; });
   }
-  el('mPtw').onclick = function () { only('ptw'); if (!D) load(); else draw(); };
+  function tab() {
+    var a = document.querySelector('input[name=ptwtab]:checked').value === 'act';
+    el('ptwSsow').classList.toggle('hide', a); el('ptwAct').classList.toggle('hide', !a); if (a) act();
+  }
+  // Notification tap (#ptw): straight to my active permits
+  window.ptwOpenActive = function () { only('ptw'); document.querySelector('input[name=ptwtab][value=act]').checked = true; tab(); if (!D) load(); };
+  el('mPtw').onclick = function () { only('ptw'); if (!D) load(); else draw(); tab(); };
   el('ptwBack').onclick = function () { only('menu'); };
   el('ptwSvc').onchange = draw;
   el('ptwQ').oninput = draw;
-  document.querySelectorAll('input[name=ptwtab]').forEach(function (r) { r.onchange = function () {
-    var a = document.querySelector('input[name=ptwtab]:checked').value === 'act';
-    el('ptwSsow').classList.toggle('hide', a); el('ptwAct').classList.toggle('hide', !a); if (a) act(); }; });
+  document.querySelectorAll('input[name=ptwtab]').forEach(function (r) { r.onchange = tab; });
 })();
 </script>
 </body>
