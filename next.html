@@ -278,7 +278,7 @@ tr.wor{cursor:pointer}
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.1 · build 2026-12-23 16:28</p>
+    <p class="ver">MACC FieldLink · Version 2.2 · build 2026-12-26 15:49</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -288,7 +288,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.1 · build 2026-12-23 16:28</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.2 · build 2026-12-26 15:49</p>
     </div>
   </div>
 
@@ -378,8 +378,8 @@ tr.wor{cursor:pointer}
     <div class="f" id="f-team"><label class="l">Team members</label><div class="pick" id="team"></div><div class="err">Pick at least one team member.</div></div>
     <div class="f" id="f-date"><label class="l" for="date">Date</label><input type="date" id="date"><div class="err">Date is required and cannot be in the future.</div></div>
     <div class="row">
-      <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required.</div></div>
-      <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start.</div></div>
+      <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required, and not in the future.</div></div>
+      <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start and not in the future.</div></div>
     </div>
     <div class="note hide" id="dur"></div>
     <p class="sec" id="secAsset">Asset &amp; photos</p><div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional)</span></label>
@@ -834,6 +834,8 @@ try { var lastC = localStorage.getItem(CKEY); if (lastC === 'NHC') document.quer
 onContract();
 
 function bad(id, on) { $('f-' + id).classList.toggle('bad', !!on); return !on; }
+// Labour start/end must not be in the future (user 2026-12-26): a later date is caught by the date check; on today's date start/end must not be after the Riyadh time now
+function labourAhead(d) { if (!d.date) return false; if (d.date > today) return true; if (d.date < today) return false; var now = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); return (!!d.start && d.start > now) || (!!d.end && d.end > now); }
 ['wo', 'log', 'date', 'start', 'end'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 
 // ---- Home card: this month's top service and top employee (user 2026-12-11), WOs sent from the app
@@ -1017,7 +1019,7 @@ $('f').onsubmit = function (e) {
   var ok = boqOk && [
     bad('wo', !/^\d{9}$/.test(data.wo)), bad('log', data.log.length < 20), bad('svc', !$('f-svc').classList.contains('hide') && !data.service),
     bad('team', !data.team.length), bad('date', !data.date || data.date > today),
-    bad('start', !data.start), bad('end', !data.end || (data.start && data.end <= data.start))
+    bad('start', !data.start || labourAhead(data)), bad('end', !data.end || (data.start && data.end <= data.start) || labourAhead(data))
   ].every(Boolean);
   var msg = $('msg'); msg.className = 'msg';
   if (!ok) { var b = document.querySelector('.f.bad'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -1709,6 +1711,35 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
   }
   new MutationObserver(load).observe(menu, { attributes: true, attributeFilter: ['class'] });
   load();
+})();
+</script>
+<script>
+// Mandatory update (user 2026-12-26): the app checks version.json on the site each time it opens and every 5 minutes.
+// If the published version is not this page's version, a full-screen "Update required" screen blocks the app until it reloads.
+(function () {
+  var APP_VERSION = '2.2';
+  var shown = false;
+  function showUpdate(v) {
+    if (shown) return; shown = true;
+    var o = document.createElement('div');
+    o.id = 'updGate';
+    o.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:rgba(11,110,79,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif');
+    o.innerHTML = '<h2 style="margin:0 0 10px">Update required</h2>'
+      + '<p style="margin:0 0 6px">A new version (' + v + ') of MACC FieldLink is available.</p>'
+      + '<p style="margin:0 0 22px">You must update before you can continue.</p>'
+      + '<button type="button" style="padding:14px 28px;border:0;border-radius:10px;background:#fff;color:#0b6e4f;font-size:17px;font-weight:700">Update now</button>';
+    o.querySelector('button').onclick = function () { location.reload(); };
+    document.body.appendChild(o);
+  }
+  function check() {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.version && String(j.version) !== APP_VERSION) showUpdate(j.version); })
+      .catch(function () {});
+  }
+  check();
+  setInterval(check, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
 })();
 </script>
 </body>
