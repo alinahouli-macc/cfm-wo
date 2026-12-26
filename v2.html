@@ -363,8 +363,8 @@ tr.wor{cursor:pointer}
     <div class="f" id="f-team"><label class="l">Team members</label><div class="pick" id="team"></div><div class="err">Pick at least one team member.</div></div>
     <div class="f" id="f-date"><label class="l" for="date">Date</label><input type="date" id="date"><div class="err">Date is required and cannot be in the future.</div></div>
     <div class="row">
-      <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required.</div></div>
-      <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start.</div></div>
+      <div class="f" id="f-start"><label class="l" for="start">Start time</label><input type="time" id="start"><div class="err">Required, and not in the future.</div></div>
+      <div class="f" id="f-end"><label class="l" for="end">End time</label><input type="time" id="end"><div class="err">Must be after start and not in the future.</div></div>
     </div>
     <div class="note hide" id="dur"></div>
     <p class="sec" id="secAsset">Asset &amp; photos</p><div class="f" id="f-asset"><label class="l" for="asset">Asset <span class="opt">(optional)</span></label>
@@ -819,6 +819,8 @@ try { var lastC = localStorage.getItem(CKEY); if (lastC === 'NHC') document.quer
 onContract();
 
 function bad(id, on) { $('f-' + id).classList.toggle('bad', !!on); return !on; }
+// Labour start/end must not be in the future: a later date is caught by the date check; on today's date the start/end time must not be after the current time (user 2026-12-26)
+function labourAhead(d) { if (!d.date) return false; if (d.date > today) return true; if (d.date < today) return false; var n = new Date(), now = d2(n.getHours()) + ':' + d2(n.getMinutes()); return (!!d.start && d.start > now) || (!!d.end && d.end > now); }
 ['wo', 'log', 'date', 'start', 'end'].forEach(function (id) { $(id).addEventListener('input', function () { $('f-' + id).classList.remove('bad'); }); });
 
 // ---- Home card: this month's top service and top employee (user 2026-12-11), WOs sent from the app
@@ -1002,7 +1004,7 @@ $('f').onsubmit = function (e) {
   var ok = boqOk && [
     bad('wo', !/^\d{9}$/.test(data.wo)), bad('log', data.log.length < 20), bad('svc', !$('f-svc').classList.contains('hide') && !data.service),
     bad('team', !data.team.length), bad('date', !data.date || data.date > today),
-    bad('start', !data.start), bad('end', !data.end || (data.start && data.end <= data.start))
+    bad('start', !data.start || labourAhead(data)), bad('end', !data.end || (data.start && data.end <= data.start) || labourAhead(data))
   ].every(Boolean);
   var msg = $('msg'); msg.className = 'msg';
   if (!ok) { var b = document.querySelector('.f.bad'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
