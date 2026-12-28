@@ -280,7 +280,7 @@ tr.wor{cursor:pointer}
     </div>
     <button class="go hide" type="button" id="mInst" style="margin-top:12px;background:#344054">Install app on this device</button>
     <p class="note hide" id="iosHint" style="margin-top:12px">To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>
-    <p class="ver">MACC FieldLink · Version 2.3 · build 2026-12-28</p>
+    <p class="ver">MACC FieldLink · Version 2.4 · build 2026-12-28</p>
   </div>
 
   <!-- Account (2026-12-03) -->
@@ -290,7 +290,7 @@ tr.wor{cursor:pointer}
       <p id="awho" style="margin:0 0 14px;font-weight:600"></p>
       <button class="go" type="button" id="mchg">Change password</button>
       <button class="add" type="button" id="mout" style="margin-top:12px;color:var(--err);border-color:var(--err)">Log out</button>
-      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.3 · build 2026-12-28</p>
+      <p class="ver" style="margin:14px 0 0">MACC FieldLink · Version 2.4 · build 2026-12-28</p>
     </div>
   </div>
 
@@ -340,7 +340,7 @@ tr.wor{cursor:pointer}
       <div id="ptwList"></div>
       <p class="note">Tap a document to download it as PDF. Excel SSOWs are turned into PDF the first time they are opened, which can take a few seconds.</p>
     </div>
-    <div id="ptwAct" class="hide"><p class="note" id="ptwActTxt">Loading…</p><div id="ptwActList" style="margin-top:10px"></div></div>
+    <div id="ptwAct" class="hide"><p class="note" id="ptwActTxt">Loading…</p><input type="text" id="ptwActQ" class="hide" placeholder="Search permit, building, service or name" autocomplete="off" style="margin-top:10px"><div id="ptwActList" style="margin-top:10px"></div></div>
   </div>
 
   <!-- Pending approvals (2026-11-30): approvers approve / reject material reservations -->
@@ -1640,23 +1640,30 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
     return '<div style="margin-top:6px"><small style="color:#667085">' + label + '</small><br>' + esc(p.name || '-') + (p.id ? ' <small style="color:#667085">' + esc(p.id) + '</small>' : '') +
       (/^\+?\d{9,}$/.test(p.mobile || '') ? '<br><a href="tel:' + esc(p.mobile) + '" style="color:var(--brand)">' + esc(p.mobile) + '</a>' : '') + '</div>';
   }
+  // Service HSE (r.all): every permit in the report, with a search box (user 2026-12-28)
+  var ACTR = null;
   function actDraw(r) {
-    el('ptwActTxt').textContent = r.items.length ? r.items.length + (r.items.length === 1 ? ' permit' : ' permits') + ' under your KAUST ID, from the report of ' + r.updated + '.' : r.message;
-    el('ptwActList').innerHTML = r.items.map(function (p) {
+    ACTR = r; el('ptwActQ').classList.toggle('hide', !r.all || !r.items.length);
+    var q = r.all ? el('ptwActQ').value.trim().toLowerCase() : '', L = !q ? r.items : r.items.filter(function (p) {
+      return [p.permit, p.building, p.service, p.work, p.issuer.name, p.issuer.id, p.receiver.name, p.receiver.id].join(' ').toLowerCase().indexOf(q) >= 0; });
+    el('ptwActTxt').textContent = !r.items.length ? r.message : (q ? L.length + ' of ' : '') + r.items.length + (r.items.length === 1 ? ' permit' : ' permits') + (r.all ? ' (all users)' : ' under your KAUST ID') + ', from the report of ' + r.updated + '.';
+    el('ptwActList').innerHTML = L.map(function (p) {
       var n = p.left, soon = n !== null && n <= 1, wait = p.toStart > 0;
       var tag = n === null ? '' : n < 0 ? 'End Date passed' : n === 0 ? 'Ends today' : n === 1 ? 'Ends tomorrow' : wait ? 'Not started' : n + ' days left';
       return '<div class="ptwp" style="background:#fff;border:1px solid ' + (soon ? '#fda29b' : '#e4e7ec') + ';border-radius:10px;padding:12px;margin:0 0 10px">' +
         '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(p.permit) + '</b>' +
         (tag ? '<span style="flex:0 0 auto;font:600 12px system-ui,Arial;border-radius:99px;padding:3px 9px;' + (soon ? 'background:#fef3f2;color:#b42318' : wait ? 'background:#f2f4f7;color:#475467' : 'background:#ecfdf3;color:#067647') + '">' + tag + '</span>' : '') + '</div>' +
         '<div style="margin-top:4px">' + esc(p.building) + '</div>' +
-        '<small style="color:#667085">You are the ' + esc(p.role.toLowerCase()) + (p.service ? ' · ' + esc(p.service) : '') + '</small>' +
+        '<small style="color:#667085">' + esc([p.role ? 'You are the ' + p.role.toLowerCase() : '', p.service].filter(Boolean).join(' · ')) + '</small>' +
         '<div style="margin-top:6px">' + esc(p.start) + ' to <b>' + esc(p.end) + '</b></div>' +
         '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--brand);font-weight:600;padding:4px 0">Details</summary>' +
         '<div style="white-space:pre-line;overflow-wrap:anywhere;margin-top:4px">' + esc(p.work) + '</div>' + person('Issuer', p.issuer) + person('Receiver', p.receiver) + '</details></div>';
     }).join('');
+    if (r.all) pager(el('ptwActList'), '.ptwp', 30);
   }
+  el('ptwActQ').oninput = function () { if (ACTR) actDraw(ACTR); };
   function act() {
-    el('ptwActTxt').textContent = 'Loading…'; el('ptwActList').innerHTML = '';
+    ACTR = null; el('ptwActQ').value = ''; el('ptwActQ').classList.add('hide'); el('ptwActTxt').textContent = 'Loading…'; el('ptwActList').innerHTML = '';
     post({ action: 'ptw', id: S.id, pin: S.pin }).then(function (r) {
       if (r.auth === false) { leave('Your login is no longer valid. Please log in again.'); return; }
       if (!r.ok || !r.items) { el('ptwActTxt').textContent = r.message || 'Could not load your permits.'; return; }
@@ -1730,7 +1737,7 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
 // Mandatory update (user 2026-12-26): the app checks version.json on the site each time it opens and every 5 minutes.
 // If the published version is not this page's version, a full-screen "Update required" screen blocks the app until it reloads.
 (function () {
-  var APP_VERSION = '2.3';
+  var APP_VERSION = '2.4';
   var shown = false;
   function showUpdate(v) {
     if (shown) return; shown = true;
