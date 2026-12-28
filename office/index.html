@@ -21,7 +21,7 @@ nav button{background:none;border:0;color:#fff;opacity:.8;font:inherit;font-weig
 nav button.on{opacity:1;background:rgba(255,255,255,.18)}
 header .me{margin-left:auto;font-size:13px;opacity:.9}
 header .me button{margin-left:10px;background:none;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer}
-main{max-width:1400px;margin:0 auto;padding:18px 20px 40px}
+main{max-width:none;margin:0 auto;padding:18px 20px 40px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(16,24,40,.06);margin-bottom:16px}
 .card h2{font-size:15px;margin:0 0 12px}
 .per{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
@@ -100,6 +100,14 @@ td.tx{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .blist .mv{display:flex;flex-direction:column;gap:4px}.blist .mv button{font:inherit;padding:3px 8px;border:1px solid #d0d5dd;background:#fff;border-radius:6px;cursor:pointer}
 .blist .mv .del{color:var(--red);border-color:#fecdca}
 #busy{position:fixed;top:56px;left:50%;transform:translateX(-50%);background:#101828;color:#fff;padding:6px 14px;border-radius:99px;font-size:13px;z-index:50}
+/* Error alarm (user 2026-12-28): the whole screen flashes red and a red bar says what went wrong */
+#flash{position:fixed;inset:0;background:rgba(180,35,24,.6);opacity:0;pointer-events:none;z-index:60}
+#flash.go{animation:redflash .45s ease-in-out 4}
+@keyframes redflash{0%,100%{opacity:0}50%{opacity:1}}
+#alarm{position:fixed;top:0;left:0;right:0;z-index:61;background:var(--red);color:#fff;padding:14px 20px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#alarm span{flex:1}
+#alarm button{background:#fff;color:var(--red);border:0;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer}
+#alarm.hide{display:none}
 /* phone screens (user 2026-12-16): nothing runs off the side, table rows become cards */
 @media (max-width:700px){
 header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}
@@ -139,6 +147,8 @@ input:not([type=checkbox]),select,#q{width:100%}
   <div class="me"><span id="who"></span><button id="out" type="button">Sign out</button></div>
 </header>
 <div id="busy" class="hide">Loading…</div>
+<div id="flash"></div>
+<div id="alarm" class="hide"><span id="alarmTxt"></span><button id="alarmX" type="button">OK</button></div>
 
 <div id="login" class="card hide">
   <h2>Sign in</h2>
@@ -236,13 +246,32 @@ function labelFor(fn, args) {
   if (fn === 'setStatus') return args && args[2] === 'cancel' ? 'Cancelling row (server)' : 'Sending re-send to the runner (server)';
   return LABELS[fn] || 'Working';
 }
+// ----- error alarm (user 2026-12-28): any failed server call or a new Problem row = whole screen flashes red
+// and a red bar stays until OK is tapped. The same message is not repeated within 20 s.
+var ALARM_LAST = {};
+function alarm(msg) {
+  var text = msg || 'Something went wrong', now = Date.now();
+  if (ALARM_LAST[text] && now - ALARM_LAST[text] < 20000) return;
+  ALARM_LAST[text] = now;
+  $('alarmTxt').textContent = '⚠ ' + text;
+  $('alarm').classList.remove('hide');
+  var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // restart the flash
+  try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
+}
+$('alarmX').onclick = function () { $('alarm').classList.add('hide'); };
 function call(fn, args, done, quiet) {   // quiet: background refresh, no "Loading" box
   if (!quiet) busy(true, labelFor(fn, args));
   var r = google.script.run.withSuccessHandler(function (res) {
     if (!quiet) busy(false);
     if (res && res.signin) { signedOut(res.message); return; }
+    if (!res || res.ok === false) alarm((res && res.message) || 'The server did not answer');
     done(res || { ok: false, message: 'No answer' });
-  }).withFailureHandler(function (e) { if (!quiet) busy(false); done({ ok: false, message: (e && e.message) || 'Connection problem' }); });
+  }).withFailureHandler(function (e) {
+    if (!quiet) busy(false);
+    var m = (e && e.message) || 'Connection problem';
+    alarm('Connection problem: ' + m);
+    done({ ok: false, message: m });
+  });
   r[fn].apply(r, [T].concat(args || []));
 }
 function show(p) {
@@ -258,10 +287,10 @@ $('lbtn').onclick = function () {
   busy(true, 'Signing in');
   google.script.run.withSuccessHandler(function (r) {
     busy(false); $('lbtn').disabled = false;
-    if (!r.ok) { $('lmsg').textContent = r.message; return; }
+    if (!r.ok) { $('lmsg').textContent = r.message; alarm('Sign-in failed: ' + r.message); return; }
     T = r.token; try { localStorage.setItem('bo_t', T); } catch (e) {}
     $('lpw').value = ''; start(r.name + ' (' + r.id + ')');
-  }).withFailureHandler(function (e) { busy(false); $('lbtn').disabled = false; $('lmsg').textContent = e.message; }).login($('lid').value, $('lpw').value);
+  }).withFailureHandler(function (e) { busy(false); $('lbtn').disabled = false; $('lmsg').textContent = e.message; alarm('Sign-in failed: ' + e.message); }).login($('lid').value, $('lpw').value);
 };
 $('lpw').onkeydown = function (e) { if (e.key === 'Enter') $('lbtn').click(); };
 $('out').onclick = function () { google.script.run.logout(T); signedOut(''); };
@@ -403,6 +432,7 @@ function loadDash(quiet) {
     b.appendChild(kpi('Material reservations', r.mat.total, '', P({ kind: 'mat' })));
     b.appendChild(kpi('Log updates', r.log.total, '', P({ kind: 'log' })));
     b.appendChild(kpi('ACA forms', r.aca.total, '', P({ kind: 'aca' })));
+    checkProblems(r);
     K.forEach(function (k) { bars($('bStat_' + k), r[k].byStatus); });
     var con = {}; K.forEach(function (k) { var o = r[k].byContract; for (var x in o) con[x] = (con[x] || 0) + o[x]; }); bars($('bCon'), con);
     var days = {}; K.forEach(function (k) { var o = r[k].days; for (var x in o) days[x] = (days[x] || 0) + o[x]; }); bars($('bDays'), days, true);
@@ -413,6 +443,23 @@ function loadDash(quiet) {
     $('dAt').textContent = 'Updated ' + r.at;
     RUNQ = r.queue || RUNQ; runTick();
   }, quiet);
+}
+
+// New Problem rows since the last look (same period) -> red alarm. The first answer only sets the baseline,
+// so problems that were already there when the page opened do not flash again.
+var PROB_SEEN = null;
+function checkProblems(r) {
+  var K = ['close', 'mat', 'log', 'aca'], n = 0;
+  K.forEach(function (k) { n += (r[k] && r[k].byStatus && r[k].byStatus.Problem) || 0; });
+  if (PROB_SEEN && PROB_SEEN.p === r.period && n > PROB_SEEN.n) {
+    var d = n - PROB_SEEN.n;
+    alarm(d + (d === 1 ? ' new Problem row' : ' new Problem rows') + ' - see Needs attention');
+  }
+  PROB_SEEN = { p: r.period, n: n };
+}
+// on the Work orders page the dashboard is not on screen, so look at the counts quietly as well
+function watchProblems() {
+  call('dashboard', [PER], function (r) { if (r.ok && r.period === PER) checkProblems(r); }, true);
 }
 
 // ----- runner timer (user 2026-12-16) -----
@@ -440,7 +487,7 @@ setInterval(runTick, 1000); runTick();
 function refresh() {
   if (!T || document.hidden) return;
   if (!$('dash').classList.contains('hide')) loadDash(true);
-  else if (!$('wo').classList.contains('hide')) loadRows(true);
+  else if (!$('wo').classList.contains('hide')) { loadRows(true); watchProblems(); }
 }
 setInterval(refresh, 30000);
 document.addEventListener('visibilitychange', refresh);
