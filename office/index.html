@@ -104,7 +104,8 @@ td.tx{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #flash{position:fixed;inset:0;background:rgba(180,35,24,.6);opacity:0;pointer-events:none;z-index:60}
 #flash.go{animation:redflash .45s ease-in-out 4}
 @keyframes redflash{0%,100%{opacity:0}50%{opacity:1}}
-#alarm{position:fixed;top:0;left:0;right:0;z-index:61;background:var(--red);color:#fff;padding:14px 20px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+/* sits under the green menu (never over it) and stays there while scrolling; --hh = menu height, set below */
+#alarm{position:sticky;top:var(--hh,0px);z-index:19;background:var(--red);color:#fff;padding:14px 20px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #alarm span{flex:1}
 #alarm button{background:#fff;color:var(--red);border:0;border-radius:8px;padding:6px 14px;font-weight:700;cursor:pointer}
 #alarm.hide{display:none}
@@ -114,6 +115,7 @@ body.alert-on::after{content:'';position:fixed;inset:0;border:6px solid var(--re
 /* phone screens (user 2026-12-16): nothing runs off the side, table rows become cards */
 @media (max-width:700px){
 header{flex-wrap:wrap;gap:6px 10px;padding:8px 12px}
+#alarm{flex-wrap:wrap;gap:6px 8px;padding:8px 12px;font-size:13px}#alarm span{flex:1 1 100%}#alarm button{padding:5px 12px;font-size:13px;white-space:nowrap}
 header h1{order:1}
 header .me{order:2;font-size:12px;text-align:right}
 header .me button{margin-left:6px}
@@ -260,7 +262,12 @@ function flashScreen() {
   var f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // restart the flash
   try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {}
 }
+// the menu wraps on phones, so its height is measured (user 2026-12-28: the alarm covered the menu)
+function menuH() { document.documentElement.style.setProperty("--hh", $("top").offsetHeight + "px"); }
+window.addEventListener("resize", menuH);
+if (window.ResizeObserver) new ResizeObserver(menuH).observe($("top"));
 function paintAlarm() {
+  menuH();
   var lines = [];
   if (OPEN_P > 0) lines.push(OPEN_P + (OPEN_P === 1 ? ' problem row needs action' : ' problem rows need action'));
   if (ERR_MSG) lines.push(ERR_MSG);
@@ -314,6 +321,7 @@ function show(p) {
   ['login', 'dash', 'wo', 'bn'].forEach(function (x) { $(x).classList.toggle('hide', x !== p); });
   $('top').classList.toggle('hide', p === 'login');
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('on', b.dataset.p === p); });
+  menuH();
 }
 function signedOut(msg) { T = null; try { localStorage.removeItem('bo_t'); } catch (e) {} show('login'); $('lmsg').textContent = msg || ''; $('lid').focus(); }
 
