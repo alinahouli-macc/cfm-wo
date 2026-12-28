@@ -1571,11 +1571,28 @@ new MutationObserver(function () { if (!$('menu').classList.contains('hide')) nt
 // ---- Installable web app (2026-11-30) ----
 var INST = null;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); INST = e; $('mInst').classList.remove('hide'); });
-window.addEventListener('appinstalled', function () { INST = null; $('mInst').classList.add('hide'); });
-$('mInst').onclick = function () { if (!INST) return; INST.prompt(); INST.userChoice.then(function () { INST = null; $('mInst').classList.add('hide'); }); };
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); INST = e; $('mInst').classList.remove('hide'); $('iosHint').classList.add('hide'); });
+window.addEventListener('appinstalled', function () { INST = null; DONE = true; $('mInst').classList.add('hide'); $('iosHint').classList.add('hide'); });
+$('mInst').onclick = function () { if (!INST) return; INST.prompt(); INST.userChoice.then(function () { INST = null; $('mInst').classList.add('hide'); instHint(); }); };
 var APPMODE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-if (!APPMODE && /iphone|ipad|ipod/i.test(navigator.userAgent)) $('iosHint').classList.remove('hide');
+// Install steps when the browser does not offer the Install button (user 2026-12-28), by phone and browser.
+var DONE = false;
+function instSteps(ua, touch) {
+  var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && touch > 1), and = /android/i.test(ua);
+  var inApp = /; wv\)|FBAN|FBAV|Instagram|WhatsApp|Teams/i.test(ua) || (ios && !/safari/i.test(ua));
+  var had = '<br>Already installed? Open <b>FieldLink</b> from your ' + (ios || and ? 'phone\'s app icons.' : 'computer\'s apps.');
+  if (ios) return inApp ? 'To install: open this page in <b>Safari</b>, tap the Share button, then <b>Add to Home Screen</b>.'
+    : 'To install on iPhone: tap the Share button in Safari, then <b>Add to Home Screen</b>.';
+  if (and) return (inApp ? 'To install: open this page in <b>Chrome</b> first. Then tap the <b>⋮</b> menu and <b>Install app</b> or <b>Add to Home screen</b>.'
+    : /SamsungBrowser/i.test(ua) ? 'To install: tap the <b>☰</b> menu, <b>Add page to</b> (or <b>Add to</b>), then <b>Home screen</b>.'
+    : 'To install: tap the <b>⋮</b> menu of the browser, then <b>Install app</b> or <b>Add to Home screen</b>. If you do not see it, open this page in <b>Chrome</b>.') + had;
+  return 'To install on this computer: open this page in <b>Chrome</b> or <b>Edge</b> and click the install icon at the right side of the address bar.' + had;
+}
+function instHint() {
+  if (APPMODE || INST || DONE) return;
+  $('iosHint').innerHTML = instSteps(navigator.userAgent, navigator.maxTouchPoints || 0); $('iosHint').classList.remove('hide');
+}
+if (/iphone|ipad|ipod/i.test(navigator.userAgent)) instHint(); else setTimeout(instHint, 3000);   // give the browser time to offer the button first
 
 var last = saved();
 // While the saved login is checked show "Signing you in…" instead of the login form (2026-12-03).
