@@ -81,6 +81,26 @@ table{width:100%;border-collapse:collapse}
 #login button{width:100%;margin-top:18px;padding:12px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--g);color:#fff;cursor:pointer}
 #login button:disabled{opacity:.5}
 #lmsg{color:var(--red);min-height:24px;margin-top:10px}
+/* SR slides (user 2026-12-29): same look as the Power BI SR report - contract colour, age colours green / amber / red */
+#sr{height:100vh;display:grid;grid-template-rows:4.6rem auto minmax(0,1fr) auto;gap:1rem;padding-bottom:1rem;--c:#1B5FB0;--a7:#0AAC23;--a30:#FBB315;--a31:#DC3C3D}
+#sr header{background:var(--c)}
+#srState{font-size:1.15rem;display:flex;align-items:center;gap:.6rem}
+#srState.off{background:#fff;color:var(--red);font-weight:700;padding:.4rem 1rem;border-radius:.5rem}
+.five{grid-template-columns:1.2fr 1fr 1fr 1fr 1fr}
+#sr .tile b{font-size:5.4rem}
+#sr .tile.open b{color:var(--c)}#sr .tile.g b{color:var(--a7)}#sr .tile.y b{color:#b37c00}#sr .tile.r b{color:var(--a31)}
+#sr .tile .sw{display:inline-block;width:1rem;height:1rem;border-radius:.2rem;margin-right:.5rem;vertical-align:-.05rem}
+.two{grid-template-columns:1.25fr 1fr}
+.bars{flex:1;min-height:0;display:grid;gap:.35rem}
+.bars div{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 3.6rem;align-items:center;gap:.8rem;min-height:0}
+.bars span{font-size:1.2rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars u{display:flex;height:72%;max-height:2.4rem;min-height:.8rem;text-decoration:none}
+.bars u i{display:block;height:100%}
+.bars u i:first-child{border-radius:.25rem 0 0 .25rem}.bars u i:last-child{border-radius:0 .25rem .25rem 0}
+.bars i.g{background:var(--a7)}.bars i.y{background:var(--a30)}.bars i.r{background:var(--a31)}
+.bars b{text-align:right;font-size:1.6rem}
+.legend{display:flex;gap:2rem;justify-content:center;font-size:1.15rem;color:var(--mut)}
+.legend i{display:inline-block;width:1.1rem;height:1.1rem;border-radius:.2rem;margin-right:.5rem;vertical-align:-.15rem}
 @media (prefers-reduced-motion:reduce){.tile.new{animation:none}#runBar i{transition:none}}
 /* a phone or a tall window: stack and scroll instead of shrinking the text */
 @media (max-aspect-ratio:5/4){
@@ -89,6 +109,7 @@ html{font-size:12px}body{height:auto;overflow:auto}
 .row{padding:0 1rem;margin-top:1rem;grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}.tile b{font-size:4rem}
 #att{grid-template-rows:none;grid-auto-rows:5rem}#att li{grid-template-columns:7rem minmax(0,1fr) auto}
 #days{height:14rem}#mx td{font-size:1.6rem}#mx td:first-child{font-size:1.1rem}#mx th{font-size:.9rem;white-space:normal}#mx th,#mx td{padding:.2rem .3rem}#con,#run{min-height:12rem}
+#sr{height:auto;display:block}.five{grid-template-columns:1fr 1fr}#sr .tile b{font-size:4rem}.bars{grid-auto-rows:2.6rem}.bars div{grid-template-columns:9rem minmax(0,1fr) 3rem}.legend{margin-top:1rem;flex-wrap:wrap}
 }
 </style>
 </head>
@@ -122,8 +143,25 @@ html{font-size:12px}body{height:auto;overflow:auto}
   </section>
 </div>
 
+<!-- Open SRs with no work order, one slide per contract. Counts only (sent by maximo-info/sr-push.js), no SR details. -->
+<div id="sr" class="hide">
+  <header><h1 id="srTitle">Open service requests</h1><div id="srState" role="status"></div><div id="clock2" style="margin-left:auto;text-align:right;font-size:1.15rem;line-height:1.15"><span class="cDate"></span><b class="cTime" style="font-size:2.1rem;margin-left:1rem;vertical-align:-.15rem"></b></div></header>
+  <section class="row five">
+    <div class="tile open"><div class="l">Open SRs</div><b id="srOpen">–</b><div class="s">with no work order</div></div>
+    <div class="tile g"><div class="l"><i class="sw" style="background:var(--a7)"></i>0–7 days</div><b id="srA7">–</b><div class="s" id="srP7">&nbsp;</div></div>
+    <div class="tile y"><div class="l"><i class="sw" style="background:var(--a30)"></i>8–30 days</div><b id="srA30">–</b><div class="s" id="srP30">&nbsp;</div></div>
+    <div class="tile r"><div class="l"><i class="sw" style="background:var(--a31)"></i>Over 30 days</div><b id="srA31">–</b><div class="s" id="srP31">&nbsp;</div></div>
+    <div class="tile"><div class="l">Oldest SR</div><b id="srOld">–</b><div class="s">days open</div></div>
+  </section>
+  <section class="row two">
+    <div class="panel"><div class="ph"><h2>By service group</h2><span>split by age</span></div><div class="bars" id="srGroups"></div></div>
+    <div class="panel"><div class="ph"><h2>By status</h2><span>split by age</span></div><div class="bars" id="srStatus"></div></div>
+  </section>
+  <div class="legend"><span><i style="background:var(--a7)"></i>0–7 days</span><span><i style="background:var(--a30)"></i>8–30 days</span><span><i style="background:var(--a31)"></i>Over 30 days</span></div>
+</div>
+
 <script>
-// Read-only wall screen. Uses the back office data service and sign-in (same 'bo_t' token); it only calls login, logout and dashboard.
+// Read-only wall screen. Uses the back office data service and sign-in (same 'bo_t' token); it only calls login, logout, dashboard and srStats.
 var API = 'https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec';
 var EVERY = 60000, TIMEOUT = 45000, PAGE = 4, PAGE_MS = 12000;
 var TYPES = [['close', 'Close WO'], ['mat', 'Material reservations'], ['log', 'Log updates'], ['aca', 'ACA forms']];
@@ -143,11 +181,57 @@ function post(fn, args) {
 
 // ----- sign-in -----
 function signedOut(msg) {
-  GEN++; T = null; ALL = DAY = null; OPENP = -1; LAST = 0; FAILED = '';
+  GEN++; T = null; ALL = DAY = null; OPENP = -1; LAST = 0; FAILED = ''; SR = null; clearTimeout(ROT); ROT = 0;
   try { localStorage.removeItem('bo_t'); } catch (e) {}
-  $('screen').classList.add('hide'); $('login').classList.remove('hide'); $('lmsg').textContent = msg || ''; $('lid').focus();
+  $('screen').classList.add('hide'); $('sr').classList.add('hide'); $('login').classList.remove('hide'); $('lmsg').textContent = msg || ''; $('lid').focus();
 }
-function open_() { $('login').classList.add('hide'); $('screen').classList.remove('hide'); BUSY = false; paintState(); load(); }
+function open_() { $('login').classList.add('hide'); SLIDE = 0; show(); BUSY = false; paintState(); load(); }
+
+// ----- slides: the work order board, then one SR slide per contract (only while SR totals are less than a day old) -----
+var WO_MS = 40000, SR_MS = 20000, SR_OLD = 45 * 60000, SR_GONE = 864e5;
+var SR_C = [['002', '#1B5FB0'], ['022', '#4F35B8']];   // contract colours of the Power BI report
+var SR = null, SLIDE = 0, ROT = 0;
+function slides() {
+  var l = ['wo'], ok = SR && SR.contracts && Date.now() - SR.at < SR_GONE;
+  SR_C.forEach(function (c) { if (ok && SR.contracts[c[0]]) l.push(c[0]); });
+  return l;
+}
+function show() {
+  if (!T) return;
+  var l = slides(); if (SLIDE >= l.length) SLIDE = 0;
+  var k = l[SLIDE];
+  if (k !== 'wo') paintSr(k);
+  $('screen').classList.toggle('hide', k !== 'wo'); $('sr').classList.toggle('hide', k === 'wo');
+  clearTimeout(ROT); ROT = setTimeout(function () { SLIDE++; show(); }, k === 'wo' ? WO_MS : SR_MS);
+}
+function loadSr() {
+  if (!T) return; var gen = GEN;
+  post('srStats', [T]).then(function (r) { if (gen === GEN && r && r.ok) SR = r.sr; }, function () {});   // a failure keeps the last totals
+}
+function pct(a, b) { return b ? Math.round(a / b * 100) + '% of open' : '\u00a0'; }
+function paintSr(c) {
+  var x = SR.contracts[c], col = SR_C.filter(function (k) { return k[0] === c; })[0][1];
+  $('sr').style.setProperty('--c', col);
+  $('srTitle').textContent = 'Open service requests \u00b7 Contract ' + c;
+  $('srOpen').textContent = x.open; $('srA7').textContent = x.a7; $('srA30').textContent = x.a30; $('srA31').textContent = x.a31; $('srOld').textContent = x.oldest;
+  $('srP7').textContent = pct(x.a7, x.open); $('srP30').textContent = pct(x.a30, x.open); $('srP31').textContent = pct(x.a31, x.open);
+  paintBars($('srGroups'), x.groups); paintBars($('srStatus'), x.statuses);
+  var old = Date.now() - SR.at > SR_OLD;
+  $('srState').className = old ? 'off' : '';
+  $('srState').textContent = (old ? 'Not updating \u00b7 numbers are from ' : 'From Maximo, ') + hm(SR.at);
+}
+function paintBars(box, rows) {
+  box.textContent = ''; rows = rows || [];
+  if (!rows.length) { box.appendChild(el('p', 'ok', 'No open SRs')); box.style.gridTemplateRows = ''; return; }
+  var max = Math.max.apply(null, rows.map(function (r) { return r[1] + r[2] + r[3]; }).concat(1));
+  box.style.gridTemplateRows = 'repeat(' + rows.length + ',minmax(0,4.2rem))';   // few rows stay together at the top
+  rows.forEach(function (r) {
+    var d = el('div'), u = el('u'), tot = r[1] + r[2] + r[3];
+    [[r[1], 'g'], [r[2], 'y'], [r[3], 'r']].forEach(function (p) { if (p[0]) { var i = el('i', p[1]); i.style.width = p[0] / max * 100 + '%'; i.title = p[0]; u.appendChild(i); } });
+    var name = el('span', '', r[0]); name.title = r[0];
+    d.appendChild(name); d.appendChild(u); d.appendChild(el('b', '', tot)); box.appendChild(d);
+  });
+}
 $('login').onsubmit = function (e) {
   e.preventDefault(); $('lmsg').textContent = ''; $('lbtn').disabled = true; $('lbtn').textContent = 'Signing in…';
   post('login', [$('lid').value, $('lpw').value]).then(function (r) {
@@ -162,6 +246,7 @@ $('out').onclick = function () { post('logout', [T]).catch(function () {}); sign
 // ----- data: "all" = what is open now, "today" = today's activity -----
 function load() {
   if (!T || BUSY) return;
+  loadSr();
   BUSY = true; var gen = GEN;
   Promise.all([post('dashboard', [T, 'all']), post('dashboard', [T, 'today'])]).then(function (a) {
     if (gen !== GEN) return;
@@ -249,6 +334,7 @@ function runSlots(now) {
 function tick() {
   var d = riyadh(), now = d.getTime(), x = runSlots(now), left = Math.ceil((x.next - now) / 1000), night = x.next - x.prev > 36e5, at = new Date(x.next), q = (ALL && ALL.queue) || {};
   $('cTime').textContent = hm(); $('cDate').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  document.querySelector('#sr .cTime').textContent = $('cTime').textContent; document.querySelector('#sr .cDate').textContent = $('cDate').textContent;
   $('runTxt').textContent = q.working ? 'Runner is working on' : night ? 'Runner is off, starts at' : 'Next runner run in';
   $('runBig').textContent = q.working ? q.working + (q.working === 1 ? ' request' : ' requests') : night ? two(at.getUTCHours()) + ':' + two(at.getUTCMinutes()) : Math.floor(left / 60) + ':' + two(left % 60);
   $('runFill').style.width = Math.min(100, (now - x.prev) / (x.next - x.prev) * 100) + '%';
