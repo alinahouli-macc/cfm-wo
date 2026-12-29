@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="icon" href="../../icon-192.png">
+<title>CFM WO Screen</title>
+<style>
+/* Wall screen: every size is in rem, and 1rem follows the screen, so one layout fills any 16:9 display without scrolling. */
+:root{--g:#0b6e4f;--g2:#e7f6ee;--bg:#eef2f0;--line:#d9e0dc;--tx:#14211c;--mut:#51605a;--red:#b42318;--red2:#fdecea;--amb:#a34207;--amb2:#fff3df;--blue:#1f5a96}
+html{font-size:min(1vw,1.7778vh)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--tx);font:1.15rem/1.3 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+h2{font-size:1.25rem;margin:0;font-weight:700}
+#screen{height:100vh;display:grid;grid-template-rows:4.6rem auto minmax(0,1.25fr) minmax(0,1fr);gap:1rem;padding-bottom:1rem}
+header{display:flex;align-items:center;gap:1.4rem;padding:0 1.6rem;background:var(--g);color:#fff}
+header h1{font-size:1.8rem;margin:0;font-weight:700}
+#state{display:flex;align-items:center;gap:.6rem;font-size:1.15rem}
+#state i{width:.9rem;height:.9rem;border-radius:50%;background:#7be0b0}
+#state.off{background:#fff;color:var(--red);font-weight:700;padding:.4rem 1rem;border-radius:.5rem}
+#state.off i{background:var(--red)}
+#clock{margin-left:auto;text-align:right;font-size:1.15rem;line-height:1.15}
+#clock b{font-size:2.1rem;margin-left:1rem;vertical-align:-.15rem}
+#out{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:.4rem;font:inherit;font-size:.95rem;padding:.35rem .8rem;cursor:pointer}
+.row{display:grid;gap:1rem;padding:0 1.6rem;min-height:0}
+.big{grid-template-columns:repeat(4,1fr)}
+.mid{grid-template-columns:1fr 1.12fr}
+.low{grid-template-columns:1.5fr 1fr 1fr}
+.panel{background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem 1.3rem;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.6rem;flex:none}
+.ph span{color:var(--mut);font-size:1.05rem}
+.tile{background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.8rem 1.3rem 1rem}
+.tile .l{font-size:1.4rem;font-weight:600}
+.tile b{display:block;font-size:6rem;line-height:1.05;font-weight:700}
+.tile .s{color:var(--mut);font-size:1.15rem}
+.tile.wait b{color:var(--amb)}.tile.appr b{color:var(--blue)}.tile.day b{color:var(--g)}
+.tile.prob.on{background:var(--red);border-color:var(--red);color:#fff}
+.tile.prob.on .s{color:#fff}
+.tile.new{animation:blink .5s ease-in-out 8 alternate}
+@keyframes blink{to{background:#fff;color:var(--red)}}
+table{width:100%;border-collapse:collapse}
+#mx{flex:1;height:100%}
+#mx th{font-size:1.1rem;color:var(--mut);font-weight:600;text-align:right;padding:.2rem .5rem;white-space:nowrap}
+#mx th:first-child,#mx td:first-child{text-align:left;padding-left:0}
+#mx td{border-top:1px solid var(--line);text-align:right;font-size:2.1rem;font-weight:700;padding:.2rem .5rem}
+#mx td:first-child{font-size:1.4rem;font-weight:600}
+#mx td.z{color:#a3aea9;font-weight:400}
+#mx td.p{color:var(--red)}#mx td.w{color:var(--amb)}#mx td.a{color:var(--blue)}
+#att{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr))}
+#att li{border-top:1px solid var(--line);display:grid;grid-template-columns:9.5rem minmax(0,1fr) auto;gap:0 1rem;align-content:center}
+#att .wo{font-size:1.7rem;font-weight:700;grid-row:1/3;align-self:center;overflow:hidden;text-overflow:ellipsis}
+#att .k{font-weight:600;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#att .t{color:var(--mut);font-size:1.1rem;white-space:nowrap}
+#att .n{grid-column:2/4;font-size:1.15rem;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ok{flex:1;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:600;color:var(--g)}
+#days{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1rem}
+#days div{display:grid;grid-template-rows:auto minmax(0,1fr) auto;text-align:center}
+#days em{font-style:normal;font-weight:700;font-size:1.4rem}
+#days u{display:flex;align-items:flex-end;justify-content:center;text-decoration:none;border-bottom:2px solid var(--line)}
+#days i{display:block;width:62%;background:#8dbfaa;border-radius:.3rem .3rem 0 0;min-height:2px}
+#days .now i{background:var(--g)}
+#days span{color:var(--mut);font-size:1.1rem;padding-top:.25rem;white-space:nowrap}
+#days .now span{color:var(--tx);font-weight:700}
+#con{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+#con div{display:grid;grid-template-columns:5rem 1fr 4rem;align-items:center;gap:.8rem;font-size:1.4rem;font-weight:600}
+#con u{height:1.4rem;background:var(--g2);border-radius:.3rem;overflow:hidden;text-decoration:none}
+#con i{display:block;height:100%;background:var(--g)}
+#con b{text-align:right;font-size:1.8rem}
+#run{justify-content:space-between}
+#runBig{font-size:3.6rem;font-weight:700;line-height:1.1}
+#runBar{height:1rem;background:var(--g2);border-radius:.5rem;overflow:hidden}
+#runBar i{display:block;height:100%;width:0;background:var(--g);transition:width 1s linear}
+#runSub{color:var(--mut);font-size:1.15rem}
+#login{width:min(92vw,420px);margin:14vh auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px;font-size:17px}
+#login h2{font-size:22px}#login p{color:var(--mut)}
+#login label{display:block;margin:14px 0 4px;font-weight:600}
+#login input{width:100%;font:inherit;padding:11px 12px;border:1px solid #aab5b0;border-radius:8px}
+#login button{width:100%;margin-top:18px;padding:12px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--g);color:#fff;cursor:pointer}
+#login button:disabled{opacity:.5}
+#lmsg{color:var(--red);min-height:24px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.tile.new{animation:none}#runBar i{transition:none}}
+/* a phone or a tall window: stack and scroll instead of shrinking the text */
+@media (max-aspect-ratio:5/4){
+html{font-size:12px}body{height:auto;overflow:auto}
+#screen{height:auto;display:block}header{flex-wrap:wrap;padding:.8rem 1rem;gap:.6rem 1rem}
+.row{padding:0 1rem;margin-top:1rem;grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}.tile b{font-size:4rem}
+#att{grid-template-rows:none;grid-auto-rows:5rem}#att li{grid-template-columns:7rem minmax(0,1fr) auto}
+#days{height:14rem}#mx td{font-size:1.6rem}#mx td:first-child{font-size:1.1rem}#mx th{font-size:.9rem;white-space:normal}#mx th,#mx td{padding:.2rem .3rem}#con,#run{min-height:12rem}
+}
+</style>
+</head>
+<body>
+<form id="login" class="hide">
+  <h2>CFM work orders screen</h2>
+  <p>Use the same KAUST ID and password as the back office.</p>
+  <label for="lid">KAUST ID</label><input id="lid" inputmode="numeric" autocomplete="username">
+  <label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password">
+  <button id="lbtn">Sign in</button>
+  <div id="lmsg" role="alert"></div>
+</form>
+
+<div id="screen" class="hide">
+  <header><h1>CFM work orders</h1><div id="state" role="status"><i></i><span id="stateTxt">Loading…</span></div><div id="clock"><span id="cDate"></span><b id="cTime"></b></div><button id="out" type="button">Sign out</button></header>
+  <section class="row big">
+    <div class="tile prob" id="tProb"><div class="l">Problems</div><b id="nProb">–</b><div class="s" id="sProb">&nbsp;</div></div>
+    <div class="tile wait"><div class="l">Waiting</div><b id="nWait">–</b><div class="s" id="sWait">&nbsp;</div></div>
+    <div class="tile appr"><div class="l">Pending approval</div><b id="nAppr">–</b><div class="s">all open requests</div></div>
+    <div class="tile day"><div class="l">Received today</div><b id="nDay">–</b><div class="s" id="sDay">&nbsp;</div></div>
+  </section>
+  <section class="row mid">
+    <div class="panel"><div class="ph"><h2>Open now by type</h2><span>any date</span></div>
+      <table id="mx"><thead><tr><th></th><th>Problem</th><th>Waiting</th><th>In progress</th><th>Approval</th><th>New today</th></tr></thead><tbody id="mxb"></tbody></table></div>
+    <div class="panel"><div class="ph"><h2>Needs action</h2><span id="attPg"></span></div><ul id="att"></ul><div class="ok hide" id="attOk">No problems open</div></div>
+  </section>
+  <section class="row low">
+    <div class="panel"><div class="ph"><h2>Requests received, last 7 days</h2></div><div id="days"></div></div>
+    <div class="panel"><div class="ph"><h2>Today by contract</h2></div><div id="con"></div></div>
+    <div class="panel" id="run"><h2 id="runTxt"></h2><div id="runBig"></div><div id="runBar"><i id="runFill"></i></div><div id="runSub"></div></div>
+  </section>
+</div>
+
+<script>
+// Read-only wall screen. Uses the back office data service and sign-in (same 'bo_t' token); it only calls login, logout and dashboard.
+var API = 'https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec';
+var EVERY = 60000, TIMEOUT = 45000, PAGE = 4, PAGE_MS = 12000;
+var TYPES = [['close', 'Close WO'], ['mat', 'Material reservations'], ['log', 'Log updates'], ['aca', 'ACA forms']];
+var KIND = { close: 'Close WO', mat: 'Material reservation', log: 'Log update', aca: 'ACA form' };
+var T = null, ALL = null, DAY = null, LAST = 0, FAILED = '', BUSY = false, OPENP = -1, PG = 0, GEN = 0;
+try { T = localStorage.getItem('bo_t'); } catch (e) {}
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+function two(n) { return ('0' + n).slice(-2); }
+function riyadh(ms) { return new Date((ms || Date.now()) + 3 * 36e5); }   // read with getUTC*
+function hm(ms) { var d = riyadh(ms); return two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()); }
+function post(fn, args) {
+  var c = new AbortController(), t = setTimeout(function () { c.abort(); }, TIMEOUT);
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'bo', fn: fn, args: args }), signal: c.signal })
+    .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
+}
+
+// ----- sign-in -----
+function signedOut(msg) {
+  GEN++; T = null; ALL = DAY = null; OPENP = -1; LAST = 0; FAILED = '';
+  try { localStorage.removeItem('bo_t'); } catch (e) {}
+  $('screen').classList.add('hide'); $('login').classList.remove('hide'); $('lmsg').textContent = msg || ''; $('lid').focus();
+}
+function open_() { $('login').classList.add('hide'); $('screen').classList.remove('hide'); BUSY = false; paintState(); load(); }
+$('login').onsubmit = function (e) {
+  e.preventDefault(); $('lmsg').textContent = ''; $('lbtn').disabled = true; $('lbtn').textContent = 'Signing in…';
+  post('login', [$('lid').value, $('lpw').value]).then(function (r) {
+    if (!r.ok) { $('lmsg').textContent = r.message || 'Sign-in failed'; return; }
+    T = r.token; try { localStorage.setItem('bo_t', T); } catch (x) {}
+    $('lpw').value = ''; open_();
+  }, function () { $('lmsg').textContent = 'No connection. Check the internet and try again.'; })
+    .then(function () { $('lbtn').disabled = false; $('lbtn').textContent = 'Sign in'; });
+};
+$('out').onclick = function () { post('logout', [T]).catch(function () {}); signedOut(''); };
+
+// ----- data: "all" = what is open now, "today" = today's activity -----
+function load() {
+  if (!T || BUSY) return;
+  BUSY = true; var gen = GEN;
+  Promise.all([post('dashboard', [T, 'all']), post('dashboard', [T, 'today'])]).then(function (a) {
+    if (gen !== GEN) return;
+    var out = a.filter(function (r) { return r && r.signin; })[0];
+    if (out) { signedOut(out.message || 'Please sign in again.'); return; }
+    var bad = a.filter(function (r) { return !r || r.ok === false; })[0];
+    if (bad !== undefined) throw new Error((bad && bad.message) || 'The server did not answer');
+    ALL = a[0]; DAY = a[1]; LAST = Date.now(); FAILED = ''; paint();
+  }).catch(function (e) { if (gen === GEN) FAILED = e instanceof TypeError || e.name === 'AbortError' || e instanceof SyntaxError ? 'No connection' : e.message; })
+    .then(function () { if (gen === GEN) { BUSY = false; paintState(); } });
+}
+function paintState() {
+  var old = LAST && Date.now() - LAST > 5 * EVERY, off = !!FAILED || old;
+  $('state').className = off ? 'off' : '';
+  $('stateTxt').textContent = off ? (FAILED || 'Not updating') + (LAST ? ' · numbers are from ' + hm(LAST) : '') : LAST ? 'Updated ' + hm(LAST) : 'Loading…';
+}
+function n(r, k, names) { var s = (r[k] && r[k].byStatus) || {}; return names.reduce(function (a, x) { return a + (s[x] || 0); }, 0); }
+function sum(r, names) { return TYPES.reduce(function (a, t) { return a + n(r, t[0], names); }, 0); }
+function merge(r, f) { var o = {}; TYPES.forEach(function (t) { var x = (r[t[0]] && r[t[0]][f]) || {}; for (var k in x) o[k] = (o[k] || 0) + x[k]; }); return o; }
+var WAIT = ['Waiting', 'New', 'Approved'], DONE = ['Closed', 'Added to Maximo'];   // same "Waiting" as the back office
+
+function paint() {
+  var probs = ALL.openProblems === undefined ? sum(ALL, ['Problem']) : ALL.openProblems;
+  $('nProb').textContent = probs; $('tProb').classList.toggle('on', probs > 0);
+  $('sProb').textContent = probs ? 'need action in the back office' : 'nothing to fix';
+  if (OPENP >= 0 && probs > OPENP) { $('tProb').classList.remove('new'); void $('tProb').offsetWidth; $('tProb').classList.add('new'); }
+  OPENP = probs;
+  $('nWait').textContent = sum(ALL, WAIT);
+  var ip = sum(ALL, ['In progress']); $('sWait').textContent = ip ? ip + ' more in progress' : 'none in progress';
+  $('nAppr').textContent = sum(ALL, ['Pending approval']);
+  var tot = TYPES.reduce(function (a, t) { return a + ((DAY[t[0]] && DAY[t[0]].total) || 0); }, 0);
+  $('nDay').textContent = tot; $('sDay').textContent = sum(DAY, DONE) + ' of them completed';
+
+  var b = $('mxb'); b.textContent = '';
+  TYPES.forEach(function (t) {
+    var tr = el('tr'); tr.appendChild(el('td', '', t[1]));
+    [[n(ALL, t[0], ['Problem']), 'p'], [n(ALL, t[0], WAIT), 'w'], [n(ALL, t[0], ['In progress']), ''], [n(ALL, t[0], ['Pending approval']), 'a'], [(DAY[t[0]] && DAY[t[0]].total) || 0, '']]
+      .forEach(function (v) { tr.appendChild(el('td', v[0] ? v[1] : 'z', v[0])); });
+    b.appendChild(tr);
+  });
+  paintAtt(probs); paintDays(merge(ALL, 'days')); paintCon(merge(DAY, 'byContract')); tick();
+}
+function paintAtt(probs) {
+  var list = (ALL && ALL.attention) || [], pages = Math.max(1, Math.ceil(list.length / PAGE)); if (PG >= pages) PG = 0;
+  if (probs === undefined) probs = OPENP;
+  $('attOk').classList.toggle('hide', list.length > 0); $('att').classList.toggle('hide', !list.length);
+  $('attOk').textContent = probs > 0 ? 'Open the back office to see the details' : 'No problems open';
+  $('attPg').textContent = list.length > PAGE ? (PG * PAGE + 1) + '–' + Math.min(list.length, PG * PAGE + PAGE) + ' of ' + list.length : '';
+  var u = $('att'); u.textContent = '';
+  list.slice(PG * PAGE, PG * PAGE + PAGE).forEach(function (x) {   // no names: this screen is seen by everyone who walks past
+    var li = el('li'); li.appendChild(el('span', 'wo', x.wo || 'No WO'));
+    li.appendChild(el('span', 'k', (KIND[x.kind] || x.kind || '') + (x.contract ? ' · ' + x.contract : '')));
+    li.appendChild(el('span', 't', x.received || '')); li.appendChild(el('span', 'n', x.note || 'No note')); u.appendChild(li);
+  });
+}
+function paintDays(o) {
+  var box = $('days'), keys = Object.keys(o).sort().slice(-7); box.textContent = '';
+  if (!keys.length) { box.appendChild(el('p', '', 'No requests in the last 7 days')); return; }
+  var max = Math.max.apply(null, keys.map(function (k) { return o[k]; }).concat(1)), t = riyadh().toISOString().slice(0, 10);
+  keys.forEach(function (k) {
+    var d = el('div', k === t ? 'now' : ''), u = el('u'), i = el('i'), m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k), name = k;
+    if (m) name = k === t ? 'Today' : new Date(k + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+    i.style.height = o[k] / max * 100 + '%'; u.appendChild(i);
+    d.appendChild(el('em', '', o[k])); d.appendChild(u); d.appendChild(el('span', '', name)); box.appendChild(d);
+  });
+}
+function paintCon(o) {
+  var box = $('con'), keys = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).slice(0, 4); box.textContent = '';
+  if (!keys.length) { box.appendChild(el('p', '', 'No requests yet today')); return; }
+  var max = Math.max.apply(null, keys.map(function (k) { return o[k]; }));
+  keys.forEach(function (k) { var d = el('div'), u = el('u'), i = el('i'); i.style.width = o[k] / max * 100 + '%'; u.appendChild(i); d.appendChild(el('span', '', k || 'None')); d.appendChild(u); d.appendChild(el('b', '', o[k])); box.appendChild(d); });
+}
+
+// ----- clock + runner timer (same schedule as the back office: every 15 min, 07:33 - 23:18 Riyadh) -----
+function runSlots(now) {
+  var day = Math.floor(now / 864e5) * 864e5, prev = day - 864e5 + (23 * 60 + 18) * 6e4;
+  for (var d = day; ; d += 864e5) for (var m = 7 * 60 + 33; m <= 23 * 60 + 18; m += 15) { var t = d + m * 6e4; if (t > now) return { prev: prev, next: t }; prev = t; }
+}
+function tick() {
+  var d = riyadh(), now = d.getTime(), x = runSlots(now), left = Math.ceil((x.next - now) / 1000), night = x.next - x.prev > 36e5, at = new Date(x.next), q = (ALL && ALL.queue) || {};
+  $('cTime').textContent = hm(); $('cDate').textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  $('runTxt').textContent = q.working ? 'Runner is working on' : night ? 'Runner is off, starts at' : 'Next runner run in';
+  $('runBig').textContent = q.working ? q.working + (q.working === 1 ? ' request' : ' requests') : night ? two(at.getUTCHours()) + ':' + two(at.getUTCMinutes()) : Math.floor(left / 60) + ':' + two(left % 60);
+  $('runFill').style.width = Math.min(100, (now - x.prev) / (x.next - x.prev) * 100) + '%';
+  $('runSub').textContent = (q.waiting ? q.waiting + ' waiting for the runner' : 'Nothing waiting for the runner') + ' · by schedule';
+}
+setInterval(function () { tick(); if (T) paintState(); }, 1000);
+setInterval(load, EVERY);
+setInterval(function () { if (ALL && (ALL.attention || []).length > PAGE) { PG++; paintAtt(); } }, PAGE_MS);
+window.addEventListener('online', load);
+tick();
+if (T) open_(); else signedOut('');
+</script>
+</body>
+</html>
