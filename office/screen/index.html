@@ -93,6 +93,7 @@ table{width:100%;border-collapse:collapse}
 .two{grid-template-columns:1.25fr 1fr}
 .bars{flex:1;min-height:0;display:grid;gap:.35rem}
 .bars div{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) 3.6rem;align-items:center;gap:.8rem;min-height:0}
+#srGroups div{grid-template-columns:minmax(0,18rem) minmax(0,1fr) 3.6rem}
 .bars span{font-size:1.2rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bars u{display:flex;height:72%;max-height:2.4rem;min-height:.8rem;text-decoration:none}
 .bars u i{display:block;height:100%}
@@ -109,7 +110,7 @@ html{font-size:12px}body{height:auto;overflow:auto}
 .row{padding:0 1rem;margin-top:1rem;grid-template-columns:1fr}.big{grid-template-columns:1fr 1fr}.tile b{font-size:4rem}
 #att{grid-template-rows:none;grid-auto-rows:5rem}#att li{grid-template-columns:7rem minmax(0,1fr) auto}
 #days{height:14rem}#mx td{font-size:1.6rem}#mx td:first-child{font-size:1.1rem}#mx th{font-size:.9rem;white-space:normal}#mx th,#mx td{padding:.2rem .3rem}#con,#run{min-height:12rem}
-#sr{height:auto;display:block}.five{grid-template-columns:1fr 1fr}#sr .tile b{font-size:4rem}.bars{grid-auto-rows:2.6rem}.bars div{grid-template-columns:9rem minmax(0,1fr) 3rem}.legend{margin-top:1rem;flex-wrap:wrap}
+#sr{height:auto;display:block}.five{grid-template-columns:1fr 1fr}#sr .tile b{font-size:4rem}.bars{grid-auto-rows:2.6rem}.bars div,#srGroups div{grid-template-columns:9rem minmax(0,1fr) 3rem}.legend{margin-top:1rem;flex-wrap:wrap}
 }
 </style>
 </head>
@@ -145,7 +146,7 @@ html{font-size:12px}body{height:auto;overflow:auto}
 
 <!-- Open SRs with no work order, one slide per contract. Counts only (sent by maximo-info/sr-push.js), no SR details. -->
 <div id="sr" class="hide">
-  <header><h1 id="srTitle">Open service requests</h1><div id="srState" role="status"></div><div id="clock2" style="margin-left:auto;text-align:right;font-size:1.15rem;line-height:1.15"><span class="cDate"></span><b class="cTime" style="font-size:2.1rem;margin-left:1rem;vertical-align:-.15rem"></b></div></header>
+  <header><h1 id="srTitle">Open SRs without a work order</h1><div id="srState" role="status"></div><div id="clock2" style="margin-left:auto;text-align:right;font-size:1.15rem;line-height:1.15"><span class="cDate"></span><b class="cTime" style="font-size:2.1rem;margin-left:1rem;vertical-align:-.15rem"></b></div></header>
   <section class="row five">
     <div class="tile open"><div class="l">Open SRs</div><b id="srOpen">–</b><div class="s">with no work order</div></div>
     <div class="tile g"><div class="l"><i class="sw" style="background:var(--a7)"></i>0–7 days</div><b id="srA7">–</b><div class="s" id="srP7">&nbsp;</div></div>
@@ -154,7 +155,7 @@ html{font-size:12px}body{height:auto;overflow:auto}
     <div class="tile"><div class="l">Oldest SR</div><b id="srOld">–</b><div class="s">days open</div></div>
   </section>
   <section class="row two">
-    <div class="panel"><div class="ph"><h2>By service group</h2><span>split by age</span></div><div class="bars" id="srGroups"></div></div>
+    <div class="panel"><div class="ph"><h2 id="srBy">By service group</h2><span>split by age</span></div><div class="bars" id="srGroups"></div></div>
     <div class="panel"><div class="ph"><h2>By status</h2><span>split by age</span></div><div class="bars" id="srStatus"></div></div>
   </section>
   <div class="legend"><span><i style="background:var(--a7)"></i>0–7 days</span><span><i style="background:var(--a30)"></i>8–30 days</span><span><i style="background:var(--a31)"></i>Over 30 days</span></div>
@@ -212,7 +213,8 @@ function pct(a, b) { return b ? Math.round(a / b * 100) + '% of open' : '\u00a0'
 function paintSr(c) {
   var x = SR.contracts[c], col = SR_C.filter(function (k) { return k[0] === c; })[0][1];
   $('sr').style.setProperty('--c', col);
-  $('srTitle').textContent = 'Open service requests \u00b7 Contract ' + c;
+  $('srTitle').textContent = 'Open SRs without a work order \u00b7 Contract ' + c;
+  $('srBy').textContent = c === '022' ? 'By service description' : 'By service group';   // sr-push.js BY_SERVICE sends services for 022
   $('srOpen').textContent = x.open; $('srA7').textContent = x.a7; $('srA30').textContent = x.a30; $('srA31').textContent = x.a31; $('srOld').textContent = x.oldest;
   $('srP7').textContent = pct(x.a7, x.open); $('srP30').textContent = pct(x.a30, x.open); $('srP31').textContent = pct(x.a31, x.open);
   paintBars($('srGroups'), x.groups); paintBars($('srStatus'), x.statuses);
