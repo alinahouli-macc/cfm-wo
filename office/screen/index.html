@@ -204,22 +204,28 @@ function paint() {
   });
   paintAtt(probs); paintDays(merge(ALL, 'days')); paintCon(merge(DAY, 'byContract')); tick();
 }
+// the back office writes the admin's KAUST ID and name into Note ("[ADMIN id name time: text]", "Re-sent by id name time"): keep the text, drop the person
+function clean(t) {
+  return String(t || '').replace(/\[ADMIN [^\]]*?\d{4}-\d\d-\d\d \d\d:\d\d: ?([^\]]*)(\]|$)/g, '$1').replace(/\[ADMIN [^\]]*(\]|$)/g, '')
+    .replace(/\b(Re-sent|Cancelled) by [^|]*?(\d{4}-\d\d-\d\d \d\d:\d\d)/g, '$1 $2').replace(/\b(Re-sent|Cancelled) by [^|]*/g, '$1 ').trim();
+}
 function paintAtt(probs) {
   var list = (ALL && ALL.attention) || [], pages = Math.max(1, Math.ceil(list.length / PAGE)); if (PG >= pages) PG = 0;
   if (probs === undefined) probs = OPENP;
   $('attOk').classList.toggle('hide', list.length > 0); $('att').classList.toggle('hide', !list.length);
   $('attOk').textContent = probs > 0 ? 'Open the back office to see the details' : 'No problems open';
-  $('attPg').textContent = list.length > PAGE ? (PG * PAGE + 1) + '–' + Math.min(list.length, PG * PAGE + PAGE) + ' of ' + list.length : '';
+  // the server sends the newest 20 problems only
+  $('attPg').textContent = (list.length > PAGE ? (PG * PAGE + 1) + '–' + Math.min(list.length, PG * PAGE + PAGE) + (probs > list.length ? ' · ' : ' of ' + list.length) : '') + (list.length && probs > list.length ? 'newest ' + list.length + ' of ' + probs : '');
   var u = $('att'); u.textContent = '';
   list.slice(PG * PAGE, PG * PAGE + PAGE).forEach(function (x) {   // no names: this screen is seen by everyone who walks past
     var li = el('li'); li.appendChild(el('span', 'wo', x.wo || 'No WO'));
     li.appendChild(el('span', 'k', (KIND[x.kind] || x.kind || '') + (x.contract ? ' · ' + x.contract : '')));
-    li.appendChild(el('span', 't', x.received || '')); li.appendChild(el('span', 'n', x.note || 'No note')); u.appendChild(li);
+    li.appendChild(el('span', 't', x.received || '')); li.appendChild(el('span', 'n', clean(x.note) || 'No note')); u.appendChild(li);
   });
 }
 function paintDays(o) {
-  var box = $('days'), keys = Object.keys(o).sort().slice(-7); box.textContent = '';
-  if (!keys.length) { box.appendChild(el('p', '', 'No requests in the last 7 days')); return; }
+  var box = $('days'), keys = []; box.textContent = '';
+  for (var j = 6; j >= 0; j--) { var day = riyadh(Date.now() - j * 864e5).toISOString().slice(0, 10); keys.push(day); o[day] = o[day] || 0; }   // a day without requests shows 0
   var max = Math.max.apply(null, keys.map(function (k) { return o[k]; }).concat(1)), t = riyadh().toISOString().slice(0, 10);
   keys.forEach(function (k) {
     var d = el('div', k === t ? 'now' : ''), u = el('u'), i = el('i'), m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k), name = k;
