@@ -96,7 +96,9 @@ table{width:100%;border-collapse:collapse}
 #srGroups div{grid-template-columns:minmax(0,18rem) minmax(0,1fr) 3.6rem}
 .bars span{font-size:1.2rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bars u{display:flex;height:72%;max-height:2.4rem;min-height:.8rem;text-decoration:none}
-.bars u i{display:block;height:100%}
+.bars u i{display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden;font-style:normal;font-size:1.15rem;font-weight:700;color:#fff}
+.bars u i.y{color:#3d2b00}
+.col{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:1rem;min-height:0}.col.one{grid-template-rows:minmax(0,1fr)}
 .bars u i:first-child{border-radius:.25rem 0 0 .25rem}.bars u i:last-child{border-radius:0 .25rem .25rem 0}
 .bars i.g{background:var(--a7)}.bars i.y{background:var(--a30)}.bars i.r{background:var(--a31)}
 .bars b{text-align:right;font-size:1.6rem}
@@ -156,7 +158,10 @@ html{font-size:12px}body{height:auto;overflow:auto}
   </section>
   <section class="row two">
     <div class="panel"><div class="ph"><h2 id="srBy">By service group</h2><span>split by age</span></div><div class="bars" id="srGroups"></div></div>
-    <div class="panel"><div class="ph"><h2>By status</h2><span>split by age</span></div><div class="bars" id="srStatus"></div></div>
+    <div class="col" id="srCol">
+      <div class="panel"><div class="ph"><h2>By status</h2><span>split by age</span></div><div class="bars" id="srStatus"></div></div>
+      <div class="panel" id="srZoneP"><div class="ph"><h2>By zone</h2><span>split by age</span></div><div class="bars" id="srZones"></div></div>
+    </div>
   </section>
   <div class="legend"><span><i style="background:var(--a7)"></i>0–7 days</span><span><i style="background:var(--a30)"></i>8–30 days</span><span><i style="background:var(--a31)"></i>Over 30 days</span></div>
 </div>
@@ -191,7 +196,13 @@ function open_() { $('login').classList.add('hide'); SLIDE = 0; show(); BUSY = f
 // ----- slides: the work order board, then one SR slide per contract (only while SR totals are less than a day old) -----
 var WO_MS = 40000, SR_MS = 20000, SR_OLD = 45 * 60000, SR_GONE = 864e5;
 var SR_C = [['002', '#1B5FB0'], ['022', '#4F35B8']];   // contract colours of the Power BI report
-var SR = null, SLIDE = 0, ROT = 0;
+var SR = null, SLIDE = 0, ROT = 0, ZONE_C = ['002'];
+// left / right arrow keys: previous / next slide (user 2026-12-30); the timer starts again from the new slide
+document.addEventListener('keydown', function (e) {
+  if (!T || e.target.tagName === 'INPUT') return;
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault(); var l = slides().length; SLIDE = ((SLIDE % l) + (e.key === 'ArrowRight' ? 1 : -1) + l) % l; show();
+});
 function slides() {
   var l = ['wo'], ok = SR && SR.contracts && Date.now() - SR.at < SR_GONE;
   SR_C.forEach(function (c) { if (ok && SR.contracts[c[0]]) l.push(c[0]); });
@@ -213,11 +224,14 @@ function pct(a, b) { return b ? Math.round(a / b * 100) + '% of open' : '\u00a0'
 function paintSr(c) {
   var x = SR.contracts[c], col = SR_C.filter(function (k) { return k[0] === c; })[0][1];
   $('sr').style.setProperty('--c', col);
-  $('srTitle').textContent = 'Open SRs without a work order \u00b7 Contract ' + c;
+  $('srTitle').textContent = 'Contract ' + c + '  |  Open SRs without a work order';
   $('srBy').textContent = c === '022' ? 'By service description' : 'By service group';   // sr-push.js BY_SERVICE sends services for 022
   $('srOpen').textContent = x.open; $('srA7').textContent = x.a7; $('srA30').textContent = x.a30; $('srA31').textContent = x.a31; $('srOld').textContent = x.oldest;
   $('srP7').textContent = pct(x.a7, x.open); $('srP30').textContent = pct(x.a30, x.open); $('srP31').textContent = pct(x.a31, x.open);
   paintBars($('srGroups'), x.groups); paintBars($('srStatus'), x.statuses);
+  var z = ZONE_C.indexOf(c) >= 0 && x.zones && x.zones.length;   // zone chart: user 2026-12-30, contract 002 (like the Power BI slide)
+  $('srZoneP').classList.toggle('hide', !z); $('srCol').classList.toggle('one', !z);
+  if (z) paintBars($('srZones'), x.zones);
   var old = Date.now() - SR.at > SR_OLD;
   $('srState').className = old ? 'off' : '';
   $('srState').textContent = (old ? 'Not updating \u00b7 numbers are from ' : 'From Maximo, ') + hm(SR.at);
@@ -229,7 +243,11 @@ function paintBars(box, rows) {
   box.style.gridTemplateRows = 'repeat(' + rows.length + ',minmax(0,4.2rem))';   // few rows stay together at the top
   rows.forEach(function (r) {
     var d = el('div'), u = el('u'), tot = r[1] + r[2] + r[3];
-    [[r[1], 'g'], [r[2], 'y'], [r[3], 'r']].forEach(function (p) { if (p[0]) { var i = el('i', p[1]); i.style.width = p[0] / max * 100 + '%'; i.title = p[0]; u.appendChild(i); } });
+    [[r[1], 'g'], [r[2], 'y'], [r[3], 'r']].forEach(function (p) {
+      if (!p[0]) return;
+      var w = p[0] / max * 100, i = el('i', p[1], w >= 4 ? p[0] : null);   // the number inside the segment, as on the Power BI slide, when it fits
+      i.style.width = w + '%'; i.title = p[0]; u.appendChild(i);
+    });
     var name = el('span', '', r[0]); name.title = r[0];
     d.appendChild(name); d.appendChild(u); d.appendChild(el('b', '', tot)); box.appendChild(d);
   });
