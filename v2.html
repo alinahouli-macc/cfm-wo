@@ -148,6 +148,53 @@ input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-height:44
 .topm .rk span.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topm .rk b{font-size:11.5px;color:#475467}
 .topm .rk i{grid-column:2/4;display:block;height:5px;border-radius:9px;background:#eef0f2;overflow:hidden}.topm .rk i u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#12896a,#4cc79d)}
 .topm .tc{cursor:pointer}.topm .more{display:block;width:100%;margin-top:10px;border:none;background:none;color:#0b6e4f;font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:6px 0}
+/* Champion of the month (user 2026-12-30): one-time popup at the start of a month + first slide of the home banner on days 1-3 */
+.chs{position:relative;box-sizing:border-box;width:100%;height:100%;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#fff;background:linear-gradient(125deg,#07543b 0%,#0b6e4f 45%,#12896a 100%);text-align:center;overflow:hidden}
+.chs>*{position:relative;z-index:1}
+.chs .chc{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.chc i{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;animation:chfall linear infinite}
+@keyframes chfall{to{transform:translateY(300px) rotate(720deg)}}
+.chs .hd{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}
+.chs .hd b{display:block;font-size:16px;line-height:1.15}.chs .hd small{font-size:12px}
+.chcup{position:relative;border:none;background:none;padding:4px;font:inherit;font-size:34px;line-height:1;cursor:pointer;animation:chcup 2.4s ease-in-out infinite}
+@keyframes chcup{0%,60%,100%{transform:none}70%{transform:rotate(-12deg) scale(1.08)}80%{transform:rotate(12deg) scale(1.08)}90%{transform:rotate(-5deg)}}
+.chs .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chs .cg button{position:relative;min-width:0;border:none;border-radius:12px;padding:7px 6px;background:#fff;color:#101828;font:inherit;cursor:pointer;overflow:hidden;transition:transform .15s}
+.chs .cg button:active{transform:scale(.96)}
+.chs .cg button:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(245,197,66,.45),transparent);animation:chshine 4s ease-in-out infinite}
+.chs .cg button+button:after{animation-delay:.6s}
+@keyframes chshine{0%,55%{left:-60%}85%,100%{left:130%}}
+.chs .cg small{display:block;font-size:11px;color:#667085}
+.chs .cg b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:13.5px;line-height:1.2;margin:1px 0}
+.chs .cg em{font-style:normal;font-size:12.5px;font-weight:800;color:#0b6e4f}
+@media(min-width:480px){.chs{gap:16px;padding:16px 20px}.chcup{font-size:54px}.chs .hd b{font-size:22px}.chs .hd small{font-size:15px}.chs .cg{gap:14px}.chs .cg button{padding:14px 10px}.chs .cg small{font-size:13px}.chs .cg b{font-size:18px}.chs .cg em{font-size:17px}}
+.chburst{position:fixed;z-index:80;pointer-events:none}
+.chburst i{position:absolute;width:8px;height:12px;border-radius:2px;animation:chburst 1.3s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes chburst{70%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.chp{position:fixed;inset:0;z-index:70;background:rgba(16,24,40,.6);display:flex;align-items:center;justify-content:center;padding:18px}
+.chp.hide{display:none}
+.chp .box{position:relative;background:#fff;width:100%;max-width:380px;max-height:90vh;overflow:auto;border-radius:20px;text-align:center;animation:chin .35s cubic-bezier(.2,1.3,.5,1)}
+@keyframes chin{from{transform:scale(.8);opacity:0}}
+.chp .top{position:relative;overflow:hidden;color:#fff;background:linear-gradient(125deg,#07543b,#12896a);padding:14px 16px}
+.chp .top>*{position:relative;z-index:1}.chp .top .chc{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.chp .top .chcup{font-size:52px}
+.chp .top h2{margin:4px 0 2px;font-size:22px;color:#fff}.chp .top p{margin:0;font-size:14px}
+.chp .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 16px 0;padding:4px;border-radius:12px;background:#eef2f0}
+.chp .tabs button{border:none;border-radius:9px;background:none;color:#475467;font:inherit;font-size:14px;font-weight:700;padding:9px 4px;cursor:pointer}
+.chp .tabs button[aria-selected=true]{background:#fff;color:#0b6e4f;box-shadow:0 1px 3px rgba(16,24,40,.15)}
+.chp .win{padding:14px 16px 0;min-height:66px}
+.chp .win b{display:block;font-size:19px;line-height:1.25;color:#101828;overflow-wrap:anywhere}
+.chp .win span{font-size:14px;font-weight:800;color:#0b6e4f}
+.chp .pod{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;margin:12px 16px 0;border-bottom:2px solid #e4e7ec}
+.chp .pod div{min-width:0}
+.chp .pod small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:12px;line-height:1.2;color:#344054;margin:0 0 4px}
+.chp .pod u{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;box-sizing:border-box;text-decoration:none;font-size:22px;line-height:1.1;border-radius:10px 10px 0 0;transform-origin:bottom;animation:chgrow .7s cubic-bezier(.2,1.2,.4,1) backwards}
+.chp .pod u span{font-size:12px;font-weight:800;color:#101828}
+.chp .pod .r1 u{height:104px;background:#f5c542;animation-delay:.35s}.chp .pod .r2 u{height:78px;background:#cfd6dd;animation-delay:.18s}.chp .pod .r3 u{height:60px;background:#e8b48a}
+@keyframes chgrow{from{transform:scaleY(0)}}
+.chp .ok{margin:16px;width:calc(100% - 32px);border:none;border-radius:12px;background:#0b6e4f;color:#fff;font:inherit;font-weight:700;padding:13px;cursor:pointer}
+.chs button:focus-visible,.chp button:focus-visible{outline:3px solid #f5c542;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.chs *,.chs *:after,.chp *,.chp .box{animation:none!important}.chc{display:none}}
 .tall{position:fixed;inset:0;z-index:60;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center}
 .tall.hide{display:none}
 .tall .box{background:#fff;width:100%;max-width:560px;max-height:85vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0}
@@ -862,11 +909,102 @@ function topAll(r, isP) {
   o.querySelector('button').onclick = function () { o.className = 'tall hide'; };
   o.onclick = function (e) { if (e.target === o) o.className = 'tall hide'; };
 }
+// ---- Champion of the month (user 2026-12-30): in a new month every user sees last month's champions once (per phone and
+// KAUST ID), and they are the first slide of the home banner for the first 3 days (user: "the banner will be for 3 days").
+// Interactive (user, same day): confetti, tap the trophy, tap Employee / Service for the podium. Data: action 'stats' -> last.
+var CHAMP_DAYS = 3;   // banner: 1st to 3rd of the month
+var CHCOL = ['#f5c542', '#ffffff', '#4cc79d', '#f79009', '#7cc4ff', '#ff8fa3'];
+function champLast() {
+  try {
+    var r = JSON.parse(localStorage.getItem('wo-top') || 'null'), l = r && r.last, d = new Date();
+    d.setDate(1); d.setMonth(d.getMonth() - 1);
+    var ym = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+    return l && l.ym === ym && l.people && l.people.length ? l : null;
+  } catch (e) { return null; }
+}
+function champWos(n) { return n + ' WO' + (n > 1 ? 's' : ''); }
+function champWho(L, isP) {   // equal first places are all champions
+  if (!L || !L.length) return null;
+  return { name: L.filter(function (x) { return x.n === L[0].n; }).map(function (x) { return isP ? tcase(x.name) : x.name; }).join(' & '), n: L[0].n };
+}
+function champConf(k) {   // falling confetti; fixed pattern, so the banner is not redrawn for nothing
+  var h = '';
+  for (var i = 0; i < k; i++) h += '<i style="left:' + ((i * 37 + 5) % 98) + '%;background:' + CHCOL[i % CHCOL.length] + ';animation-duration:' + (5 + (i * 7 % 5)) + 's;animation-delay:-' + (i * 13 % 9) + 's"></i>';
+  return '<span class="chc" aria-hidden="true">' + h + '</span>';
+}
+function champCalm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function champBurst(el) {
+  if (champCalm()) return;
+  var q = el.getBoundingClientRect(), o = document.createElement('div'), h = '';
+  for (var i = 0; i < 36; i++) {
+    var a = Math.random() * 6.283, r = 60 + Math.random() * 130;
+    h += '<i style="background:' + CHCOL[i % CHCOL.length] + ';--x:' + Math.round(Math.cos(a) * r) + 'px;--y:' + Math.round(Math.sin(a) * r + 50) + 'px;--r:' + Math.round(Math.random() * 900) + 'deg"></i>';
+  }
+  o.className = 'chburst'; o.style.left = (q.left + q.width / 2) + 'px'; o.style.top = (q.top + q.height / 2) + 'px'; o.innerHTML = h;
+  document.body.appendChild(o); setTimeout(function () { o.remove(); }, 1400);
+}
+function champCount(el, n) {   // number counts up; the final text is already there if animation is off
+  if (champCalm() || !window.requestAnimationFrame) return;
+  var t0 = 0;
+  requestAnimationFrame(function step(t) {
+    t0 = t0 || t; var k = Math.min(1, (t - t0) / 1100);
+    el.textContent = champWos(k < 1 ? Math.max(1, Math.round(n * (1 - Math.pow(1 - k, 3)))) : n);
+    if (k < 1) requestAnimationFrame(step);
+  });
+}
+function champPop(l, kind) {
+  var o = $('champ'), back = document.activeElement;
+  if (!o) { o = document.createElement('div'); o.id = 'champ'; document.body.appendChild(o); }
+  o.className = 'chp';
+  o.innerHTML = '<div class="box" role="dialog" aria-modal="true" aria-labelledby="champT"><div class="top">' + champConf(20) + '<button type="button" class="chcup" aria-label="Celebrate">🏆</button><h2 id="champT">Congratulations!</h2><p>Champions of ' + apEsc(l.month) + '</p></div>' +
+    '<div class="tabs" role="tablist"><button type="button" role="tab" data-k="p">Employee</button><button type="button" role="tab" data-k="s">Service</button></div><div class="win"></div><div class="pod"></div><button type="button" class="ok">Close</button></div>';
+  var tabs = o.querySelectorAll('.tabs button'), cup = o.querySelector('.chcup');
+  function draw(k) {
+    var isP = k === 'p', L = (isP ? l.people : l.services) || [], w = champWho(L, isP);
+    Array.prototype.forEach.call(tabs, function (t) { t.setAttribute('aria-selected', t.getAttribute('data-k') === k ? 'true' : 'false'); });
+    o.querySelector('.win').innerHTML = w ? '<b>' + apEsc(w.name) + '</b><span>' + champWos(w.n) + '</span>' : '';
+    if (w) champCount(o.querySelector('.win span'), w.n);
+    o.querySelector('.pod').innerHTML = [1, 0, 2].map(function (i) {
+      var x = L[i]; if (!x) return '<div></div>';
+      var rk = 1 + L.filter(function (y) { return y.n > x.n; }).length;
+      return '<div class="r' + rk + '"><small>' + apEsc(isP ? tcase(x.name) : x.name) + '</small><u>' + ['🥇', '🥈', '🥉'][rk - 1] + '<span>' + x.n + '</span></u></div>';
+    }).join('');
+  }
+  if (!l.services || !l.services.length) o.querySelector('.tabs').style.display = 'none';
+  Array.prototype.forEach.call(tabs, function (t) { t.onclick = function () { draw(t.getAttribute('data-k')); }; });
+  cup.onclick = function () { champBurst(cup); };
+  function shut() { o.className = 'chp hide'; o.innerHTML = ''; if (back && back.focus) back.focus(); }
+  o.querySelector('.ok').onclick = shut;
+  o.onclick = function (e) { if (e.target === o) shut(); };
+  o.onkeydown = function (e) { if (e.key === 'Escape') shut(); };
+  draw(kind || 'p'); o.querySelector('.ok').focus(); setTimeout(function () { if (cup.isConnected) champBurst(cup); }, 350);
+}
+window.champSlide = function () {   // first slide of the home banner, null = no champion to show
+  var l = champLast(); if (!l || new Date().getDate() > CHAMP_DAYS) return null;
+  var p = champWho(l.people, true), v = champWho(l.services, false), e = document.createElement('div');
+  var card = function (k, t, w) { return '<button type="button" data-k="' + k + '"><small>' + t + '</small><b>' + apEsc(w.name) + '</b><em>' + champWos(w.n) + '</em></button>'; };
+  e.className = 'chs';
+  e.innerHTML = champConf(24) + '<div class="hd"><button type="button" class="chcup" aria-label="Celebrate">🏆</button><span><b>' + apEsc(l.month.split(' ')[0]) + ' champions</b><small>Congratulations! Tap to see the top 3</small></span></div><div class="cg">' +
+    card('p', 'Employee', p) + (v ? card('s', 'Service', v) : '') + '</div>';
+  var cup = e.querySelector('.chcup'); cup.onclick = function () { champBurst(cup); };
+  Array.prototype.forEach.call(e.querySelectorAll('.cg button'), function (b, i) {
+    b.onclick = function () { champPop(l, b.getAttribute('data-k')); };
+    champCount(b.querySelector('em'), i ? v.n : p.n);
+  });
+  return e;
+};
+function champGo() {   // after a fresh answer from the server
+  if (window.bnrRedraw) window.bnrRedraw();
+  var l = champLast(); if (!l || !S || $('menu').classList.contains('hide')) return;
+  var k = 'champ-seen:' + S.id;
+  try { if (localStorage.getItem(k) === l.ym) return; localStorage.setItem(k, l.ym); } catch (e) { return; }
+  champPop(l);
+}
 var TOPT = 0;
 function topLoad() {
   try { topDraw(JSON.parse(localStorage.getItem('wo-top') || 'null')); } catch (e) {}
   if (!S || Date.now() - TOPT < 120000) return; TOPT = Date.now();
-  post({ action: 'stats', id: S.id, pin: S.pin }).then(function (r) { if (r && r.ok) { try { localStorage.setItem('wo-top', JSON.stringify(r)); } catch (e) {} topDraw(r); } }).catch(function () {});
+  post({ action: 'stats', id: S.id, pin: S.pin }).then(function (r) { if (r && r.ok) { try { localStorage.setItem('wo-top', JSON.stringify(r)); } catch (e) {} topDraw(r); champGo(); } }).catch(function () {});
 }
 new MutationObserver(function () { if (!$('menu').classList.contains('hide')) topLoad(); }).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
 // ---- Duration under start/end (user 2026-12-11): warn above 8 h
@@ -1594,32 +1732,36 @@ if (last && last.id && last.pin) { $('lid').value = last.id; document.body.class
 </style>
 <script>
 (function () {   // home-screen photo banners from the back office
-  var GASB = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", menu = document.getElementById('menu'), last = 0, box = document.createElement('div'), timer = null, sig = '';
+  var GASB = "https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec", menu = document.getElementById('menu'), last = 0, box = document.createElement('div'), timer = null, sig = '', lastJ = null;
   if (!menu) return;
   box.id = 'bnr'; menu.insertBefore(box, menu.firstChild);
   function mk(t, c) { var e = document.createElement(t); if (c) e.className = c; return e; }
   function draw(j) {
-    var list = (j && j.banners) || [], s = JSON.stringify(list) + (j && j.interval);
+    lastJ = j;
+    var list = (j && j.banners) || [], ch = window.champSlide ? window.champSlide() : null, s = JSON.stringify(list) + (j && j.interval) + (ch ? ch.innerHTML : '');
     if (s === sig) return; sig = s;
     clearInterval(timer); box.textContent = '';
-    if (!list.length) return;
+    var total = list.length + (ch ? 1 : 0);
+    if (!total) return;
     var w = mk('div', 'bnr'), tr = mk('div', 'tr'), dots = mk('div', 'dots'), cur = 0, hold = 0;
+    if (ch) { var cs = mk('div', 'sl'); cs.appendChild(ch); tr.appendChild(cs); dots.appendChild(mk('i')); }   // champion of the month first
     list.forEach(function (b) {
       var sl = String(b.link || '').indexOf('https://') === 0 ? mk('a', 'sl') : mk('div', 'sl');
       if (sl.tagName === 'A') { sl.href = b.link; sl.target = '_blank'; sl.rel = 'noopener'; }
       var im = mk('img'); im.src = b.img; im.alt = ''; im.loading = 'eager'; im.referrerPolicy = 'no-referrer'; sl.appendChild(im);
       tr.appendChild(sl); dots.appendChild(mk('i'));
     });
-    w.appendChild(tr); if (list.length > 1) w.appendChild(dots); box.appendChild(w);
+    w.appendChild(tr); if (total > 1) w.appendChild(dots); box.appendChild(w);
     function mark() { Array.prototype.forEach.call(dots.children, function (d, k) { d.className = k === cur ? 'on' : ''; }); }
     tr.addEventListener('scroll', function () { cur = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)); mark(); }, { passive: true });
     tr.addEventListener('touchstart', function () { hold = Date.now(); }, { passive: true });
     mark();
-    if (list.length > 1) timer = setInterval(function () {
+    if (total > 1) timer = setInterval(function () {
       if (menu.classList.contains('hide') || document.hidden || Date.now() - hold < 8000) return;
-      cur = (cur + 1) % list.length; tr.scrollTo({ left: cur * tr.clientWidth, behavior: 'smooth' });
+      cur = (cur + 1) % total; tr.scrollTo({ left: cur * tr.clientWidth, behavior: 'smooth' });
     }, Math.max(3, Math.min(30, +(j.interval) || 5)) * 1000);
   }
+  window.bnrRedraw = function () { draw(lastJ); };
   try { draw(JSON.parse(localStorage.getItem('bnr_list') || 'null')); } catch (e) {}
   function load() {
     if (menu.classList.contains('hide') || Date.now() - last < 60000) return;
