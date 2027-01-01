@@ -127,6 +127,16 @@ html{font-size:12px}body{height:auto;overflow:auto}
 #days{height:14rem}#mx td{font-size:1.6rem}#mx td:first-child{font-size:1.1rem}#mx th{font-size:.9rem;white-space:normal}#mx th,#mx td{padding:.2rem .3rem}#con,#run{min-height:12rem}
 #sr,#bd{height:auto;display:block}.five{grid-template-columns:1fr 1fr}#sr .tile b,#bd .tile b{font-size:4rem}.bars{grid-auto-rows:2.6rem}.bars div,#srGroups div{grid-template-columns:9rem minmax(0,1fr) 3rem}.legend{margin-top:1rem;flex-wrap:wrap}.cards{grid-template-columns:1fr;grid-template-rows:none;margin-top:1rem}.key{flex-wrap:wrap}.two.today{grid-template-columns:1fr}
 }
+/* touch (user 2027-01-01): swipe left / right changes the slide everywhere; dots to tap at the bottom of a phone */
+#screen,#sr,#bd{touch-action:pan-y pinch-zoom}
+#dots{display:none}
+@media (max-aspect-ratio:5/4){
+#dots:not(.hide){display:flex;justify-content:center;position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#dots button{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer}
+#dots i{display:block;width:12px;height:12px;margin:auto;border-radius:50%;background:#aab5b0}
+#dots .on i{background:var(--g);width:26px;border-radius:6px}
+#screen,#sr,#bd{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -185,6 +195,8 @@ html{font-size:12px}body{height:auto;overflow:auto}
   <section id="bdMain"></section>
 </div>
 
+<nav id="dots" class="hide" aria-label="Slides"></nav>
+
 <script>
 // Read-only wall screen. Uses the back office data service and sign-in (same 'bo_t' token); it only calls login, logout, dashboard and srStats.
 var API = 'https://script.google.com/macros/s/AKfycbz936R2qjPXL_-7yhm72emu3gnAgUhi_L57oszG4XrfAFBXaKoVoVzUY9gCtOSGZ-9Ojw/exec';
@@ -208,7 +220,7 @@ function post(fn, args) {
 function signedOut(msg) {
   GEN++; T = null; ALL = DAY = null; OPENP = -1; LAST = 0; FAILED = ''; SR = null; clearTimeout(ROT); ROT = 0;
   try { localStorage.removeItem('bo_t'); } catch (e) {}
-  $('screen').classList.add('hide'); $('sr').classList.add('hide'); $('bd').classList.add('hide'); $('login').classList.remove('hide'); $('lmsg').textContent = msg || ''; $('lid').focus();
+  $('screen').classList.add('hide'); $('sr').classList.add('hide'); $('bd').classList.add('hide'); $('dots').classList.add('hide'); $('login').classList.remove('hide'); $('lmsg').textContent = msg || ''; $('lid').focus();
 }
 function open_() { $('login').classList.add('hide'); SLIDE = 0; show(); BUSY = false; paintState(); load(); }
 
@@ -221,8 +233,31 @@ var SR = null, SLIDE = 0, ROT = 0, ZONE_C = ['002'];
 document.addEventListener('keydown', function (e) {
   if (!T || e.target.tagName === 'INPUT') return;
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  e.preventDefault(); var l = slides().length; SLIDE = ((SLIDE % l) + (e.key === 'ArrowRight' ? 1 : -1) + l) % l; show();
+  e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
 });
+function step(by) { var l = slides().length; SLIDE = ((SLIDE % l) + by + l) % l; show(); }
+// touch: swipe left = next, swipe right = previous. After any touch the slide stays at least HOLD_MS, so it can be read and scrolled on a phone.
+var HOLD_MS = 60000, TX = null;
+function hold() { clearTimeout(ROT); ROT = setTimeout(function () { SLIDE++; show(); }, HOLD_MS); }
+document.addEventListener('touchstart', function (e) {
+  TX = null; if (!T) return; hold();
+  if (e.touches.length === 1 && !(window.visualViewport && visualViewport.scale > 1.05)) TX = { x: e.touches[0].clientX, y: e.touches[0].clientY };   // not while zoomed in
+}, { passive: true });
+document.addEventListener('touchend', function (e) {
+  var s = TX; TX = null; if (!s || !T || e.touches.length) return;
+  var dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;   // a tap or scrolling up / down
+  step(dx < 0 ? 1 : -1); hold(); window.scrollTo(0, 0);
+}, { passive: true });
+document.addEventListener('touchcancel', function () { TX = null; }, { passive: true });
+function paintDots(l) {
+  var box = $('dots'), key = l.join(); box.classList.toggle('hide', l.length < 2);
+  if (box.dataset.k !== key) {
+    box.dataset.k = key; box.textContent = '';
+    l.forEach(function (k, i) { var b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Slide ' + (i + 1) + ' of ' + l.length); b.appendChild(el('i')); b.onclick = function () { SLIDE = i; show(); hold(); window.scrollTo(0, 0); }; box.appendChild(b); });
+  }
+  [].forEach.call(box.children, function (b, i) { b.classList.toggle('on', i === SLIDE); if (i === SLIDE) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+}
 function slides() {
   var l = ['wo'], ok = SR && SR.contracts && Date.now() - SR.at < SR_GONE;
   SR_C.forEach(function (c) { if (ok && SR.contracts[c[0]]) l.push(c[0]); });
@@ -236,11 +271,12 @@ function show() {
   var isB = BOARD.indexOf(k) >= 0;
   if (isB) paintBoard(k); else if (k !== 'wo') paintSr(k);
   $('screen').classList.toggle('hide', k !== 'wo'); $('sr').classList.toggle('hide', k === 'wo' || isB); $('bd').classList.toggle('hide', !isB);
+  paintDots(l);
   clearTimeout(ROT); ROT = setTimeout(function () { SLIDE++; show(); }, k === 'wo' ? WO_MS : SR_MS);
 }
 function loadSr() {
   if (!T) return; var gen = GEN;
-  post('srStats', [T]).then(function (r) { if (gen === GEN && r && r.ok) SR = r.sr; }, function () {});   // a failure keeps the last totals
+  post('srStats', [T]).then(function (r) { if (gen === GEN && r && r.ok) { SR = r.sr; paintDots(slides()); } }, function () {});   // a failure keeps the last totals
 }
 function pct(a, b) { return b ? Math.round(a / b * 100) + '% of open' : '\u00a0'; }
 function paintSr(c) {
