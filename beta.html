@@ -35,6 +35,8 @@
   .pick .it:hover { background:#f9fafb; } .pick .it.sel { background:var(--chip); }
   .pick .it .id { color:var(--muted); font-variant-numeric:tabular-nums; font-size:14px; margin-left:auto; }
   .pick .none { padding:9px 12px; color:var(--muted); }
+  .pick .pickall { display:block; width:100%; padding:11px 12px; border:none; background:var(--chip); color:var(--brand); font:inherit; font-weight:600; text-align:left; cursor:pointer; }
+  .pick .pickall:disabled { opacity:.7; cursor:default; } .pick .pickmiss { color:#b42318; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
   .chip { background:var(--chip); color:var(--brand); border-radius:999px; padding:4px 10px; font-size:14px; display:inline-flex; gap:6px; align-items:center; }
   .chip button { border:none; background:none; color:inherit; font-size:16px; cursor:pointer; padding:0; line-height:1; }
@@ -509,15 +511,36 @@ function show(m, text, ok) { m.textContent = text; m.className = 'msg ' + (ok ? 
 
 function picker(root) {
   var sel = [];
-  root.innerHTML = '<div class="chips"></div><input type="text" class="q" placeholder="Search name or KAUST ID" autocomplete="off"><div class="list"></div>';
+  root.innerHTML = '<div class="chips"></div><input type="text" class="q" placeholder="Search name, or one or more KAUST IDs" autocomplete="off"><div class="list"></div>';
   var chips = root.querySelector('.chips'), q = root.querySelector('.q'), list = root.querySelector('.list');
   function draw() {
     var s = q.value.trim().toLowerCase();
     var svc = $('svc').value;
+    // Several KAUST IDs at once (user 2027-01-02): split by space, comma, semicolon, slash or new line
+    var ids = s.split(/[\s,;\/]+/).filter(function (t, i, a) { return t && a.indexOf(t) === i; });
+    var multi = ids.length > 1 && ids.every(function (t) { return /^\d+$/.test(t); });
+    if (!multi && ids.length === 1) s = ids[0];   // "159986," or the same ID typed twice
+    var inSvc = function (p) { return !svc || (p.svc || []).indexOf(svc) >= 0; };
     var rows = TEAM.filter(function (p) {
-      return (!svc || (p.svc || []).indexOf(svc) >= 0) && (!s || p.id.indexOf(s) >= 0 || p.name.toLowerCase().indexOf(s) >= 0);
+      return inSvc(p) && (!s || (multi ? ids.some(function (t) { return p.id.indexOf(t) >= 0; }) : p.id.indexOf(s) >= 0 || p.name.toLowerCase().indexOf(s) >= 0));
     });
     list.innerHTML = rows.length ? '' : '<div class="none">No match</div>';
+    if (multi) {
+      var full = rows.filter(function (p) { return ids.indexOf(p.id) >= 0; }), add = full.filter(function (p) { return sel.indexOf(p.id) < 0; });
+      if (full.length) {
+        var all = document.createElement('button'); all.type = 'button'; all.className = 'pickall'; all.disabled = !add.length;
+        all.textContent = add.length ? 'Select all ' + add.length + ' found' : 'All ' + full.length + ' found are selected';
+        all.onclick = function () { add.forEach(function (p) { sel.push(p.id); }); $('f-team').classList.remove('bad'); draw(); };
+        list.appendChild(all);
+      }
+      var miss = ids.filter(function (t) { return t.length >= 6 && !full.some(function (p) { return p.id === t; }); });
+      var other = miss.filter(function (t) { return TEAM.some(function (p) { return p.id === t; }); });
+      var unknown = miss.filter(function (t) { return other.indexOf(t) < 0; });
+      [[other, 'Not in the chosen service: '], [unknown, 'Not in the team list: ']].forEach(function (m) {
+        if (!m[0].length) return;
+        var w = document.createElement('div'); w.className = 'none pickmiss'; w.textContent = m[1] + m[0].join(', '); list.appendChild(w);
+      });
+    }
     rows.forEach(function (p) {
       var d = document.createElement('div');
       d.className = 'it' + (sel.indexOf(p.id) >= 0 ? ' sel' : '');
@@ -537,6 +560,11 @@ function picker(root) {
     });
   }
   q.oninput = draw; draw();
+  // A one-line box drops the line breaks of a pasted column and glues the IDs together: turn them into spaces first
+  q.onpaste = function (e) {
+    var t = e.clipboardData && e.clipboardData.getData('text'); if (!t || !/[\r\n\t]/.test(t)) return;
+    e.preventDefault(); q.setRangeText(t.replace(/\s+/g, ' ').trim(), q.selectionStart, q.selectionEnd, 'end'); draw();
+  };
   return { get: function () { return sel.slice(); }, clear: function () { sel = []; q.value = ''; draw(); }, redraw: draw, set: function (ids) { sel = (ids || []).filter(function (i) { return TEAM.some(function (p) { return p.id === i; }); }); draw(); } };
 }
 var team = null;
